@@ -1,45 +1,28 @@
 import Link from 'next/link';
 import { ActionForm } from '@/components/action-form';
-import { reviewListing, saveEmergency } from '@/lib/actions';
+import { OfficerForm } from '@/components/officer-form';
+import { FactRow, History, Reference, ReviewForm } from '@/components/review';
+import { saveEmergency } from '@/lib/actions';
 import { api, currentAdmin } from '@/lib/api';
 import { loadListing } from '@/lib/listing';
-import type { Category, Page } from '@/lib/types';
-import {
-  ACTIONS,
-  BLOCKS,
-  CHANNELS,
-  dateTime,
-  STATUSES,
-  TYPES,
-  word,
-} from '@/lib/words';
-
-/** Links only to web pages: the reference is typed by people and may be any text. */
-const Reference = ({ text }: { text: string }) =>
-  /^https?:\/\//.test(text) ? (
-    <a href={text} rel="noreferrer" target="_blank">
-      {text}
-    </a>
-  ) : (
-    text
-  );
+import type { Category, DataSource, Page } from '@/lib/types';
+import { CHANNELS, date, dateTime, STATUSES, TYPES, word } from '@/lib/words';
 
 export default async function ListingPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const [listing, me, categories] = await Promise.all([
+  const [listing, me, categories, sources] = await Promise.all([
     params.then((p) => loadListing(p.id)),
     currentAdmin(),
     api<Page<Category>>('/categories'),
+    api<Page<DataSource>>('/admin/data-sources'),
   ]);
   const can = (permission: string) => me.permissions.includes(permission);
   const isEmergency =
     listing.type === 'HELPLINE' || listing.emergency !== undefined;
   const names = new Map(categories.items.map((c) => [c.id, c.name]));
-  const mayPublish = can(isEmergency ? 'emergency.approve' : 'listing.publish');
-  const mayCheck = can('listing.edit') || can('listing.publish');
 
   return (
     <>
@@ -95,6 +78,20 @@ export default async function ListingPage({
                 <Reference text={listing.sourceReference} />
               </FactRow>
             ) : null}
+            {listing.type === 'DESIGNATION' ? (
+              <FactRow name="Current officer">
+                {listing.details.officerName
+                  ? `${listing.details.officerName}, since ${date(String(listing.details.officerSince))} (${listing.details.officerSourceName})`
+                  : 'Not known'}
+              </FactRow>
+            ) : null}
+            {listing.type === 'DEPARTMENT' ? (
+              <FactRow name="Responsibilities">
+                <Link href={`/responsibilities?departmentId=${listing.id}`}>
+                  Show what this office answers for
+                </Link>
+              </FactRow>
+            ) : null}
             {listing.lastVerifiedAt ? (
               <FactRow name="Last checked">
                 {dateTime(listing.lastVerifiedAt)}
@@ -112,81 +109,15 @@ export default async function ListingPage({
             ) : null}
           </dl>
 
-          {mayCheck ? (
-            <>
-              <h2>Review</h2>
-              {isEmergency ? (
-                <p>
-                  Call every number and compare it with the source page before
-                  you check or publish. People rely on it in an emergency.
-                </p>
-              ) : null}
-              {listing.status !== 'PUBLISHED' &&
-              mayPublish &&
-              listing.publishBlocks.length ? (
-                <div className="message warn">
-                  <p>You cannot publish this yet:</p>
-                  <ul>
-                    {listing.publishBlocks.map((b) => (
-                      <li key={b}>{word(BLOCKS, b)}</li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-              <ActionForm action={reviewListing} key={listing.version}>
-                <input type="hidden" name="id" value={listing.id} />
-                <input type="hidden" name="version" value={listing.version} />
-                <input
-                  type="hidden"
-                  name="emergency"
-                  value={String(isEmergency)}
-                />
-                <label>
-                  What you checked, or why
-                  <input
-                    name="reason"
-                    minLength={3}
-                    maxLength={500}
-                    required
-                    placeholder="Called the number and reached the control room"
-                  />
-                </label>
-                <div className="buttons">
-                  {listing.status !== 'PUBLISHED' && mayPublish ? (
-                    <button
-                      className="primary"
-                      name="decision"
-                      value="PUBLISH"
-                      disabled={listing.publishBlocks.length > 0}
-                    >
-                      Publish
-                    </button>
-                  ) : null}
-                  <button name="decision" value="CHECK">
-                    I checked the details
-                  </button>
-                  {can('listing.publish') ? (
-                    <>
-                      {listing.status === 'PENDING_REVIEW' ? (
-                        <button name="decision" value="RETURN">
-                          Return for changes
-                        </button>
-                      ) : null}
-                      {listing.status === 'PUBLISHED' ? (
-                        <button name="decision" value="SUSPEND">
-                          Suspend
-                        </button>
-                      ) : null}
-                      {listing.status === 'REMOVED' ? null : (
-                        <button name="decision" value="REMOVE">
-                          Remove
-                        </button>
-                      )}
-                    </>
-                  ) : null}
-                </div>
-              </ActionForm>
-            </>
+          <ReviewForm
+            kind="entities"
+            record={listing}
+            permissions={me.permissions}
+            isEmergency={isEmergency}
+          />
+
+          {listing.type === 'DESIGNATION' && can('listing.edit') ? (
+            <OfficerForm listing={listing} sources={sources.items} />
           ) : null}
 
           {can('emergency.edit') &&
@@ -267,31 +198,9 @@ export default async function ListingPage({
         </div>
 
         <div>
-          <h2 style={{ marginTop: 0 }}>History</h2>
-          <ul className="history">
-            {listing.history.map((h, i) => (
-              <li key={i}>
-                {word(ACTIONS, h.action)} by {h.actorName ?? 'the system'}
-                {h.reason ? <>: {h.reason}</> : null}
-                <small>{dateTime(h.createdAt)}</small>
-              </li>
-            ))}
-          </ul>
+          <History entries={listing.history} />
         </div>
       </div>
     </>
   );
 }
-
-const FactRow = ({
-  name,
-  children,
-}: {
-  name: string;
-  children: React.ReactNode;
-}) => (
-  <>
-    <dt>{name}</dt>
-    <dd>{children}</dd>
-  </>
-);

@@ -95,6 +95,39 @@ export const listingInput = z.discriminatedUnion('type', [
   }),
 ]);
 
+export const responsibilityInput = z.strictObject({
+  departmentId: uuid,
+  designationId: optional(uuid),
+  /** The area this duty covers. */
+  locationId: uuid,
+  categoryId: uuid,
+  title: name,
+  titleHi: optional(name),
+  procedure: optional(text),
+  procedureHi: optional(text),
+  complaintUrl: optional(webAddress),
+  sourceId: uuid,
+  sourceReference: z.string().trim().min(3).max(500),
+  escalation: z
+    .array(
+      z.strictObject({
+        designationId: uuid,
+        afterDays: z.number().int().min(0).max(365).optional(),
+        note: optional(z.string().trim().max(300)),
+      }),
+    )
+    .max(10)
+    .default([]),
+});
+
+export const officerInput = z.strictObject({
+  officerName: optional(z.string().trim().min(2).max(120)),
+  startsOn: z.iso.date(),
+  sourceId: uuid,
+  sourceReference: optional(z.string().trim().max(500)),
+});
+
+export type ResponsibilityInput = z.infer<typeof responsibilityInput>;
 export type ListingInput = z.infer<typeof listingInput>;
 export type ChannelInput = z.infer<typeof channelInput>;
 

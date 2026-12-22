@@ -4206,11 +4206,12 @@ paths:
     post:
       tags:
       - 'Admin: listings and data'
-      summary: Assign current officer
-      operationId: postAdminDesignationsByIdAssignments
-      description: Admin session with permission government.edit. Closes the previous assignment.
+      summary: Enter the current officer
+      operationId: postAdminDesignationsIdAssignments
+      description: Admin session with permission listing.edit. Needs If-Match with the version. Closes the previous
+        assignment. Leave out officerName when the post is vacant. The post goes back to review.
       x-phase: P0
-      x-permission: government.edit
+      x-permission: listing.edit
       security:
       - adminAuth: []
       parameters:
@@ -4220,6 +4221,11 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
       requestBody:
         required: true
         content:
@@ -4227,12 +4233,12 @@ paths:
             schema:
               $ref: '#/components/schemas/RoleAssignmentWrite'
       responses:
-        '201':
+        '200':
           description: OK
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DesignationInfo'
+                $ref: '#/components/schemas/AdminEntityDetail'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -4251,12 +4257,30 @@ paths:
       - 'Admin: listings and data'
       summary: List responsibilities
       operationId: getAdminResponsibilities
-      description: Admin session with permission government.edit.
+      description: Admin session with permission listing.view.
       x-phase: P0
-      x-permission: government.edit
+      x-permission: listing.view
       security:
       - adminAuth: []
       parameters:
+      - name: departmentId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: status
+        in: query
+        schema:
+          $ref: '#/components/schemas/EntityStatus'
+      - name: dueForReview
+        in: query
+        schema:
+          type: boolean
+      - name: q
+        in: query
+        schema:
+          type: string
+          maxLength: 200
       - $ref: '#/components/parameters/Cursor'
       - $ref: '#/components/parameters/Limit'
       responses:
@@ -4272,7 +4296,7 @@ paths:
                   items:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Responsibility'
+                      $ref: '#/components/schemas/AdminResponsibility'
                   nextCursor:
                     type: string
         '400':
@@ -4288,9 +4312,9 @@ paths:
       - 'Admin: listings and data'
       summary: Create responsibility
       operationId: postAdminResponsibilities
-      description: Admin session with permission government.edit.
+      description: Admin session with permission listing.edit. It waits for review.
       x-phase: P0
-      x-permission: government.edit
+      x-permission: listing.edit
       security:
       - adminAuth: []
       requestBody:
@@ -4305,7 +4329,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Responsibility'
+                $ref: '#/components/schemas/AdminResponsibilityDetail'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -4321,10 +4345,11 @@ paths:
       tags:
       - 'Admin: listings and data'
       summary: Update responsibility
-      operationId: patchAdminResponsibilitiesById
-      description: Admin session with permission government.edit.
+      operationId: patchAdminResponsibilitiesId
+      description: Admin session with permission listing.edit. Needs If-Match with the version. It goes back to
+        review and leaves the public directory.
       x-phase: P0
-      x-permission: government.edit
+      x-permission: listing.edit
       security:
       - adminAuth: []
       parameters:
@@ -4334,6 +4359,11 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
       requestBody:
         required: true
         content:
@@ -4346,7 +4376,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Responsibility'
+                $ref: '#/components/schemas/AdminResponsibilityDetail'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -4359,13 +4389,47 @@ paths:
           $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+    get:
+      tags:
+      - 'Admin: listings and data'
+      summary: Responsibility with its history
+      operationId: getAdminResponsibilitiesId
+      description: Admin session with permission listing.view.
+      x-phase: P0
+      x-permission: listing.view
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminResponsibilityDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /admin/responsibilities/{id}/decision:
     post:
       tags:
       - 'Admin: listings and data'
-      summary: Publish or suspend
-      operationId: postAdminResponsibilitiesByIdDecision
-      description: Admin session with permission listing.publish.
+      summary: Publish, suspend, remove or return
+      operationId: postAdminResponsibilitiesIdDecision
+      description: Admin session with permission listing.publish. Follows the two-person rule of official records.
       x-phase: P0
       x-permission: listing.publish
       security:
@@ -4382,14 +4446,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Decision'
+              $ref: '#/components/schemas/ListingDecision'
       responses:
         '200':
           description: OK
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Responsibility'
+                $ref: '#/components/schemas/AdminResponsibilityDetail'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -5949,6 +6013,49 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ImportRow'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /admin/responsibilities/{id}/reconfirm:
+    post:
+      tags:
+      - 'Admin: listings and data'
+      summary: Mark as checked today
+      operationId: postAdminResponsibilitiesIdReconfirm
+      description: Admin session with permission listing.edit or listing.publish.
+      x-phase: P0
+      x-permission: listing.edit
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ListingCheck'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminResponsibilityDetail'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -8194,6 +8301,8 @@ components:
           - review
           - dueForReview
           - imports
+          - responsibilities
+          - responsibilitiesDue
           properties:
             emergency:
               type: object
@@ -8226,6 +8335,26 @@ components:
                   type: string
                   format: date-time
             imports:
+              type: object
+              required:
+              - count
+              properties:
+                count:
+                  type: integer
+                oldest:
+                  type: string
+                  format: date-time
+            responsibilities:
+              type: object
+              required:
+              - count
+              properties:
+                count:
+                  type: integer
+                oldest:
+                  type: string
+                  format: date-time
+            responsibilitiesDue:
               type: object
               required:
               - count
@@ -8456,16 +8585,12 @@ components:
     RoleAssignmentWrite:
       type: object
       required:
-      - officerName
       - startsOn
       - sourceId
       properties:
         officerName:
           type: string
         startsOn:
-          type: string
-          format: date
-        endsOn:
           type: string
           format: date
         sourceId:
@@ -8477,7 +8602,7 @@ components:
       type: object
       required:
       - departmentId
-      - jurisdictionId
+      - locationId
       - categoryId
       - title
       - sourceId
@@ -8490,9 +8615,10 @@ components:
         designationId:
           type: string
           format: uuid
-        jurisdictionId:
+        locationId:
           type: string
           format: uuid
+          description: The area this duty covers.
         categoryId:
           type: string
           format: uuid
@@ -8516,6 +8642,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/EscalationWrite'
+      description: The whole record. Fields left out are cleared.
     EscalationWrite:
       type: object
       required:
@@ -9345,3 +9472,191 @@ components:
         categoryId:
           type: string
           format: uuid
+    AdminOfficeRef:
+      type: object
+      required:
+      - id
+      - name
+      - status
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        status:
+          $ref: '#/components/schemas/EntityStatus'
+    AdminResponsibility:
+      type: object
+      required:
+      - id
+      - status
+      - version
+      - title
+      - categoryId
+      - categoryName
+      - department
+      - locationId
+      - locationName
+      - escalation
+      - sourceId
+      - sourceName
+      - sourceReference
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/EntityStatus'
+        version:
+          type: integer
+        title:
+          type: string
+        titleHi:
+          type: string
+        categoryId:
+          type: string
+          format: uuid
+        categoryName:
+          type: string
+        department:
+          $ref: '#/components/schemas/AdminOfficeRef'
+        designation:
+          $ref: '#/components/schemas/AdminOfficeRef'
+        locationId:
+          type: string
+          format: uuid
+        locationName:
+          type: string
+        procedure:
+          type: string
+        procedureHi:
+          type: string
+        complaintUrl:
+          type: string
+          format: uri
+        escalation:
+          type: array
+          items:
+            type: object
+            required:
+            - designation
+            properties:
+              designation:
+                $ref: '#/components/schemas/AdminOfficeRef'
+              afterDays:
+                type: integer
+              note:
+                type: string
+        sourceId:
+          type: string
+          format: uuid
+        sourceName:
+          type: string
+        sourceReference:
+          type: string
+        lastVerifiedAt:
+          type: string
+          format: date-time
+        nextReviewAt:
+          type: string
+          format: date-time
+    AdminResponsibilityDetail:
+      type: object
+      required:
+      - id
+      - status
+      - version
+      - title
+      - categoryId
+      - categoryName
+      - department
+      - locationId
+      - locationName
+      - escalation
+      - sourceId
+      - sourceName
+      - sourceReference
+      - publishBlocks
+      - history
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/EntityStatus'
+        version:
+          type: integer
+        title:
+          type: string
+        titleHi:
+          type: string
+        categoryId:
+          type: string
+          format: uuid
+        categoryName:
+          type: string
+        department:
+          $ref: '#/components/schemas/AdminOfficeRef'
+        designation:
+          $ref: '#/components/schemas/AdminOfficeRef'
+        locationId:
+          type: string
+          format: uuid
+        locationName:
+          type: string
+        procedure:
+          type: string
+        procedureHi:
+          type: string
+        complaintUrl:
+          type: string
+          format: uri
+        escalation:
+          type: array
+          items:
+            type: object
+            required:
+            - designation
+            properties:
+              designation:
+                $ref: '#/components/schemas/AdminOfficeRef'
+              afterDays:
+                type: integer
+              note:
+                type: string
+        sourceId:
+          type: string
+          format: uuid
+        sourceName:
+          type: string
+        sourceReference:
+          type: string
+        lastVerifiedAt:
+          type: string
+          format: date-time
+        nextReviewAt:
+          type: string
+          format: date-time
+        publishBlocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublishBlock'
+          description: Why the signed-in person cannot publish this now. Empty when they can.
+        history:
+          type: array
+          items:
+            type: object
+            required:
+            - action
+            - createdAt
+            properties:
+              action:
+                type: string
+              actorName:
+                type: string
+              reason:
+                type: string
+              createdAt:
+                type: string
+                format: date-time

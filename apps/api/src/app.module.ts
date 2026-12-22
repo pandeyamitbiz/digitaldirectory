@@ -7,6 +7,7 @@ import {
   AdminAuthController,
   AdminController,
 } from './admin/admin.controller.js';
+import { AdminResponsibilityService } from './admin/admin-responsibility.service.js';
 import { DataSourceService } from './admin/data-source.service.js';
 import { ImportService } from './admin/import.service.js';
 import { OverviewService } from './admin/overview.service.js';
@@ -58,6 +59,7 @@ class ConfigModule {}
     OfficialChannelService,
     AdminAuthService,
     AdminListingService,
+    AdminResponsibilityService,
     DataSourceService,
     ImportService,
     OverviewService,

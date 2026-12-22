@@ -64,6 +64,7 @@ cd ../mobile && flutter analyze && flutter test
 
 ## Rules the code keeps
 
+- **Responsibilities and officers' names follow the same rule.** The portal's Responsibilities page says which office answers for which problem and where. A guest sees one only while its office is public too.
 - **Official records and emergency numbers need two people.** Whoever enters or changes a record, or uploads the import it came from, cannot publish it. An emergency number also needs a check by someone other than the publisher after its last change. Any edit takes it out of the public directory and the offline copy.
 - **Nothing is public without permission from its source.** The importer never publishes, and a file cannot grant permission. A super administrator records who gave it, under Sources. The database refuses to publish without it. Withdrawing it suspends that source's public listings; places already added stay and must be removed by hand.
 - **The numbers in `data/official/emergency-candidates.json` are candidates.** They load as `PENDING_REVIEW`. Nobody has checked them yet.

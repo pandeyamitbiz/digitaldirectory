@@ -6,6 +6,11 @@ import { currentAdmin } from '@/lib/api';
 const PAGES = [
   { href: '/', label: 'Overview', permission: 'dashboard.view' },
   { href: '/listings', label: 'Listings', permission: 'listing.view' },
+  {
+    href: '/responsibilities',
+    label: 'Responsibilities',
+    permission: 'listing.view',
+  },
   { href: '/imports', label: 'Imports', permission: 'data.import' },
   { href: '/sources', label: 'Sources', permission: 'listing.view' },
   { href: '/audit', label: 'Audit log', permission: 'audit.view' },

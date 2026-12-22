@@ -14,7 +14,7 @@ export function Picker({
 }: {
   name: string;
   label: string;
-  what: 'place' | 'office';
+  what: 'place' | 'office' | 'post';
   start?: Option;
   required?: boolean;
 }) {

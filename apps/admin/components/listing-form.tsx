@@ -10,6 +10,7 @@ import { ORGANIZATION_KINDS } from '@/lib/words';
 import { ActionForm } from './action-form';
 import { ChannelFields } from './channel-fields';
 import { Picker } from './picker';
+import { SourceFields } from './source-fields';
 
 interface Props {
   type: EntityType;
@@ -192,34 +193,12 @@ export function ListingForm({
       <ChannelFields start={listing?.publicChannels ?? []} />
 
       <h2>Where this comes from</h2>
-      <div className="columns">
-        <label>
-          Source
-          <select
-            name="sourceId"
-            defaultValue={listing?.sourceId ?? ''}
-            required={type !== 'ORGANIZATION'}
-          >
-            <option value="">
-              {type === 'ORGANIZATION' ? 'No source' : 'Choose a source'}
-            </option>
-            {sources.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-                {s.publishAllowed ? '' : ' (no permission yet)'}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Page or document
-          <input
-            name="sourceReference"
-            defaultValue={listing?.sourceReference}
-            maxLength={500}
-          />
-        </label>
-      </div>
+      <SourceFields
+        sources={sources}
+        sourceId={listing?.sourceId}
+        reference={listing?.sourceReference}
+        required={type !== 'ORGANIZATION'}
+      />
       <button className="primary">Save</button>
     </ActionForm>
   );

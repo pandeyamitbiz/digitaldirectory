@@ -221,7 +221,7 @@ export async function saveEmergency(
 }
 
 /** One form with several buttons. The button that was pressed names the decision. */
-export async function reviewListing(
+export async function reviewRecord(
   _: FormState,
   form: FormData,
 ): Promise<FormState> {
@@ -230,13 +230,15 @@ export async function reviewListing(
     version: Number(form.get('version')),
     reason: text(form, 'reason'),
   };
+  const kind =
+    form.get('kind') === 'responsibilities' ? 'responsibilities' : 'entities';
   const route =
     form.get('emergency') === 'true' && decision === 'PUBLISH'
       ? 'emergency'
-      : 'entities';
+      : kind;
   return attempt(async () => {
     if (decision === 'CHECK')
-      await api(`/admin/entities/${id(form)}/reconfirm`, {
+      await api(`/admin/${kind}/${id(form)}/reconfirm`, {
         method: 'POST',
         body,
       });
@@ -247,6 +249,81 @@ export async function reviewListing(
       });
     revalidatePath('/', 'layout');
     return { done: 'Done.' };
+  });
+}
+
+export async function saveResponsibility(
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const existing = text(form, 'id');
+  const days = form.getAll('stepDays').map(String);
+  const notes = form.getAll('stepNote').map(String);
+  let saved = existing;
+  const result = await attempt(async () => {
+    const body = {
+      departmentId: text(form, 'departmentId'),
+      designationId: optional(form, 'designationId'),
+      locationId: text(form, 'locationId'),
+      categoryId: text(form, 'categoryId'),
+      title: text(form, 'title'),
+      titleHi: optional(form, 'titleHi'),
+      procedure: optional(form, 'procedure'),
+      procedureHi: optional(form, 'procedureHi'),
+      complaintUrl: optional(form, 'complaintUrl'),
+      sourceId: text(form, 'sourceId'),
+      sourceReference: text(form, 'sourceReference'),
+      escalation: form
+        .getAll('stepPost')
+        .flatMap((designationId, i) =>
+          designationId
+            ? [
+                {
+                  designationId,
+                  afterDays: days[i] ? Number(days[i]) : undefined,
+                  note: notes[i] || undefined,
+                },
+              ]
+            : [],
+        ),
+    };
+    const record = existing
+      ? await api<{ id: string }>(`/admin/responsibilities/${id(form)}`, {
+          method: 'PATCH',
+          version: Number(form.get('version')),
+          body,
+        })
+      : await api<{ id: string }>('/admin/responsibilities', {
+          method: 'POST',
+          body,
+        });
+    saved = record.id;
+  });
+  if (result.error) return result;
+  revalidatePath('/', 'layout');
+  redirect(`/responsibilities/${saved}`);
+}
+
+export async function saveOfficer(
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
+  return attempt(async () => {
+    await api(`/admin/designations/${id(form)}/assignments`, {
+      method: 'POST',
+      version: Number(form.get('version')),
+      body: {
+        officerName:
+          text(form, 'decision') === 'VACANT'
+            ? undefined
+            : text(form, 'officerName'),
+        startsOn: text(form, 'startsOn'),
+        sourceId: text(form, 'sourceId'),
+        sourceReference: optional(form, 'sourceReference'),
+      },
+    });
+    revalidatePath('/', 'layout');
+    return { done: 'Saved. The post is waiting for review now.' };
   });
 }
 
@@ -333,29 +410,45 @@ export async function decideImport(
   });
 }
 
-/** Suggestions for the place and office pickers. */
+/** Suggestions for the pickers. */
 export async function findOptions(
-  what: 'place' | 'office',
+  what: 'place' | 'office' | 'post',
   q: string,
 ): Promise<Option[]> {
   if (q.trim().length < 2) return [];
-  if (what === 'office') {
+  if (what !== 'place') {
+    const type = what === 'office' ? 'DEPARTMENT' : 'DESIGNATION';
     const { items } = await api<Page<Listing>>('/admin/entities', {
-      query: { type: 'DEPARTMENT', q },
+      query: { type, q },
     });
-    return items.map((l) => ({ id: l.id, label: l.displayName }));
+    return distinct(
+      items.map((l) => ({
+        id: l.id,
+        label: [l.displayName, l.locationName].filter(Boolean).join(', '),
+      })),
+    );
   }
   const { items } = await request<
     Page<{ id: string; name: string; ancestors: { name: string }[] }>
   >('/locations', { query: { q } });
-  return items.slice(0, 20).map((l) => ({
-    id: l.id,
-    label: [
-      l.name,
-      ...l.ancestors
-        .slice(1)
-        .map((a) => a.name)
-        .reverse(),
-    ].join(', '),
-  }));
+  return distinct(
+    items.slice(0, 20).map((l) => ({
+      id: l.id,
+      label: [
+        l.name,
+        ...l.ancestors
+          .slice(1)
+          .map((a) => a.name)
+          .reverse(),
+      ].join(', '),
+    })),
+  );
 }
+
+/** A picker finds its choice by the label, so two choices never share one. */
+const distinct = (options: Option[]) =>
+  options.map((o) =>
+    options.some((x) => x !== o && x.label === o.label)
+      ? { ...o, label: `${o.label} (${o.id.slice(-6)})` }
+      : o,
+  );

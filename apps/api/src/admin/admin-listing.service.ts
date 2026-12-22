@@ -14,6 +14,10 @@ import { audit } from './audit.js';
 import { type ListingInput, newSlug } from './listing-input.js';
 import {
   ACTION,
+  BLOCK_TITLES,
+  type Decision,
+  DECISIONS,
+  historyOf,
   isOfficial,
   losesOfficialSource,
   nextReview,
@@ -33,7 +37,11 @@ const include = {
   },
   organization: true,
   department: true,
-  designation: true,
+  designation: {
+    include: {
+      roleAssignments: { where: { endsOn: null }, include: { source: true } },
+    },
+  },
   emergencyListing: true,
 } satisfies Prisma.DirectoryEntityInclude;
 
@@ -48,8 +56,6 @@ export interface ListingFilter {
   cursor?: string;
   limit: number;
 }
-
-export type ListingDecision = 'PUBLISH' | 'SUSPEND' | 'REMOVE' | 'RETURN';
 
 const conflict = () =>
   new Problem(
@@ -134,36 +140,17 @@ export class AdminListingService {
   async get(admin: AdminContext, id: string) {
     const row = await this.load(this.prisma, admin, 'listing.view', id);
     const [blocks, history, importRow] = await Promise.all([
-      publishBlocks(this.prisma, row, admin.id),
-      this.prisma.auditLog.findMany({
-        where: { objectId: id },
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        take: 50,
-      }),
+      this.blocks(this.prisma, row, admin.id),
+      historyOf(this.prisma, id),
       this.prisma.dataImportRow.findFirst({
         where: { entityId: id },
         orderBy: { import: { createdAt: 'desc' } },
       }),
     ]);
-    const people = new Map(
-      (
-        await this.prisma.adminUser.findMany({
-          where: { id: { in: history.flatMap((h) => h.actorId ?? []) } },
-          select: { id: true, fullName: true },
-        })
-      ).map((a) => [a.id, a.fullName]),
-    );
     return {
       ...view(row),
       publishBlocks: blocks,
-      history: history.map((h) =>
-        compact({
-          action: h.action,
-          actorName: h.actorId ? people.get(h.actorId) : undefined,
-          reason: h.reason,
-          createdAt: h.createdAt.toISOString(),
-        }),
-      ),
+      history,
       ...(importRow
         ? { importPayload: importRow.payload as Prisma.JsonObject }
         : {}),
@@ -325,7 +312,7 @@ export class AdminListingService {
     admin: AdminContext,
     id: string,
     version: number,
-    decision: ListingDecision,
+    decision: Decision,
     reason: string,
     permission: Extract<Permission, 'listing.publish' | 'emergency.approve'>,
   ) {
@@ -334,13 +321,7 @@ export class AdminListingService {
         before.type === 'HELPLINE' || before.emergencyListing !== null;
       if (permission === 'emergency.approve' && !isEmergency) throw notFound();
       if (decision !== 'PUBLISH') {
-        const [status, action] = (
-          {
-            SUSPEND: ['SUSPENDED', ACTION.suspended],
-            REMOVE: ['REMOVED', ACTION.removed],
-            RETURN: ['DRAFT', ACTION.returned],
-          } as const
-        )[decision];
+        const [status, action] = DECISIONS[decision];
         await this.withdrawApproval(db, before);
         await db.directoryEntity.update({ where: { id }, data: { status } });
         await audit(db, admin, action, {
@@ -357,7 +338,7 @@ export class AdminListingService {
           'An emergency contact needs an emergency approval',
         );
       }
-      const [block] = await publishBlocks(db, before, admin.id);
+      const [block] = await this.blocks(db, before, admin.id);
       if (block) throw new Problem(409, block, BLOCK_TITLES[block]);
       const now = new Date();
       await db.directoryEntity.update({
@@ -388,6 +369,77 @@ export class AdminListingService {
       });
     });
     return this.get(admin, id);
+  }
+
+  /**
+   * Records who holds a post, or that nobody does. The post leaves the public
+   * directory until a second person agrees, because a wrong name does harm.
+   */
+  async assignOfficer(
+    admin: AdminContext,
+    id: string,
+    version: number,
+    input: {
+      officerName?: string;
+      startsOn: string;
+      sourceId: string;
+      sourceReference?: string;
+    },
+  ) {
+    await this.change(
+      admin,
+      'listing.edit',
+      id,
+      version,
+      async (db, before) => {
+        if (!before.designation) throw notFound();
+        if (!(await this.source(db, input.sourceId)))
+          throw badField('sourceId', 'Unknown source');
+        const startsOn = new Date(input.startsOn);
+        const [current] = before.designation.roleAssignments;
+        if (current && startsOn < current.startsOn)
+          throw badField('startsOn', 'The current officer started later');
+        await db.roleAssignment.updateMany({
+          where: { designationId: id, endsOn: null },
+          data: { endsOn: startsOn },
+        });
+        if (input.officerName) {
+          await db.roleAssignment.create({
+            data: {
+              designationId: id,
+              officerName: input.officerName,
+              startsOn,
+              sourceId: input.sourceId,
+              sourceReference: input.sourceReference,
+            },
+          });
+        }
+        await db.directoryEntity.update({
+          where: { id },
+          data: { status: 'PENDING_REVIEW' },
+        });
+        await audit(db, admin, ACTION.updated, {
+          objectType: 'directory_entity',
+          objectId: id,
+          reason: input.officerName
+            ? 'Entered the current officer'
+            : 'Marked the post as vacant',
+          metadata: { before: snapshot(before) },
+        });
+      },
+    );
+    return this.get(admin, id);
+  }
+
+  /** The shared rules, and the officer's name needs a permitted source of its own. */
+  private async blocks(db: Db, row: Row, adminId: string) {
+    const blocks = await publishBlocks(db, row, adminId);
+    const officerBlocked = row.designation?.roleAssignments.some(
+      (a) => !a.source.publishAllowed,
+    );
+    return officerBlocked && !blocks.includes('SOURCE_NOT_PERMITTED')
+      ? (['SOURCE_NOT_PERMITTED', ...blocks] as const)
+      : blocks;
   }
 
   /**
@@ -537,21 +589,12 @@ export class AdminListingService {
   }
 }
 
-const BLOCK_TITLES = {
-  SOURCE_REQUIRED: 'An official record needs a source',
-  SOURCE_NOT_PERMITTED: 'The source has not given permission to publish',
-  CHECK_REQUIRED: 'Another person must check this first',
-  SECOND_PERSON_REQUIRED:
-    'You changed this record, so someone else must publish it',
-  DETAILS_REQUIRED: 'Fill in the emergency details first',
-};
-
-const badField = (path: string, message: string) =>
+export const badField = (path: string, message: string) =>
   new Problem(400, 'VALIDATION_FAILED', 'The request is not valid', [
     { path, message },
   ]);
 
-const escapeLike = (text: string) => text.replace(/[\\%_]/g, '\\$&');
+export const escapeLike = (text: string) => text.replace(/[\\%_]/g, '\\$&');
 
 const entityData = (input: ListingInput) => ({
   displayName: input.displayName,
@@ -637,5 +680,12 @@ function details(row: Row): Record<string, unknown> {
       complaintProcedureHi,
     });
   }
-  return row.designation ? { departmentId: row.designation.departmentId } : {};
+  if (!row.designation) return {};
+  const [officer] = row.designation.roleAssignments;
+  return compact({
+    departmentId: row.designation.departmentId,
+    officerName: officer?.officerName,
+    officerSince: officer?.startsOn.toISOString().slice(0, 10),
+    officerSourceName: officer?.source.name,
+  });
 }

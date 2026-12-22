@@ -82,7 +82,18 @@ export class DataSourceService {
         const published = input.publishAllowed
           ? []
           : await db.directoryEntity.findMany({
-              where: { sourceId: id, status: 'PUBLISHED' },
+              where: {
+                status: 'PUBLISHED',
+                OR: [
+                  { sourceId: id },
+                  // A post also goes when the name of its officer came from here.
+                  {
+                    designation: {
+                      roleAssignments: { some: { sourceId: id, endsOn: null } },
+                    },
+                  },
+                ],
+              },
               select: { id: true },
             });
         for (const entity of published) {
@@ -114,7 +125,7 @@ export class DataSourceService {
           });
           await db.responsibility.updateMany({
             where: duties,
-            data: { status: 'SUSPENDED' },
+            data: { status: 'SUSPENDED', version: { increment: 1 } },
           });
           for (const { departmentId } of departments)
             await enqueueEntityChanged(db, departmentId);
