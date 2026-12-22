@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
-import type { CategoryKind, LocationType } from '../generated/prisma/enums.js';
+import type {
+  CategoryKind,
+  EntityType,
+  LocationType,
+} from '../generated/prisma/enums.js';
+import { CursorService } from '../common/cursor.js';
 import type { Locale } from '../common/locale.js';
 import { notFound } from '../common/problem.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -18,6 +23,7 @@ import {
 } from './entity-view.js';
 
 const MAX_LOCATIONS = 500;
+const PUBLIC_PAGES = 1000;
 
 type CategoryNode = ReturnType<typeof categoryView> & {
   children?: CategoryNode[];
@@ -25,7 +31,37 @@ type CategoryNode = ReturnType<typeof categoryView> & {
 
 @Injectable()
 export class DirectoryService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly cursors: CursorService,
+  ) {}
+
+  /** Every address the website may offer to search engines. People are never among them. */
+  async publicPages(cursor?: string) {
+    const offset = this.cursors.decode(cursor, 'public-pages');
+    // One list of both kinds, so a page can end inside either of them.
+    const rows = await this.prisma.$queryRaw<
+      { kind: 'LISTING' | 'RESPONSIBILITY'; id: string; type: EntityType }[]
+    >`
+      SELECT kind, id, type FROM (
+        SELECT 'LISTING' AS kind, e.id, e.type FROM directory_entities e
+        LEFT JOIN emergency_listings m ON m.entity_id = e.id
+        WHERE e.status = 'PUBLISHED' AND e.type <> 'PROFILE'
+          AND (m.entity_id IS NULL OR m.approved_at IS NOT NULL)
+        UNION ALL
+        SELECT 'RESPONSIBILITY', r.id, 'DEPARTMENT' FROM responsibilities r
+        JOIN directory_entities e ON e.id = r.department_id
+        WHERE r.status = 'PUBLISHED' AND e.status = 'PUBLISHED'
+      ) pages
+      ORDER BY kind, id LIMIT ${PUBLIC_PAGES + 1} OFFSET ${offset}`;
+    return compact({
+      items: rows.slice(0, PUBLIC_PAGES),
+      nextCursor:
+        rows.length > PUBLIC_PAGES
+          ? this.cursors.encode(offset + PUBLIC_PAGES, 'public-pages')
+          : undefined,
+    });
+  }
 
   /** Open or closed for each listing we hold hours for. */
   async openStates(

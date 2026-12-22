@@ -139,6 +139,39 @@ describe('directory', () => {
     expect(body.enabledDistricts[0].id).toBe(place('jaunpur'));
   });
 
+  it('offers public pages to the sitemap, and never a person', async () => {
+    const pages = async () =>
+      (await api.get('/directory/public-pages')).items as any[];
+    const office = listing('sample-welfare-office');
+    const before = await pages();
+    expect(before.map((p) => p.id)).toEqual(
+      expect.arrayContaining([office, listing('sample-cool-care')]),
+    );
+    const duties = (list: any[]) =>
+      list.filter((p) => p.kind === 'RESPONSIBILITY').length;
+    expect(duties(before)).toBeGreaterThan(0);
+
+    const person = await api.prisma.directoryEntity.create({
+      data: { type: 'PROFILE', status: 'PUBLISHED', displayName: 'A person' },
+    });
+    await api.prisma.directoryEntity.update({
+      where: { id: office },
+      data: { status: 'SUSPENDED' },
+    });
+    try {
+      const after = await pages();
+      expect(after.map((p) => p.id)).not.toContain(person.id);
+      expect(after.map((p) => p.id)).not.toContain(office);
+      expect(duties(after)).toBeLessThan(duties(before));
+    } finally {
+      await api.prisma.directoryEntity.delete({ where: { id: person.id } });
+      await api.prisma.directoryEntity.update({
+        where: { id: office },
+        data: { status: 'PUBLISHED' },
+      });
+    }
+  });
+
   describe('opening hours', () => {
     const openAt = async (slug: string, iso: string) => {
       const [row] = await api.prisma.$queryRaw<{ open: boolean | null }[]>`

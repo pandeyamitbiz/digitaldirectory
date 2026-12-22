@@ -1,10 +1,16 @@
 import { Logger } from '@nestjs/common';
 import { expectContract, type Harness, startApp } from './harness.js';
 
+const WEB_KEY = 'a-test-key-for-the-website-0123456789';
+
 describe('platform', () => {
   let api: Harness;
   beforeAll(
-    async () => void (api = await startApp({ RATE_LIMIT_PER_MINUTE: '5' })),
+    async () =>
+      void (api = await startApp({
+        RATE_LIMIT_PER_MINUTE: '5',
+        WEB_CLIENT_KEY: WEB_KEY,
+      })),
   );
   afterAll(() => api.app.close());
 
@@ -45,6 +51,18 @@ describe('platform', () => {
       code: 'NOT_FOUND',
       requestId: lost.headers['x-request-id'],
     });
+  });
+
+  it("counts the website's visitors one by one, and only for the website", async () => {
+    const call = (visitor: string, key: string) =>
+      api.http
+        .get('/api/v1/locations')
+        .set({ 'X-Visitor-Address': visitor, 'X-Web-Key': key });
+    for (let i = 0; i < 5; i++) await call('203.0.113.1', WEB_KEY).expect(200);
+    await call('203.0.113.1', WEB_KEY).expect(429);
+    await call('203.0.113.2', WEB_KEY).expect(200);
+    for (let i = 0; i < 5; i++) await call(`203.0.113.${i + 10}`, 'wrong');
+    await call('203.0.113.20', 'wrong').expect(429);
   });
 
   it('limits repeated calls and says when to come back', async () => {
