@@ -5,6 +5,7 @@ A public directory of emergency contacts, government responsibilities and busine
 | Folder | What it holds |
 |---|---|
 | `apps/api` | NestJS API and background worker, Prisma, PostgreSQL 16 with PostGIS |
+| `apps/admin` | Next.js admin portal: review, two-person approval, sources, imports, audit log |
 | `apps/mobile` | Flutter app for Android and iOS, `com.ameetpandye.digitaldirectory` |
 | `openapi/openapi.yaml` | The API contract. API tests fail when an answer does not match it. |
 | `data` | Categories with English and Hindi search words, places, helpline candidates, sample listings |
@@ -31,12 +32,31 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1   # Android e
 
 On an iOS simulator, leave out `--dart-define`.
 
+```bash
+cd apps/admin
+cp .env.example .env
+pnpm install && pnpm dev     # http://localhost:3100
+```
+
+### Administrators
+
+Every administrator is invited from the server's command line. The command prints a setup code that works once, for 48 hours. Give it to the person directly. They set a password and an authenticator app at `/setup`.
+
+```bash
+cd apps/api
+pnpm admin invite person@example.in "Full Name" super_admin
+pnpm admin disable person@example.in
+```
+
+Roles are in `apps/api/src/admin/roles.ts`. Add `--location <id>` or `--department <id>` to limit someone to one area. Inviting a person again resets their password, authenticator and roles. **You need two people** before the first official record or emergency number can go public.
+
 ## Check it
 
 ```bash
 cd apps/api
 createdb -h localhost -U dd dd_test   # once
 pnpm typecheck && pnpm lint && pnpm test && pnpm test:e2e && pnpm test:db
+cd ../admin && pnpm typecheck && pnpm build
 cd ../mobile && flutter analyze && flutter test
 ```
 
@@ -44,7 +64,10 @@ cd ../mobile && flutter analyze && flutter test
 
 ## Rules the code keeps
 
-- **Emergency numbers need two people.** `data/official/emergency-candidates.json` holds numbers with their sources. They load as `PENDING_REVIEW`, and no guest can see them until they are approved. There is no approval screen yet; it comes with the admin portal.
+- **Official records and emergency numbers need two people.** Whoever enters or changes a record, or uploads the import it came from, cannot publish it. An emergency number also needs a check by someone other than the publisher after its last change. Any edit takes it out of the public directory and the offline copy.
+- **Nothing is public without permission from its source.** The importer never publishes, and a file cannot grant permission. A super administrator records who gave it, under Sources. The database refuses to publish without it. Withdrawing it suspends that source's public listings; places already added stay and must be removed by hand.
+- **The numbers in `data/official/emergency-candidates.json` are candidates.** They load as `PENDING_REVIEW`. Nobody has checked them yet.
+- **Admin sessions** need a password and a code from an authenticator app, end after 30 idle minutes, and lock for 15 minutes after five wrong tries. The audit log cannot be changed or deleted.
 - **Sample data is always labelled.** Names say "Sample", numbers start with 00000, the app shows a banner, and the seed refuses to load samples in production.
 - **Guests never see people.** Profile rows are excluded before any search runs.
 - **Phone numbers stay out of logs.** The request log holds the route pattern, never the address, query or body.
@@ -56,7 +79,8 @@ cd ../mobile && flutter analyze && flutter test
 2. Get the public half: `echo "$OFFLINE_SIGNING_KEY" | openssl base64 -d -A | openssl pkey -inform DER -pubout -outform DER | tail -c 32 | openssl base64 -A`.
 3. Build with `--dart-define=API_BASE_URL=https://...` and `--dart-define=BUNDLE_PUBLIC_KEY=...`.
 4. Add your own Android signing key in `apps/mobile/android/app/build.gradle.kts`. It still signs with the debug key.
-5. Set `CURSOR_SECRET`, `CHANNEL_HASH_KEY`, `GRIEVANCE_CONTACT` and `TRUST_PROXY_HOPS` on the server.
+5. Set `FIELD_ENCRYPTION_KEY` (`openssl rand -base64 32`; losing it means inviting every administrator again), `CURSOR_SECRET`, `CHANNEL_HASH_KEY`, `GRIEVANCE_CONTACT` and `TRUST_PROXY_HOPS` on the server.
+6. Serve the admin portal over HTTPS only, with `API_BASE_URL` pointing at the API.
 
 ## Change the pilot district or application ID
 
