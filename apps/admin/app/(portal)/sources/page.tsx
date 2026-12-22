@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { ActionForm } from '@/components/action-form';
-import { addSource, setPermission } from '@/lib/actions';
+import { Check, DeleteForm, Switch } from '@/components/ui';
+import { addSource, changeSource, setPermission } from '@/lib/actions';
 import { api, currentAdmin } from '@/lib/api';
 import type { DataSource, Page } from '@/lib/types';
 
@@ -39,9 +40,26 @@ export default async function Sources() {
                       {s.url}
                     </a>
                   ) : null}
-                  <small style={{ display: 'block' }}>
-                    Check every {s.reviewIntervalDays} days
-                  </small>
+                  <small>Check every {s.reviewIntervalDays} days</small>
+                  {s.isActive ? null : <Switch on={false} no="Switched off" />}
+                  {mayChange ? (
+                    <details>
+                      <summary>Edit</summary>
+                      <ActionForm action={changeSource} key={JSON.stringify(s)}>
+                        <input type="hidden" name="id" value={s.id} />
+                        <SourceText source={s} />
+                        <Check
+                          name="isActive"
+                          label="New records may use it"
+                          on={s.isActive}
+                        />
+                        <button>Save</button>
+                      </ActionForm>
+                      <DeleteForm record="source" id={s.id}>
+                        This works only when no record came from {s.name}.
+                      </DeleteForm>
+                    </details>
+                  ) : null}
                 </td>
                 <td>{s.permittedUse}</td>
                 <td>
@@ -104,10 +122,6 @@ export default async function Sources() {
           <h2>Add a source</h2>
           <ActionForm action={addSource} key={items.length}>
             <label>
-              Name
-              <input name="name" minLength={2} maxLength={200} required />
-            </label>
-            <label>
               Kind
               <select name="kind">
                 <option value="OFFICIAL_WEBSITE">Official website</option>
@@ -119,34 +133,58 @@ export default async function Sources() {
                 <option value="LICENSED_DATASET">Licensed dataset</option>
               </select>
             </label>
-            <label>
-              Website
-              <input name="url" type="url" placeholder="https://" />
-            </label>
-            <label>
-              What it allows
-              <input
-                name="permittedUse"
-                minLength={3}
-                maxLength={1000}
-                required
-              />
-            </label>
-            <label>
-              Check its records every … days
-              <input
-                name="reviewIntervalDays"
-                type="number"
-                min={1}
-                max={730}
-                defaultValue={180}
-                required
-              />
-            </label>
+            <SourceText />
             <button className="primary">Add</button>
           </ActionForm>
         </>
       ) : null}
+    </>
+  );
+}
+
+function SourceText({ source }: { source?: DataSource }) {
+  return (
+    <>
+      <label>
+        Name
+        <input
+          name="name"
+          defaultValue={source?.name}
+          minLength={2}
+          maxLength={200}
+          required
+        />
+      </label>
+      <label>
+        Website
+        <input
+          name="url"
+          type="url"
+          defaultValue={source?.url}
+          placeholder="https://"
+        />
+      </label>
+      <label>
+        What it allows
+        <input
+          name="permittedUse"
+          defaultValue={source?.permittedUse}
+          minLength={3}
+          maxLength={1000}
+          required
+        />
+      </label>
+      <label>
+        Check its records every … days
+        <input
+          name="reviewIntervalDays"
+          type="number"
+          min={1}
+          max={730}
+          defaultValue={source?.reviewIntervalDays ?? 180}
+          required
+        />
+      </label>
     </>
   );
 }

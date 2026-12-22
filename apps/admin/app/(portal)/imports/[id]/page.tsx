@@ -4,8 +4,8 @@ import { ActionForm } from '@/components/action-form';
 import { one, Pager, type SearchParams } from '@/components/table';
 import { decideImport } from '@/lib/actions';
 import { api, currentAdmin } from '@/lib/api';
-import { loadImport } from '@/lib/listing';
-import type { Category, ImportRow, Page } from '@/lib/types';
+import { loadCategories, loadImport } from '@/lib/listing';
+import type { ImportRow, Page } from '@/lib/types';
 import { NOTES, STATUSES, TYPES, word } from '@/lib/words';
 
 export const metadata: Metadata = { title: 'Import' };
@@ -29,7 +29,7 @@ export default async function ImportPage({
         cursor: one(search.cursor),
       },
     }),
-    api<Page<Category>>('/categories', { query: { kind: 'EMERGENCY' } }),
+    loadCategories('EMERGENCY'),
     currentAdmin(),
   ]);
   const isPlaces = file.recordType === 'LOCATION';
@@ -179,7 +179,7 @@ export default async function ImportPage({
                               <option value="">
                                 As suggested by the import
                               </option>
-                              {categories.items.map((c) => (
+                              {categories.map((c) => (
                                 <option key={c.id} value={c.id}>
                                   {c.name}
                                 </option>

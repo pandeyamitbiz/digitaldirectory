@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { one, Pager, type SearchParams } from '@/components/table';
+import { one, Pager, pick, type SearchParams } from '@/components/table';
 import { api } from '@/lib/api';
 import type { AuditEntry, Page } from '@/lib/types';
 import { ACTIONS, dateTime, word } from '@/lib/words';
@@ -11,6 +11,18 @@ const LINKS: Record<string, string> = {
   directory_entity: '/listings',
   data_import: '/imports',
   responsibility: '/responsibilities',
+  admin_user: '/administrators',
+  admin_role: '/roles',
+  user: '/accounts',
+  moderation_case: '/cases',
+  verification_record: '/verifications',
+  privacy_request: '/privacy',
+  location: '/places',
+  category: '/categories',
+  skill: '/skills',
+  policy_document: '/policies',
+  community: '/communities',
+  plan: '/plans',
 };
 
 export default async function Audit({
@@ -19,9 +31,9 @@ export default async function Audit({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
-  const action = one(params.action);
+  const { action, actorId } = pick(params, 'action', 'actorId');
   const page = await api<Page<AuditEntry>>('/admin/audit-logs', {
-    query: { action, cursor: one(params.cursor) },
+    query: { action, actorId, cursor: one(params.cursor) },
   });
   return (
     <>
@@ -30,7 +42,15 @@ export default async function Audit({
         Nobody can change or delete these entries. Opening this page is logged
         too.
       </p>
+      {actorId ? (
+        <p>
+          Showing one administrator. <Link href="/audit">Show everyone</Link>
+        </p>
+      ) : null}
       <form className="filters" key={action}>
+        {actorId ? (
+          <input type="hidden" name="actorId" value={actorId} />
+        ) : null}
         <label>
           Action
           <select name="action" defaultValue={action ?? ''}>

@@ -1,4 +1,35 @@
-/* Colours match the mobile app. */
+/* The same font and colours as the mobile app and the website. */
+@font-face {
+  font-family: Mukta;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/mukta-latin-Regular.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2010-2026, U+20B9, U+2713;
+}
+@font-face {
+  font-family: Mukta;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/mukta-devanagari-Regular.woff2') format('woff2');
+  unicode-range:
+    U+0900-097F, U+200C-200D, U+25CC, U+A830-A839, U+A8E0-A8FF, U+1CD0-1CFF;
+}
+@font-face {
+  font-family: Mukta;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./fonts/mukta-latin-SemiBold.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2010-2026, U+20B9, U+2713;
+}
+@font-face {
+  font-family: Mukta;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./fonts/mukta-devanagari-SemiBold.woff2') format('woff2');
+  unicode-range:
+    U+0900-097F, U+200C-200D, U+25CC, U+A830-A839, U+A8E0-A8FF, U+1CD0-1CFF;
+}
+
 :root {
   --ink: #142d38;
   --muted: #52656f;
@@ -8,6 +39,11 @@
   --good: #127560;
   --attention: #8a5300;
   --bad: #b3261e;
+  --raised: #27434f;
+  --action-soft: #e8effd;
+  --good-soft: #e4f3ef;
+  --attention-soft: #fef1d8;
+  --bad-soft: #fdecea;
 }
 * {
   box-sizing: border-box;
@@ -18,7 +54,8 @@ body {
   background: #fff;
   color: var(--ink);
   font:
-    16px/1.5 system-ui,
+    16px/1.5 Mukta,
+    system-ui,
     'Noto Sans Devanagari',
     sans-serif;
 }
@@ -34,6 +71,15 @@ h2 {
   font-size: 19px;
   margin: 32px 0 8px;
 }
+h3 {
+  font-size: 16px;
+  margin: 24px 0 8px;
+}
+summary {
+  cursor: pointer;
+  color: var(--action);
+  min-height: 32px;
+}
 small,
 .hint {
   color: var(--muted);
@@ -48,44 +94,83 @@ code {
   outline-offset: 2px;
 }
 
-.top {
+.portal {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  min-height: 100vh;
+}
+.side {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 24px;
-  align-items: center;
-  padding: 8px max(16px, 3vw);
+  flex-direction: column;
+  padding: 16px 12px;
   background: var(--ink);
   color: #fff;
 }
-.top a,
-.top button {
+.side p,
+.side form {
+  margin: 0;
+  padding: 0 12px;
+}
+.brand {
+  font-size: 18px;
+  font-weight: 600;
+}
+.menu {
+  display: none;
+}
+.side nav {
+  flex: 1;
+}
+.side nav div {
+  padding-top: 16px;
+}
+.side nav p {
+  color: #a9bcc5;
+  font-size: 14px;
+}
+.side a {
+  display: block;
+  padding: 5px 12px;
+  border-radius: 6px;
   color: #fff;
   text-decoration: none;
-  padding: 10px 0;
-  border: 0;
+}
+.side a:hover {
+  background: var(--raised);
+}
+.side a[aria-current] {
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+}
+.side button {
+  border-color: #7b8b94;
   background: none;
-  min-height: 44px;
+  color: #fff;
 }
-.top a:hover,
-.top button:hover {
-  text-decoration: underline;
+.side button:hover {
+  background: var(--raised);
 }
-.top form {
-  margin-left: auto;
-  display: flex;
-  gap: 16px;
-  align-items: center;
+.side form {
+  display: grid;
+  gap: 8px;
+  padding-top: 24px;
 }
-.top :focus-visible {
+.side :focus-visible {
   outline-color: #fff;
+  outline-offset: -3px;
 }
 main {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 24px max(16px, 3vw) 64px;
+  max-width: 1240px;
+  padding: 24px clamp(16px, 3vw, 48px) 64px;
 }
 main.narrow {
   max-width: 440px;
+  margin: 0 auto;
   padding-top: 10vh;
 }
 .head {
@@ -164,6 +249,33 @@ button,
   text-decoration: none;
   color: var(--ink);
 }
+td small {
+  display: block;
+}
+.group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 0 16px;
+  align-items: end;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.group label {
+  margin-bottom: 8px;
+}
+.group > button {
+  justify-self: start;
+  margin-bottom: 8px;
+}
+form.inline fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+form.inline select {
+  width: auto;
+  margin: 0;
+}
 button:hover,
 .button:hover {
   background: var(--surface);
@@ -173,6 +285,13 @@ button.primary,
   background: var(--action);
   border-color: var(--action);
   color: #fff;
+}
+button.bad {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+button.bad:hover {
+  background: var(--bad-soft);
 }
 button:disabled,
 fieldset:disabled {
@@ -233,21 +352,34 @@ th {
 }
 
 .status {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 15px;
   font-weight: 600;
   white-space: nowrap;
 }
-.status.PUBLISHED,
-.status.APPROVED {
+:is(
+  .PUBLISHED,
+  .APPROVED,
+  .ACTIVE,
+  .VERIFIED,
+  .COMPLETED,
+  .ACTIONED,
+  .GRANTED
+) {
+  background: var(--good-soft);
   color: var(--good);
 }
-.status.PENDING_REVIEW,
-.status.IN_REVIEW,
-.status.SUBMITTED {
+:is(.PENDING_REVIEW, .IN_REVIEW, .SUBMITTED, .OPEN, .RECEIVED, .IDENTITY_CHECK),
+:is(.IN_PROGRESS, .APPEALED, .HIGH, .INVITED, .RESTRICTED, .PAST_DUE, .TRIAL) {
+  background: var(--attention-soft);
   color: var(--attention);
 }
-.status.SUSPENDED,
-.status.REMOVED,
-.status.REJECTED {
+:is(.SUSPENDED, .REMOVED, .REJECTED, .REVOKED, .CRITICAL, .DISABLED) {
+  background: var(--bad-soft);
   color: var(--bad);
 }
 .message {
@@ -259,12 +391,15 @@ th {
 .message p {
   margin: 0;
 }
+.message p + p {
+  margin-top: 8px;
+}
 .message.error {
-  background: #fdecea;
+  background: var(--bad-soft);
   color: #7a1812;
 }
 .message.warn {
-  background: #fff4dc;
+  background: var(--attention-soft);
 }
 .message ul {
   margin: 4px 0 0;
@@ -275,15 +410,18 @@ th {
   display: grid;
   gap: 1px;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  background: var(--line);
-  border-block: 1px solid var(--line);
   margin: 16px 0 24px;
 }
 .queues a {
+  outline: 1px solid var(--line);
   background: #fff;
   color: inherit;
   text-decoration: none;
   padding: 16px;
+}
+.queues a:focus-visible {
+  z-index: 1;
+  outline: 3px solid var(--action);
 }
 .queues a:hover {
   background: var(--surface);
@@ -292,6 +430,9 @@ th {
   display: block;
   font-size: 40px;
   line-height: 1.1;
+}
+.queues .none strong {
+  color: var(--muted);
 }
 .queues span {
   display: block;
@@ -314,6 +455,45 @@ dd {
   margin: 0;
   overflow-wrap: anywhere;
 }
+.figures {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 24px 32px;
+}
+.figures div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+.figures dd {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.prose {
+  max-width: 70ch;
+  white-space: pre-wrap;
+}
+.code {
+  font-size: 18px;
+  user-select: all;
+}
+.empty {
+  padding: 24px 0;
+  color: var(--muted);
+}
+.danger {
+  max-width: 640px;
+  margin-top: 40px;
+}
+.danger summary {
+  color: var(--bad);
+}
+blockquote {
+  margin: 8px 0;
+  padding: 8px 16px;
+  background: var(--surface);
+  border-radius: 6px;
+}
 .history {
   list-style: none;
   margin: 0;
@@ -325,6 +505,40 @@ dd {
 }
 .history small {
   display: block;
+}
+@media (max-width: 900px) {
+  .portal {
+    display: block;
+  }
+  .side {
+    position: static;
+    height: auto;
+    flex-flow: row wrap;
+    align-items: center;
+    padding: 8px 4px;
+  }
+  .brand {
+    flex: 1;
+  }
+  .menu {
+    display: block;
+    margin-right: 12px;
+  }
+  .side nav,
+  .side form {
+    display: none;
+    flex-basis: 100%;
+  }
+  .side nav.open,
+  .side nav.open + form {
+    display: grid;
+  }
+  .side nav.open {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+  .side a {
+    padding-block: 9px;
+  }
 }
 @media (max-width: 760px) {
   .detail {

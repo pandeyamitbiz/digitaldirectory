@@ -21,12 +21,15 @@ export function SourceFields({
           required={required}
         >
           <option value="">{required ? 'Choose a source' : 'No source'}</option>
-          {sources.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-              {s.publishAllowed ? '' : ' (no permission yet)'}
-            </option>
-          ))}
+          {sources
+            // One that is switched off stays only where it is already used.
+            .filter((s) => s.isActive || s.id === sourceId)
+            .map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+                {s.publishAllowed ? '' : ' (no permission yet)'}
+              </option>
+            ))}
         </select>
       </label>
       <label>

@@ -1,9 +1,10 @@
+import { loadCategories } from '@/lib/listing';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ListingForm } from '@/components/listing-form';
 import { one, type SearchParams } from '@/components/table';
 import { api } from '@/lib/api';
-import type { Category, DataSource, EntityType, Page } from '@/lib/types';
+import type { DataSource, EntityType, Page } from '@/lib/types';
 import { TYPES } from '@/lib/words';
 
 export const metadata: Metadata = { title: 'Add a listing' };
@@ -37,7 +38,7 @@ export default async function NewListing({
     );
   }
   const [categories, sources] = await Promise.all([
-    api<Page<Category>>('/categories', { query: { kind: 'BUSINESS' } }),
+    loadCategories('BUSINESS'),
     api<Page<DataSource>>('/admin/data-sources'),
   ]);
   return (
@@ -45,7 +46,7 @@ export default async function NewListing({
       <h1>Add: {TYPES[type]?.toLowerCase()}</h1>
       <ListingForm
         type={type}
-        categories={categories.items}
+        categories={categories}
         sources={sources.items}
       />
     </>
