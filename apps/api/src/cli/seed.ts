@@ -1,9 +1,10 @@
 /**
  * Loads reference data. Safe to run again.
- *   seed            categories, places and emergency numbers waiting for review
+ *   seed            admin roles, categories, places and emergency numbers waiting for review
  *   seed --sample   the same, plus invented listings for development
  */
 import { loadConfig } from '../config.js';
+import { syncRoles } from '../admin/roles.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { processOutbox } from '../worker/outbox.js';
 import { Seeder } from './seed-lib.js';
@@ -15,6 +16,7 @@ if (sample && config.NODE_ENV === 'production')
 
 const prisma = new PrismaService(config);
 const seeder = new Seeder(prisma, config.CHANNEL_HASH_KEY);
+await syncRoles(prisma);
 await seeder.taxonomy();
 await seeder.officialLocations();
 const candidates = await seeder.emergencyCandidates();

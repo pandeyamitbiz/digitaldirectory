@@ -3481,7 +3481,7 @@ paths:
       - 'Admin: access and overview'
       summary: Admin sign-in, step 1
       operationId: postAdminAuthLogin
-      description: No sign-in needed. Always followed by MFA.
+      description: No sign-in needed. The token works for /admin/auth/mfa only until the code is confirmed.
       x-phase: P0
       security: []
       requestBody:
@@ -3496,9 +3496,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TokenPair'
+                $ref: '#/components/schemas/AdminSession'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '429':
           $ref: '#/components/responses/TooManyRequests'
   /admin/auth/mfa:
@@ -3507,7 +3509,8 @@ paths:
       - 'Admin: access and overview'
       summary: Admin sign-in, step 2
       operationId: postAdminAuthMfa
-      description: Admin session.
+      description: Bearer token from login or setup. Returns a new token. Sessions end after 30 minutes without
+        use and after 12 hours.
       x-phase: P0
       security:
       - adminAuth: []
@@ -3523,15 +3526,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TokenPair'
+                $ref: '#/components/schemas/AdminSession'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '409':
-          $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
   /admin/me:
@@ -3568,17 +3567,6 @@ paths:
       x-permission: dashboard.view
       security:
       - adminAuth: []
-      parameters:
-      - name: from
-        in: query
-        schema:
-          type: string
-          format: date
-      - name: to
-        in: query
-        schema:
-          type: string
-          format: date
       responses:
         '200':
           description: OK
@@ -3586,8 +3574,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Dashboard'
-        '400':
-          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3643,6 +3629,20 @@ paths:
       security:
       - adminAuth: []
       parameters:
+      - name: action
+        in: query
+        schema:
+          type: string
+      - name: actorId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: objectId
+        in: query
+        schema:
+          type: string
+          format: uuid
       - $ref: '#/components/parameters/Cursor'
       - $ref: '#/components/parameters/Limit'
       responses:
@@ -3922,8 +3922,7 @@ paths:
       - 'Admin: listings and data'
       summary: Create listing
       operationId: postAdminEntities
-      description: Admin session with permission listing.edit. Source and permitted use are required for official
-        records.
+      description: Admin session with permission listing.edit. New listings wait for review.
       x-phase: P0
       x-permission: listing.edit
       security:
@@ -3940,7 +3939,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AdminEntity'
+                $ref: '#/components/schemas/AdminEntityDetail'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -3975,7 +3974,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AdminEntity'
+                $ref: '#/components/schemas/AdminEntityDetail'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -3991,7 +3990,8 @@ paths:
       - 'Admin: listings and data'
       summary: Update listing
       operationId: patchAdminEntitiesById
-      description: Admin session with permission listing.edit. Needs If-Match with the version.
+      description: Admin session with permission listing.edit. Needs If-Match with the version. An official record
+        or emergency contact goes back to review and leaves the public directory.
       x-phase: P0
       x-permission: listing.edit
       security:
@@ -4020,7 +4020,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AdminEntity'
+                $ref: '#/components/schemas/AdminEntityDetail'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -4037,10 +4037,10 @@ paths:
     post:
       tags:
       - 'Admin: listings and data'
-      summary: Publish, suspend or remove
+      summary: Publish, suspend, remove or return
       operationId: postAdminEntitiesByIdDecision
-      description: Admin session with permission listing.publish. The editor of an official record cannot also publish
-        it.
+      description: Admin session with permission listing.publish. An official record needs someone else to have
+        entered or checked it. A 409 names the reason with a PublishBlock code.
       x-phase: P0
       x-permission: listing.publish
       security:
@@ -4057,14 +4057,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Decision'
+              $ref: '#/components/schemas/ListingDecision'
       responses:
         '200':
           description: OK
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AdminEntity'
+                $ref: '#/components/schemas/AdminEntityDetail'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -4083,7 +4083,8 @@ paths:
       - 'Admin: listings and data'
       summary: Mark as checked today
       operationId: postAdminEntitiesByIdReconfirm
-      description: Admin session with permission listing.edit.
+      description: Admin session with permission listing.edit or listing.publish. Records that this person checked
+        the details against the source today.
       x-phase: P0
       x-permission: listing.edit
       security:
@@ -4100,14 +4101,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Decision'
+              $ref: '#/components/schemas/ListingCheck'
       responses:
         '200':
           description: OK
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AdminEntity'
+                $ref: '#/components/schemas/AdminEntityDetail'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -4407,11 +4408,17 @@ paths:
       - 'Admin: listings and data'
       summary: Create or update emergency listing
       operationId: putAdminEmergency
-      description: Admin session with permission emergency.edit.
+      description: Admin session with permission emergency.edit. Withdraws an earlier approval.
       x-phase: P0
       x-permission: emergency.edit
       security:
       - adminAuth: []
+      parameters:
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
       requestBody:
         required: true
         content:
@@ -4424,7 +4431,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/EmergencyItem'
+                $ref: '#/components/schemas/AdminEntityDetail'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -4435,13 +4442,17 @@ paths:
           $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /admin/emergency/{id}/decision:
     post:
       tags:
       - 'Admin: listings and data'
       summary: Second-person approval
       operationId: postAdminEmergencyByIdDecision
-      description: Admin session with permission emergency.approve. The approver must differ from the editor.
+      description: Admin session with permission emergency.approve. The approver must not have edited the record,
+        and someone else must have checked it after the last change. Approving an official contact also puts it
+        in the offline copy.
       x-phase: P0
       x-permission: emergency.approve
       security:
@@ -4458,14 +4469,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Decision'
+              $ref: '#/components/schemas/ListingDecision'
       responses:
         '200':
           description: OK
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/EmergencyItem'
+                $ref: '#/components/schemas/AdminEntityDetail'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -4715,14 +4726,11 @@ paths:
       - 'Admin: listings and data'
       summary: Data sources
       operationId: getAdminDataSources
-      description: Admin session with permission data.import.
+      description: Admin session with permission listing.view.
       x-phase: P0
-      x-permission: data.import
+      x-permission: listing.view
       security:
       - adminAuth: []
-      parameters:
-      - $ref: '#/components/parameters/Cursor'
-      - $ref: '#/components/parameters/Limit'
       responses:
         '200':
           description: OK
@@ -4737,10 +4745,6 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/DataSource'
-                  nextCursor:
-                    type: string
-        '400':
-          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -4752,7 +4756,7 @@ paths:
       - 'Admin: listings and data'
       summary: Register a source
       operationId: postAdminDataSources
-      description: Admin session with permission data.import.
+      description: Admin session with permission data.import. Publishing stays off until a permission is recorded.
       x-phase: P0
       x-permission: data.import
       security:
@@ -4762,7 +4766,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/DataSource'
+              $ref: '#/components/schemas/DataSourceWrite'
       responses:
         '201':
           description: OK
@@ -4786,17 +4790,29 @@ paths:
       - 'Admin: listings and data'
       summary: Upload an import
       operationId: postAdminImports
-      description: Admin session with permission data.import.
+      description: Admin session with permission data.import. The body is a scraper file in format version 1, up
+        to 15 MB. Nothing reaches the directory until it is applied.
       x-phase: P0
       x-permission: data.import
       security:
       - adminAuth: []
+      parameters:
+      - name: locationId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: fileName
+        in: query
+        schema:
+          type: string
       requestBody:
         required: true
         content:
-          application/json:
+          application/vnd.digitaldirectory.import+json:
             schema:
-              $ref: '#/components/schemas/ImportCreate'
+              type: object
+              additionalProperties: true
       responses:
         '201':
           description: OK
@@ -4810,8 +4826,55 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-        '409':
-          $ref: '#/components/responses/Conflict'
+        '413':
+          description: Larger than 15 MB
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Wrong content type
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    get:
+      tags:
+      - 'Admin: listings and data'
+      summary: List imports
+      operationId: getAdminImports
+      description: Admin session with permission data.import.
+      x-phase: P0
+      x-permission: data.import
+      security:
+      - adminAuth: []
+      parameters:
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Import'
+                  nextCursor:
+                    type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '429':
           $ref: '#/components/responses/TooManyRequests'
   /admin/imports/{id}/rows:
@@ -4832,6 +4895,14 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: status
+        in: query
+        schema:
+          $ref: '#/components/schemas/ReviewStatus'
+      - name: needsReview
+        in: query
+        schema:
+          type: boolean
       - $ref: '#/components/parameters/Cursor'
       - $ref: '#/components/parameters/Limit'
       responses:
@@ -4866,7 +4937,8 @@ paths:
       - 'Admin: listings and data'
       summary: Apply or reject an import
       operationId: postAdminImportsByIdDecision
-      description: Admin session with permission listing.publish.
+      description: Admin session with permission data.import. APPLY takes every row that needs no decision of its
+        own. Listings land in the review queue. Places need a second person and the permission of the source.
       x-phase: P0
       x-permission: listing.publish
       security:
@@ -4883,7 +4955,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Decision'
+              $ref: '#/components/schemas/ImportDecision'
       responses:
         '200':
           description: OK
@@ -5715,6 +5787,178 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /admin/auth/setup:
+    post:
+      tags:
+      - 'Admin: access and overview'
+      summary: First sign-in with the setup code
+      operationId: postAdminAuthSetup
+      description: No sign-in needed. Sets the password and the authenticator app. Confirm a code at /admin/auth/mfa
+        to finish.
+      x-phase: P0
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminSetup'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSetupResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /admin/auth/logout:
+    post:
+      tags:
+      - 'Admin: access and overview'
+      summary: Sign out
+      operationId: postAdminAuthLogout
+      description: Admin session.
+      x-phase: P0
+      security:
+      - adminAuth: []
+      responses:
+        '204':
+          description: Signed out
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /admin/data-sources/{id}/permission:
+    post:
+      tags:
+      - 'Admin: listings and data'
+      summary: Record or withdraw permission to publish
+      operationId: postAdminDataSourcesIdPermission
+      description: Admin session with permission data.import. Withdrawing it suspends every published listing of
+        the source.
+      x-phase: P0
+      x-permission: data.import
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SourcePermission'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataSource'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /admin/imports/{id}:
+    get:
+      tags:
+      - 'Admin: listings and data'
+      summary: One import
+      operationId: getAdminImportsId
+      description: Admin session with permission data.import.
+      x-phase: P0
+      x-permission: data.import
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Import'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /admin/imports/{id}/rows/{rowId}/decision:
+    post:
+      tags:
+      - 'Admin: listings and data'
+      summary: Decide one row
+      operationId: postAdminImportsIdRowsRowIdDecision
+      description: Admin session with permission data.import.
+      x-phase: P0
+      x-permission: data.import
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: rowId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportRowDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportRow'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
 components:
@@ -7926,27 +8170,84 @@ components:
     Dashboard:
       type: object
       required:
-      - from
-      - to
       - metrics
       - queues
       - health
       properties:
-        from:
-          type: string
-          format: date
-        to:
-          type: string
-          format: date
         metrics:
           type: object
-          additionalProperties: true
+          required:
+          - helplines
+          - offices
+          - organizations
+          properties:
+            helplines:
+              type: integer
+            offices:
+              type: integer
+            organizations:
+              type: integer
         queues:
           type: object
-          additionalProperties: true
+          required:
+          - emergency
+          - review
+          - dueForReview
+          - imports
+          properties:
+            emergency:
+              type: object
+              required:
+              - count
+              properties:
+                count:
+                  type: integer
+                oldest:
+                  type: string
+                  format: date-time
+            review:
+              type: object
+              required:
+              - count
+              properties:
+                count:
+                  type: integer
+                oldest:
+                  type: string
+                  format: date-time
+            dueForReview:
+              type: object
+              required:
+              - count
+              properties:
+                count:
+                  type: integer
+                oldest:
+                  type: string
+                  format: date-time
+            imports:
+              type: object
+              required:
+              - count
+              properties:
+                count:
+                  type: integer
+                oldest:
+                  type: string
+                  format: date-time
         health:
           type: object
-          additionalProperties: true
+          required:
+          - searchUpdatesWaiting
+          - searchUpdatesFailed
+          properties:
+            searchUpdatesWaiting:
+              type: integer
+            oldestUpdate:
+              type: string
+              format: date-time
+            searchUpdatesFailed:
+              type: integer
     AdminUserRow:
       type: object
       required:
@@ -8023,6 +8324,7 @@ components:
       - categoryIds
       - version
       - details
+      - publicChannels
       properties:
         id:
           type: string
@@ -8061,6 +8363,39 @@ components:
         details:
           type: object
           additionalProperties: true
+        summaryHi:
+          type: string
+        locationName:
+          type: string
+        sourceName:
+          type: string
+        publicChannels:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminChannel'
+        emergency:
+          type: object
+          required:
+          - categoryId
+          - serviceClass
+          - isNational
+          - is24x7
+          - sortOrder
+          - isApproved
+          properties:
+            categoryId:
+              type: string
+              format: uuid
+            serviceClass:
+              type: string
+            isNational:
+              type: boolean
+            is24x7:
+              type: boolean
+            sortOrder:
+              type: integer
+            isApproved:
+              type: boolean
     AdminEntityWrite:
       type: object
       required:
@@ -8070,7 +8405,12 @@ components:
       - details
       properties:
         type:
-          $ref: '#/components/schemas/EntityType'
+          type: string
+          enum:
+          - ORGANIZATION
+          - DEPARTMENT
+          - DESIGNATION
+          - HELPLINE
         displayName:
           type: string
         displayNameHi:
@@ -8092,18 +8432,14 @@ components:
           format: uuid
         sourceReference:
           type: string
-        permittedUse:
-          type: string
-        nextReviewAt:
-          type: string
-          format: date-time
         publicChannels:
           type: array
           items:
-            $ref: '#/components/schemas/PublicChannel'
+            $ref: '#/components/schemas/AdminChannel'
         details:
           type: object
           additionalProperties: true
+      description: The whole record. Fields left out are cleared.
     Decision:
       type: object
       required:
@@ -8203,7 +8539,6 @@ components:
       - serviceClass
       - isNational
       - is24x7
-      - offlineEligible
       properties:
         entityId:
           type: string
@@ -8213,11 +8548,12 @@ components:
           format: uuid
         serviceClass:
           type: string
+          enum:
+          - OFFICIAL
+          - COMMERCIAL
         isNational:
           type: boolean
         is24x7:
-          type: boolean
-        offlineEligible:
           type: boolean
         sortOrder:
           type: integer
@@ -8418,9 +8754,11 @@ components:
     DataSource:
       type: object
       required:
+      - id
       - name
       - kind
       - permittedUse
+      - publishAllowed
       - reviewIntervalDays
       - isActive
       properties:
@@ -8436,37 +8774,31 @@ components:
           format: uri
         permittedUse:
           type: string
+        publishAllowed:
+          type: boolean
+        permissionReference:
+          type: string
         reviewIntervalDays:
           type: integer
         isActive:
           type: boolean
-    ImportCreate:
-      type: object
-      required:
-      - sourceId
-      - assetId
-      - entityType
-      - columnMap
-      properties:
-        sourceId:
-          type: string
-          format: uuid
-        assetId:
-          type: string
-          format: uuid
-        entityType:
-          $ref: '#/components/schemas/EntityType'
-        columnMap:
-          type: object
-          additionalProperties: true
     Import:
       type: object
       required:
       - id
       - status
+      - recordType
+      - sourceId
+      - sourceName
+      - publishAllowed
+      - importedById
+      - importedByName
+      - createdAt
       - rowCount
-      - valid
-      - duplicates
+      - waiting
+      - review
+      - applied
+      - rejected
       - invalid
       properties:
         id:
@@ -8474,11 +8806,36 @@ components:
           format: uuid
         status:
           $ref: '#/components/schemas/ReviewStatus'
+        recordType:
+          type: string
+        fileName:
+          type: string
+        sourceId:
+          type: string
+          format: uuid
+        sourceName:
+          type: string
+        publishAllowed:
+          type: boolean
+        importedById:
+          type: string
+          format: uuid
+        importedByName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
         rowCount:
           type: integer
-        valid:
+        waiting:
           type: integer
-        duplicates:
+          description: Ready to apply together.
+        review:
+          type: integer
+          description: Need a decision each.
+        applied:
+          type: integer
+        rejected:
           type: integer
         invalid:
           type: integer
@@ -8507,6 +8864,19 @@ components:
           format: uuid
         status:
           $ref: '#/components/schemas/ReviewStatus'
+        entityId:
+          type: string
+          format: uuid
+        reviewNote:
+          type: string
+          enum:
+          - NOT_SUPPORTED
+          - CHANGED_BY_A_PERSON
+          - POSSIBLE_DUPLICATE
+          - NO_CATEGORY
+          - NO_DEPARTMENT
+          - PLACE_DOUBTFUL
+          - PARENT_MISSING
     ConsentAudit:
       type: object
       required:
@@ -8644,6 +9014,8 @@ components:
         createdAt:
           type: string
           format: date-time
+        actorName:
+          type: string
     Analytics:
       type: object
       required:
@@ -8710,3 +9082,266 @@ components:
                 type: string
               message:
                 type: string
+    AdminSession:
+      type: object
+      required:
+      - token
+      - expiresAt
+      - mfaRequired
+      properties:
+        token:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        mfaRequired:
+          type: boolean
+    AdminSetup:
+      type: object
+      required:
+      - setupCode
+      - password
+      properties:
+        setupCode:
+          type: string
+        password:
+          type: string
+          minLength: 12
+    AdminSetupResult:
+      type: object
+      required:
+      - token
+      - expiresAt
+      - mfaRequired
+      - totpSecret
+      - totpUri
+      properties:
+        token:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        mfaRequired:
+          type: boolean
+        totpSecret:
+          type: string
+        totpUri:
+          type: string
+    AdminChannel:
+      type: object
+      required:
+      - kind
+      - value
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/ChannelKind'
+        label:
+          type: string
+        value:
+          type: string
+    PublishBlock:
+      type: string
+      enum:
+      - SOURCE_REQUIRED
+      - SOURCE_NOT_PERMITTED
+      - CHECK_REQUIRED
+      - SECOND_PERSON_REQUIRED
+      - DETAILS_REQUIRED
+    AdminEntityDetail:
+      type: object
+      required:
+      - id
+      - type
+      - status
+      - displayName
+      - categoryIds
+      - version
+      - details
+      - publicChannels
+      - publishBlocks
+      - history
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/EntityType'
+        status:
+          $ref: '#/components/schemas/EntityStatus'
+        displayName:
+          type: string
+        displayNameHi:
+          type: string
+        summary:
+          type: string
+        locationId:
+          type: string
+          format: uuid
+        categoryIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        sourceId:
+          type: string
+          format: uuid
+        sourceReference:
+          type: string
+        lastVerifiedAt:
+          type: string
+          format: date-time
+        nextReviewAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+        details:
+          type: object
+          additionalProperties: true
+        summaryHi:
+          type: string
+        locationName:
+          type: string
+        sourceName:
+          type: string
+        publicChannels:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminChannel'
+        emergency:
+          type: object
+          required:
+          - categoryId
+          - serviceClass
+          - isNational
+          - is24x7
+          - sortOrder
+          - isApproved
+          properties:
+            categoryId:
+              type: string
+              format: uuid
+            serviceClass:
+              type: string
+            isNational:
+              type: boolean
+            is24x7:
+              type: boolean
+            sortOrder:
+              type: integer
+            isApproved:
+              type: boolean
+        publishBlocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublishBlock'
+          description: Why the signed-in person cannot publish this now. Empty when they can.
+        history:
+          type: array
+          items:
+            type: object
+            required:
+            - action
+            - createdAt
+            properties:
+              action:
+                type: string
+              actorName:
+                type: string
+              reason:
+                type: string
+              createdAt:
+                type: string
+                format: date-time
+        importPayload:
+          type: object
+          additionalProperties: true
+    ListingDecision:
+      type: object
+      required:
+      - decision
+      - version
+      - reason
+      properties:
+        decision:
+          type: string
+          enum:
+          - PUBLISH
+          - SUSPEND
+          - REMOVE
+          - RETURN
+        version:
+          type: integer
+        reason:
+          type: string
+    ListingCheck:
+      type: object
+      required:
+      - version
+      - reason
+      properties:
+        version:
+          type: integer
+        reason:
+          type: string
+    DataSourceWrite:
+      type: object
+      required:
+      - name
+      - kind
+      - permittedUse
+      properties:
+        name:
+          type: string
+        kind:
+          type: string
+        url:
+          type: string
+          format: uri
+        permittedUse:
+          type: string
+        reviewIntervalDays:
+          type: integer
+    SourcePermission:
+      type: object
+      required:
+      - publishAllowed
+      - reference
+      properties:
+        publishAllowed:
+          type: boolean
+        reference:
+          type: string
+          description: Who gave or withdrew permission, and when.
+    ImportDecision:
+      type: object
+      required:
+      - decision
+      - reason
+      properties:
+        decision:
+          type: string
+          enum:
+          - APPLY
+          - REJECT
+        reason:
+          type: string
+    ImportRowDecision:
+      type: object
+      required:
+      - decision
+      - reason
+      properties:
+        decision:
+          type: string
+          enum:
+          - APPLY
+          - REJECT
+        reason:
+          type: string
+        categoryId:
+          type: string
+          format: uuid

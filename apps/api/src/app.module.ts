@@ -1,6 +1,15 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { AdminAuthService } from './admin/admin-auth.service.js';
+import { AdminListingService } from './admin/admin-listing.service.js';
+import {
+  AdminAuthController,
+  AdminController,
+} from './admin/admin.controller.js';
+import { DataSourceService } from './admin/data-source.service.js';
+import { ImportService } from './admin/import.service.js';
+import { OverviewService } from './admin/overview.service.js';
 import { CursorService } from './common/cursor.js';
 import { ProblemFilter } from './common/problem.filter.js';
 import { CONFIG, loadConfig, type AppEnv } from './config.js';
@@ -32,7 +41,12 @@ class ConfigModule {}
       ],
     }),
   ],
-  controllers: [PublicController, HealthController],
+  controllers: [
+    PublicController,
+    AdminAuthController,
+    AdminController,
+    HealthController,
+  ],
   providers: [
     PrismaService,
     CursorService,
@@ -42,6 +56,11 @@ class ConfigModule {}
     ResponsibilityService,
     EmergencyService,
     OfficialChannelService,
+    AdminAuthService,
+    AdminListingService,
+    DataSourceService,
+    ImportService,
+    OverviewService,
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_FILTER, useClass: ProblemFilter },
   ],

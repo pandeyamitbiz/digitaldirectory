@@ -43,6 +43,12 @@ insert into categories(id,kind,slug,name,updated_at) values(u(70),'EMERGENCY','a
 select must_fail('commercial listing offline',$$insert into emergency_listings(entity_id,category_id,service_class,offline_eligible,approved_at,updated_at) values(u(14),u(70),'COMMERCIAL',true,now(),now())$$);
 select must_fail('unapproved listing offline',$$insert into emergency_listings(entity_id,category_id,service_class,offline_eligible,updated_at) values(u(14),u(70),'OFFICIAL',true,now())$$);
 select must_pass('approved official offline',$$insert into emergency_listings(entity_id,category_id,service_class,offline_eligible,approved_at,updated_at) values(u(15),u(70),'OFFICIAL',true,now(),now())$$);
+select must_fail('permission without reference',$$update data_sources set publish_allowed=true where id=u(60)$$);
+select must_fail('publish official record without source',$$update directory_entities set status='PUBLISHED' where id=u(12)$$);
+select must_fail('publish without permission',$$update directory_entities set status='PUBLISHED',source_id=u(60) where id=u(12)$$);
+select must_pass('record permission',$$update data_sources set publish_allowed=true,permission_reference='email, 2026' where id=u(60)$$);
+select must_pass('publish with permission',$$update directory_entities set status='PUBLISHED',source_id=u(60) where id=u(12)$$);
+select must_pass('publish business without source',$$update directory_entities set status='PUBLISHED' where id=u(11)$$);
 select must_fail('alias without target',$$insert into term_aliases(id,term,normalized_term,locale) values(u(71),'x','x','en')$$);
 select must_fail('availability without day',$$insert into availability(id,entity_id,opens_minute,closes_minute) values(u(72),u(11),540,1080)$$);
 insert into audit_logs(id,actor_type,action,object_type) values(u(80),'SYSTEM','a','b');

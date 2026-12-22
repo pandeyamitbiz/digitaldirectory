@@ -32,7 +32,10 @@ describe('emergency', () => {
 
   it('keeps every number waiting for review out of all public answers', async () => {
     const waiting = await api.prisma.emergencyListing.findMany({
-      where: { approvedAt: null },
+      where: {
+        approvedAt: null,
+        entity: { NOT: { displayName: { startsWith: 'Sample' } } },
+      },
     });
     expect(waiting).toHaveLength(8);
     expect(

@@ -7,7 +7,7 @@ import {
   normalizeText,
   sanitizeQuery,
 } from './text.js';
-import { DEV_SIGNING_KEY, loadConfig } from '../config.js';
+import { DEV_ENCRYPTION_KEY, DEV_SIGNING_KEY, loadConfig } from '../config.js';
 
 describe('text', () => {
   it('normalizes case, punctuation and Hindi digits', () => {
@@ -90,6 +90,7 @@ describe('config', () => {
     CURSOR_SECRET: 'a'.repeat(32),
     CHANNEL_HASH_KEY: 'b'.repeat(32),
     OFFLINE_SIGNING_KEY: 'c',
+    FIELD_ENCRYPTION_KEY: Buffer.alloc(32, 1).toString('base64'),
     GRIEVANCE_CONTACT: 'grievance@example.in',
   };
 
@@ -98,6 +99,9 @@ describe('config', () => {
     expect(() =>
       loadConfig({ ...env, OFFLINE_SIGNING_KEY: DEV_SIGNING_KEY }),
     ).toThrow('OFFLINE_SIGNING_KEY');
+    expect(() =>
+      loadConfig({ ...env, FIELD_ENCRYPTION_KEY: DEV_ENCRYPTION_KEY }),
+    ).toThrow('FIELD_ENCRYPTION_KEY');
     expect(() =>
       loadConfig({
         ...env,

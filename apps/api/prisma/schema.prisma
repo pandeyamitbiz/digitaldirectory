@@ -4,9 +4,9 @@
 // Each model says whether it is needed for the MVP (P0) or for growth (P1).
 
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
-  moduleFormat = "esm"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
   importFileExtension = "js"
 }
 
@@ -176,14 +176,22 @@ enum AdminStatus {
 
 /// P0. Staff and government administrators. Kept apart from public accounts; MFA is mandatory.
 model AdminUser {
-  id            String      @id @default(uuid(7)) @db.Uuid
-  email         String      @unique
-  fullName      String      @map("full_name")
-  status        AdminStatus @default(INVITED)
-  mfaEnrolledAt DateTime?   @map("mfa_enrolled_at") @db.Timestamptz(3)
-  lastLoginAt   DateTime?   @map("last_login_at") @db.Timestamptz(3)
-  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt     DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id                   String      @id @default(uuid(7)) @db.Uuid
+  email                String      @unique
+  fullName             String      @map("full_name")
+  status               AdminStatus @default(INVITED)
+  mfaEnrolledAt        DateTime?   @map("mfa_enrolled_at") @db.Timestamptz(3)
+  lastLoginAt          DateTime?   @map("last_login_at") @db.Timestamptz(3)
+  passwordHash         String?     @map("password_hash")
+  setupCodeHash        String?     @unique @map("setup_code_hash")
+  setupExpiresAt       DateTime?   @map("setup_expires_at") @db.Timestamptz(3)
+  totpSecretCiphertext Bytes?      @map("totp_secret_ciphertext")
+  /// The last 30-second step a code was used in, so one code works once.
+  totpLastStep         Int?        @map("totp_last_step")
+  failedAttempts       Int         @default(0) @map("failed_attempts")
+  lockedUntil          DateTime?   @map("locked_until") @db.Timestamptz(3)
+  createdAt            DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   adminUserRolesAsAdminUser AdminUserRole[]      @relation("AdminUserRole_adminUser")
   adminUserRolesAsGrantedBy AdminUserRole[]      @relation("AdminUserRole_grantedBy")
@@ -193,8 +201,25 @@ model AdminUser {
   moderationCases           ModerationCase[]     @relation("ModerationCase_assignee")
   abuseLimits               AbuseLimit[]         @relation("AbuseLimit_updatedBy")
   privacyRequests           PrivacyRequest[]     @relation("PrivacyRequest_assignee")
+  sessions                  AdminSession[]       @relation("AdminSession_adminUser")
 
   @@map("admin_users")
+}
+
+/// P0. Signed-in administrators. Only a hash of the token is stored. Before mfa_passed_at is set, the session can do nothing but enter a code.
+model AdminSession {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  adminUserId String    @map("admin_user_id") @db.Uuid
+  tokenHash   String    @unique @map("token_hash")
+  mfaPassedAt DateTime? @map("mfa_passed_at") @db.Timestamptz(3)
+  lastSeenAt  DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  adminUser AdminUser @relation("AdminSession_adminUser", fields: [adminUserId], references: [id], onDelete: Cascade)
+
+  @@index([adminUserId])
+  @@map("admin_sessions")
 }
 
 /// P0. Named role, such as moderator or privacy_officer.
@@ -248,8 +273,8 @@ model AdminUserRole {
 
   adminUser       AdminUser   @relation("AdminUserRole_adminUser", fields: [adminUserId], references: [id], onDelete: Cascade)
   role            AdminRole   @relation("AdminUserRole_role", fields: [roleId], references: [id], onDelete: Restrict)
-  scopeLocation   Location?   @relation("AdminUserRole_scopeLocation", fields: [scopeLocationId], references: [id], onDelete: SetNull)
-  scopeDepartment Department? @relation("AdminUserRole_scopeDepartment", fields: [scopeDepartmentId], references: [entityId], onDelete: SetNull)
+  scopeLocation   Location?   @relation("AdminUserRole_scopeLocation", fields: [scopeLocationId], references: [id], onDelete: Restrict)
+  scopeDepartment Department? @relation("AdminUserRole_scopeDepartment", fields: [scopeDepartmentId], references: [entityId], onDelete: Restrict)
   grantedBy       AdminUser?  @relation("AdminUserRole_grantedBy", fields: [grantedById], references: [id], onDelete: SetNull)
 
   @@index([adminUserId, roleId])
@@ -321,6 +346,8 @@ model Location {
   name      String
   nameHi    String?      @map("name_hi")
   lgdCode   String?      @map("lgd_code")
+  /// Stable key in the source it came from. Imports match on it.
+  sourceKey String?      @unique @map("source_key")
   pincode   String?
   path      String
   latitude  Decimal?     @db.Decimal(9, 6)
@@ -339,6 +366,7 @@ model Location {
   jurisdictions        Jurisdiction[]       @relation("Jurisdiction_location")
   searchQueryLogs      SearchQueryLog[]     @relation("SearchQueryLog_location")
   communities          Community[]          @relation("Community_location")
+  dataImports          DataImport[]         @relation("DataImport_location")
 
   @@unique([type, lgdCode])
   @@index([path])
@@ -450,6 +478,8 @@ model DirectoryEntity {
   isDiscoverable    Boolean      @default(false) @map("is_discoverable")
   sourceId          String?      @map("source_id") @db.Uuid
   sourceReference   String?      @map("source_reference")
+  /// Stable key in the source it came from. Imports match on it.
+  sourceKey         String?      @unique @map("source_key")
   sourceCollectedAt DateTime?    @map("source_collected_at") @db.Timestamptz(3)
   permittedUse      String?      @map("permitted_use")
   lastVerifiedAt    DateTime?    @map("last_verified_at") @db.Timestamptz(3)
@@ -1428,15 +1458,20 @@ model MediaAsset {
 
 /// P0. Where listing data comes from and what we may do with it.
 model DataSource {
-  id                 String   @id @default(uuid(7)) @db.Uuid
-  name               String
-  kind               String
-  url                String?
-  permittedUse       String   @map("permitted_use")
-  reviewIntervalDays Int      @default(180) @map("review_interval_days")
-  isActive           Boolean  @default(true) @map("is_active")
-  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id                  String   @id @default(uuid(7)) @db.Uuid
+  name                String
+  kind                String
+  url                 String?
+  permittedUse        String   @map("permitted_use")
+  /// Nothing from this source can be published while this is false.
+  publishAllowed      Boolean  @default(false) @map("publish_allowed")
+  /// Who gave permission, and when. Required before publish_allowed can be true.
+  permissionReference String?  @map("permission_reference")
+  key                 String?  @unique
+  reviewIntervalDays  Int      @default(180) @map("review_interval_days")
+  isActive            Boolean  @default(true) @map("is_active")
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   directoryEntities DirectoryEntity[] @relation("DirectoryEntity_source")
   roleAssignments   RoleAssignment[]  @relation("RoleAssignment_source")
@@ -1452,15 +1487,20 @@ model DataImport {
   sourceId     String       @map("source_id") @db.Uuid
   importedById String       @map("imported_by_id") @db.Uuid
   fileName     String?      @map("file_name")
+  recordType   String       @default("ORGANIZATION") @map("record_type")
+  /// The district the records belong to. Not used for places, which name their own parent.
+  locationId   String?      @map("location_id") @db.Uuid
   status       ReviewStatus @default(SUBMITTED)
   rowCount     Int          @default(0) @map("row_count")
   createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
 
+  location       Location?       @relation("DataImport_location", fields: [locationId], references: [id], onDelete: SetNull)
   source         DataSource      @relation("DataImport_source", fields: [sourceId], references: [id], onDelete: Restrict)
   importedBy     AdminUser       @relation("DataImport_importedBy", fields: [importedById], references: [id], onDelete: Restrict)
   dataImportRows DataImportRow[] @relation("DataImportRow_import")
 
+  @@index([locationId])
   @@index([sourceId])
   @@index([importedById])
   @@map("data_imports")
@@ -1476,12 +1516,15 @@ model DataImportRow {
   duplicateOfId String?      @map("duplicate_of_id") @db.Uuid
   entityId      String?      @map("entity_id") @db.Uuid
   errors        Json?
+  /// Why a person has to look at this row before it is applied.
+  reviewNote    String?      @map("review_note")
 
   import      DataImport       @relation("DataImportRow_import", fields: [importId], references: [id], onDelete: Cascade)
   duplicateOf DirectoryEntity? @relation("DataImportRow_duplicateOf", fields: [duplicateOfId], references: [id], onDelete: SetNull)
   entity      DirectoryEntity? @relation("DataImportRow_entity", fields: [entityId], references: [id], onDelete: SetNull)
 
   @@unique([importId, rowNumber])
+  @@index([importId, status])
   @@index([duplicateOfId])
   @@index([entityId])
   @@map("data_import_rows")

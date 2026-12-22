@@ -28,6 +28,7 @@ interface LocationSeed {
   nameHi?: string;
   pincode?: string;
   isEnabled?: boolean;
+  sourceKey?: string;
 }
 interface CategorySeed {
   slug: string;
@@ -235,7 +236,13 @@ export class Seeder {
     await this.locations(file.locations);
     await this.prisma.$transaction(
       async (db) => {
-        await this.source(db, file.source, 365, 'Development and demos only');
+        await this.source(
+          db,
+          file.source,
+          365,
+          'Development and demos only',
+          'Invented for this project',
+        );
         for (const d of file.departments)
           await this.department(db, d, file.source);
         for (const b of file.businesses)
@@ -281,6 +288,7 @@ export class Seeder {
         name: l.name,
         nameHi: l.nameHi,
         pincode: l.pincode,
+        sourceKey: l.sourceKey,
         path: `${parent?.path ?? '/'}${locationId}/`,
       };
       // isEnabled is set once: afterwards it belongs to whoever runs the directory.
@@ -297,6 +305,7 @@ export class Seeder {
     s: SourceSeed,
     reviewIntervalDays: number,
     permittedUse: string,
+    permissionReference?: string,
   ) {
     const data = {
       name: s.name,
@@ -305,10 +314,14 @@ export class Seeder {
       reviewIntervalDays,
       permittedUse,
     };
+    const permission = permissionReference
+      ? { publishAllowed: true, permissionReference }
+      : {};
     await db.dataSource.upsert({
       where: { id: id.source(s) },
-      create: { id: id.source(s), ...data },
-      update: data,
+      // For real sources, permission is recorded by people in the portal. The seed never grants it.
+      create: { id: id.source(s), ...data, ...permission },
+      update: { ...data, ...permission },
     });
   }
 

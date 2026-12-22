@@ -372,6 +372,55 @@
         "फोटोग्राफर",
         "कैटरिंग"
       ]
+    },
+    {
+      "slug": "post-office",
+      "name": "Post offices",
+      "nameHi": "डाकघर",
+      "icon": "local_post_office",
+      "aliases": [
+        "post office",
+        "dak ghar",
+        "speed post",
+        "डाकघर",
+        "डाक"
+      ]
+    },
+    {
+      "slug": "police-station",
+      "name": "Police stations",
+      "nameHi": "थाने",
+      "icon": "local_police",
+      "aliases": [
+        "thana",
+        "kotwali",
+        "थाना",
+        "कोतवाली"
+      ]
+    },
+    {
+      "slug": "municipal-office",
+      "name": "Municipal offices",
+      "nameHi": "नगर निकाय कार्यालय",
+      "icon": "location_city",
+      "aliases": [
+        "nagar palika",
+        "nagar panchayat",
+        "municipality",
+        "नगर पालिका",
+        "नगर पंचायत"
+      ]
+    },
+    {
+      "slug": "electricity-office",
+      "name": "Electricity offices",
+      "nameHi": "बिजली कार्यालय",
+      "icon": "electrical_services",
+      "aliases": [
+        "electricity office",
+        "bijli office",
+        "बिजली दफ्तर"
+      ]
     }
   ],
   "RESPONSIBILITY": [
@@ -711,6 +760,69 @@
         "jansunwai",
         "सीएम हेल्पलाइन",
         "जनसुनवाई"
+      ]
+    },
+    {
+      "slug": "fire",
+      "name": "Fire service",
+      "nameHi": "अग्निशमन सेवा",
+      "icon": "local_fire_department",
+      "aliases": [
+        "fire service",
+        "101",
+        "अग्निशमन"
+      ]
+    },
+    {
+      "slug": "disaster",
+      "name": "Disaster help",
+      "nameHi": "आपदा सहायता",
+      "icon": "waves",
+      "aliases": [
+        "disaster",
+        "flood",
+        "earthquake",
+        "1070",
+        "1077",
+        "बाढ़",
+        "आपदा",
+        "भूकंप"
+      ]
+    },
+    {
+      "slug": "gas-leak",
+      "name": "Gas leak",
+      "nameHi": "गैस रिसाव",
+      "icon": "gas_meter",
+      "aliases": [
+        "gas leak",
+        "lpg leak",
+        "1906",
+        "गैस लीक",
+        "गैस रिसाव"
+      ]
+    },
+    {
+      "slug": "health-helpline",
+      "name": "Health helpline",
+      "nameHi": "स्वास्थ्य हेल्पलाइन",
+      "icon": "health_and_safety",
+      "aliases": [
+        "health helpline",
+        "स्वास्थ्य हेल्पलाइन"
+      ]
+    },
+    {
+      "slug": "mental-health",
+      "name": "Mental health helpline",
+      "nameHi": "मानसिक स्वास्थ्य हेल्पलाइन",
+      "icon": "psychology",
+      "aliases": [
+        "mental health",
+        "tele manas",
+        "suicide help",
+        "14416",
+        "मानसिक स्वास्थ्य"
       ]
     }
   ]

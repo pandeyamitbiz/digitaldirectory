@@ -20,6 +20,7 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "seed": "node dist/cli/seed.js",
+    "admin": "node dist/cli/admin.js",
     "worker": "node dist/worker/main.js",
     "typecheck": "tsc --noEmit",
     "test:db": "bash prisma/tests/run.sh"

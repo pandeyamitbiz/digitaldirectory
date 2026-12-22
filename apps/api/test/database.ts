@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import type { TestProject } from 'vitest/node';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { syncRoles } from '../src/admin/roles.js';
 import { Seeder } from '../src/cli/seed-lib.js';
 import { processOutbox } from '../src/worker/outbox.js';
 
@@ -22,6 +23,7 @@ export default async function setup(project: TestProject) {
   });
 
   const seeder = new Seeder(prisma, env.CHANNEL_HASH_KEY);
+  await syncRoles(prisma);
   await seeder.taxonomy();
   await seeder.officialLocations();
   await seeder.emergencyCandidates();
