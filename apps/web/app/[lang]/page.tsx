@@ -23,7 +23,7 @@ export default async function Home({ params }: Props) {
   return (
     <>
       <section className="hero">
-        <h1>{t.appName}</h1>
+        <h1>{t.helpWith}</h1>
         <p>{t.tagline}</p>
         <form action={`/${lang}/search`} role="search" className="search">
           <label htmlFor="q">{t.searchLabel}</label>
@@ -48,7 +48,7 @@ export default async function Home({ params }: Props) {
       <section aria-labelledby="problems">
         <h2 id="problems">{t.responsible}</h2>
         <p className="muted">{t.problemBody}</p>
-        <ul className="tiles">
+        <ul className="tiles duties">
           {problems.map((c) => (
             <li key={c.id}>
               <Link href={`/${lang}/responsible?problem=${c.slug}`}>

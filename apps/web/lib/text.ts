@@ -8,6 +8,7 @@ const en = {
   appName: 'Digital Directory',
   tagline:
     'Emergency contacts, government offices and businesses, each with its source and the date it was last checked.',
+  helpWith: 'What do you need help with?',
   skip: 'Skip to content',
   menu: 'Main menu',
   home: 'Home',
@@ -123,6 +124,7 @@ const hi: Text = {
   appName: 'डिजिटल डायरेक्टरी',
   tagline:
     'आपातकालीन संपर्क, सरकारी कार्यालय और व्यवसाय, हर जानकारी के साथ उसका स्रोत और पिछली जाँच की तारीख।',
+  helpWith: 'आपको किस काम में मदद चाहिए?',
   skip: 'सीधे सामग्री पर जाएँ',
   menu: 'मुख्य मेनू',
   home: 'होम',

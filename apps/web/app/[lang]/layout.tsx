@@ -58,6 +58,7 @@ export default async function Layout({
         <header>
           <div className="wrap">
             <Link className="brand" href={`/${lang}`}>
+              <img src="/mark.svg" alt="" width={32} height={32} />
               {t.appName}
             </Link>
             <Suspense>

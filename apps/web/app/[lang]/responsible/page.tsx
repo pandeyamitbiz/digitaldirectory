@@ -124,7 +124,7 @@ export default async function Responsible({ params, searchParams }: Props) {
       )}
       <section aria-labelledby="problems">
         <h2 id="problems">{t.problem}</h2>
-        <ul className="tiles">
+        <ul className="tiles duties">
           {all.map((c) => (
             <li key={c.id}>
               <Link
