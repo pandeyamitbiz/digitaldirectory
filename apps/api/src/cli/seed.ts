@@ -1,0 +1,26 @@
+/**
+ * Loads reference data. Safe to run again.
+ *   seed            categories, places and emergency numbers waiting for review
+ *   seed --sample   the same, plus invented listings for development
+ */
+import { loadConfig } from '../config.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { processOutbox } from '../worker/outbox.js';
+import { Seeder } from './seed-lib.js';
+
+const sample = process.argv.includes('--sample');
+const config = loadConfig();
+if (sample && config.NODE_ENV === 'production')
+  throw new Error('Sample data cannot be loaded in production');
+
+const prisma = new PrismaService(config);
+const seeder = new Seeder(prisma, config.CHANNEL_HASH_KEY);
+await seeder.taxonomy();
+await seeder.officialLocations();
+const candidates = await seeder.emergencyCandidates();
+if (sample) await seeder.sample();
+while (await processOutbox(prisma));
+console.log(
+  `Loaded reference data${sample ? ' and sample listings' : ''}. New emergency numbers waiting for review: ${candidates}.`,
+);
+await prisma.$disconnect();

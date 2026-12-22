@@ -1,0 +1,1395 @@
+{
+ "/app-config": {
+  "minimumVersion": "1.0.0",
+  "enabledDistricts": [
+   {
+    "id": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+    "type": "DISTRICT",
+    "name": "Jaunpur",
+    "nameHi": "जौनपुर"
+   }
+  ],
+  "features": {
+   "accounts": false,
+   "sampleData": true
+  },
+  "grievanceContact": ""
+ },
+ "/locations": {
+  "items": [
+   {
+    "id": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+    "type": "DISTRICT",
+    "name": "Jaunpur",
+    "nameHi": "जौनपुर",
+    "parentId": "2e02b128-be33-84fe-a9cc-4752b16fb6c4",
+    "ancestors": [
+     {
+      "id": "d255ce1a-08fb-8547-aed0-8a5fe1d83839",
+      "type": "COUNTRY",
+      "name": "India",
+      "nameHi": "भारत"
+     },
+     {
+      "id": "2e02b128-be33-84fe-a9cc-4752b16fb6c4",
+      "type": "STATE",
+      "name": "Uttar Pradesh",
+      "nameHi": "उत्तर प्रदेश"
+     }
+    ],
+    "isEnabled": true,
+    "hasChildren": true
+   }
+  ]
+ },
+ "/locations?parentId": {
+  "items": [
+   {
+    "id": "52ed988a-2585-887b-a3f0-5fad8028e970",
+    "type": "SUBDISTRICT",
+    "name": "Badlapur tehsil",
+    "nameHi": "बदलापुर तहसील",
+    "parentId": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+    "ancestors": [
+     {
+      "id": "d255ce1a-08fb-8547-aed0-8a5fe1d83839",
+      "type": "COUNTRY",
+      "name": "India",
+      "nameHi": "भारत"
+     },
+     {
+      "id": "2e02b128-be33-84fe-a9cc-4752b16fb6c4",
+      "type": "STATE",
+      "name": "Uttar Pradesh",
+      "nameHi": "उत्तर प्रदेश"
+     },
+     {
+      "id": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+      "type": "DISTRICT",
+      "name": "Jaunpur",
+      "nameHi": "जौनपुर"
+     }
+    ],
+    "isEnabled": false,
+    "hasChildren": false
+   },
+   {
+    "id": "72a8fc58-9cdf-89fb-ab2a-b9673345e2b4",
+    "type": "SUBDISTRICT",
+    "name": "Jaunpur Sadar tehsil",
+    "nameHi": "जौनपुर सदर तहसील",
+    "parentId": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+    "ancestors": [
+     {
+      "id": "d255ce1a-08fb-8547-aed0-8a5fe1d83839",
+      "type": "COUNTRY",
+      "name": "India",
+      "nameHi": "भारत"
+     },
+     {
+      "id": "2e02b128-be33-84fe-a9cc-4752b16fb6c4",
+      "type": "STATE",
+      "name": "Uttar Pradesh",
+      "nameHi": "उत्तर प्रदेश"
+     },
+     {
+      "id": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+      "type": "DISTRICT",
+      "name": "Jaunpur",
+      "nameHi": "जौनपुर"
+     }
+    ],
+    "isEnabled": false,
+    "hasChildren": false
+   },
+   {
+    "id": "b17f48d9-6896-8e2c-a5b4-0b11b6d2d9fb",
+    "type": "SUBDISTRICT",
+    "name": "Kerakat tehsil",
+    "nameHi": "केराकत तहसील",
+    "parentId": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+    "ancestors": [
+     {
+      "id": "d255ce1a-08fb-8547-aed0-8a5fe1d83839",
+      "type": "COUNTRY",
+      "name": "India",
+      "nameHi": "भारत"
+     },
+     {
+      "id": "2e02b128-be33-84fe-a9cc-4752b16fb6c4",
+      "type": "STATE",
+      "name": "Uttar Pradesh",
+      "nameHi": "उत्तर प्रदेश"
+     },
+     {
+      "id": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+      "type": "DISTRICT",
+      "name": "Jaunpur",
+      "nameHi": "जौनपुर"
+     }
+    ],
+    "isEnabled": false,
+    "hasChildren": false
+   },
+   {
+    "id": "67d7f77c-129d-8ad1-a271-eb3ff8461d25",
+    "type": "SUBDISTRICT",
+    "name": "Machhlishahar tehsil",
+    "nameHi": "मछलीशहर तहसील",
+    "parentId": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+    "ancestors": [
+     {
+      "id": "d255ce1a-08fb-8547-aed0-8a5fe1d83839",
+      "type": "COUNTRY",
+      "name": "India",
+      "nameHi": "भारत"
+     },
+     {
+      "id": "2e02b128-be33-84fe-a9cc-4752b16fb6c4",
+      "type": "STATE",
+      "name": "Uttar Pradesh",
+      "nameHi": "उत्तर प्रदेश"
+     },
+     {
+      "id": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+      "type": "DISTRICT",
+      "name": "Jaunpur",
+      "nameHi": "जौनपुर"
+     }
+    ],
+    "isEnabled": false,
+    "hasChildren": false
+   },
+   {
+    "id": "b321953a-fff8-80e9-a024-a3207581b179",
+    "type": "SUBDISTRICT",
+    "name": "Mariyahu tehsil",
+    "nameHi": "मड़ियाहूं तहसील",
+    "parentId": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+    "ancestors": [
+     {
+      "id": "d255ce1a-08fb-8547-aed0-8a5fe1d83839",
+      "type": "COUNTRY",
+      "name": "India",
+      "nameHi": "भारत"
+     },
+     {
+      "id": "2e02b128-be33-84fe-a9cc-4752b16fb6c4",
+      "type": "STATE",
+      "name": "Uttar Pradesh",
+      "nameHi": "उत्तर प्रदेश"
+     },
+     {
+      "id": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+      "type": "DISTRICT",
+      "name": "Jaunpur",
+      "nameHi": "जौनपुर"
+     }
+    ],
+    "isEnabled": false,
+    "hasChildren": false
+   },
+   {
+    "id": "3188f884-a2b7-82a3-a061-f315642304d1",
+    "type": "SUBDISTRICT",
+    "name": "Shahganj tehsil",
+    "nameHi": "शाहगंज तहसील",
+    "parentId": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+    "ancestors": [
+     {
+      "id": "d255ce1a-08fb-8547-aed0-8a5fe1d83839",
+      "type": "COUNTRY",
+      "name": "India",
+      "nameHi": "भारत"
+     },
+     {
+      "id": "2e02b128-be33-84fe-a9cc-4752b16fb6c4",
+      "type": "STATE",
+      "name": "Uttar Pradesh",
+      "nameHi": "उत्तर प्रदेश"
+     },
+     {
+      "id": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+      "type": "DISTRICT",
+      "name": "Jaunpur",
+      "nameHi": "जौनपुर"
+     }
+    ],
+    "isEnabled": false,
+    "hasChildren": false
+   },
+   {
+    "id": "0ee1206a-814d-83bb-a45d-7e571279ca81",
+    "type": "CITY",
+    "name": "Badlapur",
+    "nameHi": "बदलापुर",
+    "parentId": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+    "ancestors": [
+     {
+      "id": "d255ce1a-08fb-8547-aed0-8a5fe1d83839",
+      "type": "COUNTRY",
+      "name": "India",
+      "nameHi": "भारत"
+     },
+     {
+      "id": "2e02b128-be33-84fe-a9cc-4752b16fb6c4",
+      "type": "STATE",
+      "name": "Uttar Pradesh",
+      "nameHi": "उत्तर प्रदेश"
+     },
+     {
+      "id": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+      "type": "DISTRICT",
+      "name": "Jaunpur",
+      "nameHi": "जौनपुर"
+     }
+    ],
+    "isEnabled": false,
+    "hasChildren": false
+   },
+   {
+    "id": "4f934814-ae3c-8271-af72-34ae978bb4cd",
+    "type": "CITY",
+    "name": "Gaura Badshahpur",
+    "nameHi": "गौरा बादशाहपुर",
+    "parentId": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+    "ancestors": [
+     {
+      "id": "d255ce1a-08fb-8547-aed0-8a5fe1d83839",
+      "type": "COUNTRY",
+      "name": "India",
+      "nameHi": "भारत"
+     },
+     {
+      "id": "2e02b128-be33-84fe-a9cc-4752b16fb6c4",
+      "type": "STATE",
+      "name": "Uttar Pradesh",
+      "nameHi": "उत्तर प्रदेश"
+     },
+     {
+      "id": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+      "type": "DISTRICT",
+      "name": "Jaunpur",
+      "nameHi": "जौनपुर"
+     }
+    ],
+    "isEnabled": false,
+    "hasChildren": false
+   },
+   {
+    "id": "aec1c5fb-701b-8efc-a514-b952fd1fca53",
+    "type": "CITY",
+    "name": "Jafarabad",
+    "nameHi": "जफराबाद",
+    "parentId": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+    "ancestors": [
+     {
+      "id": "d255ce1a-08fb-8547-aed0-8a5fe1d83839",
+      "type": "COUNTRY",
+      "name": "India",
+      "nameHi": "भारत"
+     },
+     {
+      "id": "2e02b128-be33-84fe-a9cc-4752b16fb6c4",
+      "type": "STATE",
+      "name": "Uttar Pradesh",
+      "nameHi": "उत्तर प्रदेश"
+     },
+     {
+      "id": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+      "type": "DISTRICT",
+      "name": "Jaunpur",
+      "nameHi": "जौनपुर"
+     }
+    ],
+    "isEnabled": false,
+    "hasChildren": false
+   },
+   {
+    "id": "6617021e-21d0-82e6-ae15-16b5cef5c7da",
+    "type": "CITY",
+    "name": "Jaunpur city",
+    "nameHi": "जौनपुर शहर",
+    "parentId": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+    "ancestors": [
+     {
+      "id": "d255ce1a-08fb-8547-aed0-8a5fe1d83839",
+      "type": "COUNTRY",
+      "name": "India",
+      "nameHi": "भारत"
+     },
+     {
+      "id": "2e02b128-be33-84fe-a9cc-4752b16fb6c4",
+      "type": "STATE",
+      "name": "Uttar Pradesh",
+      "nameHi": "उत्तर प्रदेश"
+     },
+     {
+      "id": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+      "type": "DISTRICT",
+      "name": "Jaunpur",
+      "nameHi": "जौनपुर"
+     }
+    ],
+    "isEnabled": false,
+    "hasChildren": true
+   },
+   {
+    "id": "d5dc661d-39a7-8c04-aa8c-b8d6db0ab134",
+    "type": "CITY",
+    "name": "Kachgaon",
+    "nameHi": "कजगांव",
+    "parentId": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+    "ancestors": [
+     {
+      "id": "d255ce1a-08fb-8547-aed0-8a5fe1d83839",
+      "type": "COUNTRY",
+      "name": "India",
+      "nameHi": "भारत"
+     },
+     {
+      "id": "2e02b128-be33-84fe-a9cc-4752b16fb6c4",
+      "type": "STATE",
+      "name": "Uttar Pradesh",
+      "nameHi": "उत्तर प्रदेश"
+     },
+     {
+      "id": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+      "type": "DISTRICT",
+      "name": "Jaunpur",
+      "nameHi": "जौनपुर"
+     }
+    ],
+    "isEnabled": false,
+    "hasChildren": false
+   },
+   {
+    "id": "68f428e3-60b9-8bb2-a34c-9f30eb408a79",
+    "type": "CITY",
+    "name": "Kerakat",
+    "nameHi": "केराकत",
+    "parentId": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+    "ancestors": [
+     {
+      "id": "d255ce1a-08fb-8547-aed0-8a5fe1d83839",
+      "type": "COUNTRY",
+      "name": "India",
+      "nameHi": "भारत"
+     },
+     {
+      "id": "2e02b128-be33-84fe-a9cc-4752b16fb6c4",
+      "type": "STATE",
+      "name": "Uttar Pradesh",
+      "nameHi": "उत्तर प्रदेश"
+     },
+     {
+      "id": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+      "type": "DISTRICT",
+      "name": "Jaunpur",
+      "nameHi": "जौनपुर"
+     }
+    ],
+    "isEnabled": false,
+    "hasChildren": false
+   },
+   {
+    "id": "80018450-85f4-86d8-a25d-361cf2c27a2c",
+    "type": "CITY",
+    "name": "Khetasarai",
+    "nameHi": "खेतासराय",
+    "parentId": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+    "ancestors": [
+     {
+      "id": "d255ce1a-08fb-8547-aed0-8a5fe1d83839",
+      "type": "COUNTRY",
+      "name": "India",
+      "nameHi": "भारत"
+     },
+     {
+      "id": "2e02b128-be33-84fe-a9cc-4752b16fb6c4",
+      "type": "STATE",
+      "name": "Uttar Pradesh",
+      "nameHi": "उत्तर प्रदेश"
+     },
+     {
+      "id": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+      "type": "DISTRICT",
+      "name": "Jaunpur",
+      "nameHi": "जौनपुर"
+     }
+    ],
+    "isEnabled": false,
+    "hasChildren": false
+   },
+   {
+    "id": "360461a1-2e95-8034-a812-ade87245a383",
+    "type": "CITY",
+    "name": "Machhlishahar",
+    "nameHi": "मछलीशहर",
+    "parentId": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+    "ancestors": [
+     {
+      "id": "d255ce1a-08fb-8547-aed0-8a5fe1d83839",
+      "type": "COUNTRY",
+      "name": "India",
+      "nameHi": "भारत"
+     },
+     {
+      "id": "2e02b128-be33-84fe-a9cc-4752b16fb6c4",
+      "type": "STATE",
+      "name": "Uttar Pradesh",
+      "nameHi": "उत्तर प्रदेश"
+     },
+     {
+      "id": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+      "type": "DISTRICT",
+      "name": "Jaunpur",
+      "nameHi": "जौनपुर"
+     }
+    ],
+    "isEnabled": false,
+    "hasChildren": false
+   },
+   {
+    "id": "05448b35-8a85-8f01-add0-57ac1d2a55db",
+    "type": "CITY",
+    "name": "Mariyahu",
+    "nameHi": "मड़ियाहूं",
+    "parentId": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+    "ancestors": [
+     {
+      "id": "d255ce1a-08fb-8547-aed0-8a5fe1d83839",
+      "type": "COUNTRY",
+      "name": "India",
+      "nameHi": "भारत"
+     },
+     {
+      "id": "2e02b128-be33-84fe-a9cc-4752b16fb6c4",
+      "type": "STATE",
+      "name": "Uttar Pradesh",
+      "nameHi": "उत्तर प्रदेश"
+     },
+     {
+      "id": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+      "type": "DISTRICT",
+      "name": "Jaunpur",
+      "nameHi": "जौनपुर"
+     }
+    ],
+    "isEnabled": false,
+    "hasChildren": false
+   },
+   {
+    "id": "08b476cf-4dad-85ae-ae37-f369f7806189",
+    "type": "CITY",
+    "name": "Mungara Badshahpur",
+    "nameHi": "मुंगरा बादशाहपुर",
+    "parentId": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+    "ancestors": [
+     {
+      "id": "d255ce1a-08fb-8547-aed0-8a5fe1d83839",
+      "type": "COUNTRY",
+      "name": "India",
+      "nameHi": "भारत"
+     },
+     {
+      "id": "2e02b128-be33-84fe-a9cc-4752b16fb6c4",
+      "type": "STATE",
+      "name": "Uttar Pradesh",
+      "nameHi": "उत्तर प्रदेश"
+     },
+     {
+      "id": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+      "type": "DISTRICT",
+      "name": "Jaunpur",
+      "nameHi": "जौनपुर"
+     }
+    ],
+    "isEnabled": false,
+    "hasChildren": false
+   },
+   {
+    "id": "d07d82c3-d90f-8398-a6e4-d7f957712289",
+    "type": "CITY",
+    "name": "Rampur",
+    "nameHi": "रामपुर",
+    "parentId": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+    "ancestors": [
+     {
+      "id": "d255ce1a-08fb-8547-aed0-8a5fe1d83839",
+      "type": "COUNTRY",
+      "name": "India",
+      "nameHi": "भारत"
+     },
+     {
+      "id": "2e02b128-be33-84fe-a9cc-4752b16fb6c4",
+      "type": "STATE",
+      "name": "Uttar Pradesh",
+      "nameHi": "उत्तर प्रदेश"
+     },
+     {
+      "id": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+      "type": "DISTRICT",
+      "name": "Jaunpur",
+      "nameHi": "जौनपुर"
+     }
+    ],
+    "isEnabled": false,
+    "hasChildren": false
+   },
+   {
+    "id": "54511764-5df1-8a45-a8cf-c267c28430a6",
+    "type": "CITY",
+    "name": "Shahganj",
+    "nameHi": "शाहगंज",
+    "parentId": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+    "ancestors": [
+     {
+      "id": "d255ce1a-08fb-8547-aed0-8a5fe1d83839",
+      "type": "COUNTRY",
+      "name": "India",
+      "nameHi": "भारत"
+     },
+     {
+      "id": "2e02b128-be33-84fe-a9cc-4752b16fb6c4",
+      "type": "STATE",
+      "name": "Uttar Pradesh",
+      "nameHi": "उत्तर प्रदेश"
+     },
+     {
+      "id": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+      "type": "DISTRICT",
+      "name": "Jaunpur",
+      "nameHi": "जौनपुर"
+     }
+    ],
+    "isEnabled": false,
+    "hasChildren": false
+   }
+  ]
+ },
+ "/categories?BUSINESS": {
+  "items": [
+   {
+    "id": "6cabcdf0-74be-8691-ab31-30b5cce90826",
+    "kind": "BUSINESS",
+    "slug": "repair-services",
+    "name": "Repair services",
+    "nameHi": "मरम्मत सेवाएँ",
+    "icon": "build",
+    "children": [
+     {
+      "id": "3251ceb7-47be-8512-a04c-78f30eff4b9d",
+      "kind": "BUSINESS",
+      "slug": "appliance-repair",
+      "name": "Appliance repair",
+      "nameHi": "घरेलू उपकरण मरम्मत",
+      "icon": "kitchen"
+     },
+     {
+      "id": "cae0c8bc-ea68-8792-a308-7ee8868e01b1",
+      "kind": "BUSINESS",
+      "slug": "electrician",
+      "name": "Electricians",
+      "nameHi": "बिजली मिस्त्री",
+      "icon": "electrical_services"
+     },
+     {
+      "id": "5f15032b-cec6-82b9-ab1c-5b2beab75a5b",
+      "kind": "BUSINESS",
+      "slug": "plumber",
+      "name": "Plumbers",
+      "nameHi": "प्लम्बर",
+      "icon": "plumbing"
+     },
+     {
+      "id": "ad845cf4-870e-8248-abc1-9367460d2284",
+      "kind": "BUSINESS",
+      "slug": "mobile-repair",
+      "name": "Mobile and computer repair",
+      "nameHi": "मोबाइल और कंप्यूटर मरम्मत",
+      "icon": "phone_android"
+     },
+     {
+      "id": "d73eec5a-18e7-848c-a050-e277b0944df2",
+      "kind": "BUSINESS",
+      "slug": "vehicle-repair",
+      "name": "Vehicle repair",
+      "nameHi": "वाहन मरम्मत",
+      "icon": "car_repair"
+     }
+    ]
+   },
+   {
+    "id": "6c66e771-399a-84a9-a604-6332dfe6d5bf",
+    "kind": "BUSINESS",
+    "slug": "carpenter",
+    "name": "Carpenters and furniture",
+    "nameHi": "बढ़ई और फर्नीचर",
+    "icon": "carpenter"
+   },
+   {
+    "id": "98564ad2-ce12-8fff-a9dc-bfd888de1936",
+    "kind": "BUSINESS",
+    "slug": "health",
+    "name": "Health",
+    "nameHi": "स्वास्थ्य",
+    "icon": "local_hospital",
+    "children": [
+     {
+      "id": "1ea3aa87-c31d-82c3-af3b-2f4d84e0bdf1",
+      "kind": "BUSINESS",
+      "slug": "pharmacy",
+      "name": "Medical stores",
+      "nameHi": "मेडिकल स्टोर",
+      "icon": "medication"
+     },
+     {
+      "id": "329dbe6c-b28c-8425-ab2c-d1aeb96ffc9c",
+      "kind": "BUSINESS",
+      "slug": "medical-equipment",
+      "name": "Medical equipment rental",
+      "nameHi": "चिकित्सा उपकरण किराया",
+      "icon": "monitor_heart"
+     },
+     {
+      "id": "50912bb5-d477-83b4-a4dc-fe9b602c36cc",
+      "kind": "BUSINESS",
+      "slug": "diagnostics",
+      "name": "Diagnostic centres",
+      "nameHi": "जाँच केंद्र",
+      "icon": "biotech"
+     }
+    ]
+   },
+   {
+    "id": "b15285f7-a6bf-8f9b-a4c3-6e2358c48e04",
+    "kind": "BUSINESS",
+    "slug": "education",
+    "name": "Coaching and tuition",
+    "nameHi": "कोचिंग और ट्यूशन",
+    "icon": "school"
+   },
+   {
+    "id": "9dbdba7c-5fb0-8ba2-a2f9-ff65eb4568ab",
+    "kind": "BUSINESS",
+    "slug": "food",
+    "name": "Restaurants and sweets",
+    "nameHi": "भोजन और मिठाई",
+    "icon": "restaurant"
+   },
+   {
+    "id": "cbadffd0-7625-8667-a7d7-ba03b0c5dc85",
+    "kind": "BUSINESS",
+    "slug": "grocery",
+    "name": "Groceries",
+    "nameHi": "किराना",
+    "icon": "shopping_basket"
+   },
+   {
+    "id": "703ae257-7e1b-82b3-aba1-eaadd0d8d080",
+    "kind": "BUSINESS",
+    "slug": "stay",
+    "name": "Hotels and guest houses",
+    "nameHi": "होटल और गेस्ट हाउस",
+    "icon": "hotel"
+   },
+   {
+    "id": "cb6e77d9-08fb-8857-a09c-56fc62185960",
+    "kind": "BUSINESS",
+    "slug": "travel",
+    "name": "Travel and transport",
+    "nameHi": "यात्रा और परिवहन",
+    "icon": "directions_bus"
+   },
+   {
+    "id": "0457d13d-b44f-8c79-a886-628ce6d77356",
+    "kind": "BUSINESS",
+    "slug": "farm-supplies",
+    "name": "Seeds and farm supplies",
+    "nameHi": "बीज और कृषि सामग्री",
+    "icon": "agriculture"
+   },
+   {
+    "id": "3cdaffbe-d26c-820c-aaf2-7aa424797045",
+    "kind": "BUSINESS",
+    "slug": "banking",
+    "name": "Banks and payment points",
+    "nameHi": "बैंक और भुगतान केंद्र",
+    "icon": "account_balance"
+   },
+   {
+    "id": "9be9f3ea-1101-8b4d-a7b9-bfc050e1afd3",
+    "kind": "BUSINESS",
+    "slug": "digital-services",
+    "name": "Form and document services",
+    "nameHi": "फॉर्म और दस्तावेज़ सेवा",
+    "icon": "print"
+   },
+   {
+    "id": "f13da527-629c-8db8-a087-044b6bdeaa21",
+    "kind": "BUSINESS",
+    "slug": "events",
+    "name": "Events and weddings",
+    "nameHi": "शादी और आयोजन",
+    "icon": "celebration"
+   }
+  ]
+ },
+ "/categories?RESPONSIBILITY": {
+  "items": [
+   {
+    "id": "cb97fb8e-50d7-8482-a182-0fdd5f29674f",
+    "kind": "RESPONSIBILITY",
+    "slug": "streetlight",
+    "name": "Streetlights",
+    "nameHi": "स्ट्रीट लाइट",
+    "icon": "lightbulb"
+   },
+   {
+    "id": "a4468e11-bbe3-84d4-a6fd-935b1eb953c2",
+    "kind": "RESPONSIBILITY",
+    "slug": "water-supply",
+    "name": "Water supply",
+    "nameHi": "पानी की आपूर्ति",
+    "icon": "water_drop"
+   },
+   {
+    "id": "9bc0e233-ea35-8e2a-a823-98e618e0e35e",
+    "kind": "RESPONSIBILITY",
+    "slug": "garbage",
+    "name": "Garbage and cleaning",
+    "nameHi": "कूड़ा और सफ़ाई",
+    "icon": "delete"
+   },
+   {
+    "id": "dc2ca6d9-ff7e-8466-a8f1-2062d66dbe4c",
+    "kind": "RESPONSIBILITY",
+    "slug": "drainage",
+    "name": "Drains and sewers",
+    "nameHi": "नाली और सीवर",
+    "icon": "waves"
+   },
+   {
+    "id": "d5dea6de-c4d7-8326-af15-34daba35431d",
+    "kind": "RESPONSIBILITY",
+    "slug": "roads",
+    "name": "Roads and potholes",
+    "nameHi": "सड़क और गड्ढे",
+    "icon": "add_road"
+   },
+   {
+    "id": "17b93d42-be43-8bf4-afc7-92f4e041eea4",
+    "kind": "RESPONSIBILITY",
+    "slug": "electricity",
+    "name": "Electricity supply",
+    "nameHi": "बिजली आपूर्ति",
+    "icon": "bolt"
+   },
+   {
+    "id": "55321ef7-9e3c-8f19-aefa-e82b24b4c991",
+    "kind": "RESPONSIBILITY",
+    "slug": "pension",
+    "name": "Pensions",
+    "nameHi": "पेंशन",
+    "icon": "elderly"
+   },
+   {
+    "id": "2432cc1f-4c26-882a-abe7-a4a9f081306f",
+    "kind": "RESPONSIBILITY",
+    "slug": "ration-card",
+    "name": "Ration card",
+    "nameHi": "राशन कार्ड",
+    "icon": "receipt_long"
+   },
+   {
+    "id": "3122d33d-7b21-83bb-ae2b-a1696828d947",
+    "kind": "RESPONSIBILITY",
+    "slug": "certificates",
+    "name": "Birth, income and caste certificates",
+    "nameHi": "जन्म, आय और जाति प्रमाण पत्र",
+    "icon": "badge"
+   },
+   {
+    "id": "5f7898b5-2532-80c6-a406-275184a7a507",
+    "kind": "RESPONSIBILITY",
+    "slug": "land-records",
+    "name": "Land records",
+    "nameHi": "भूमि अभिलेख",
+    "icon": "map"
+   },
+   {
+    "id": "ea450244-51cc-8a5b-a259-cb014b191e3c",
+    "kind": "RESPONSIBILITY",
+    "slug": "stray-animals",
+    "name": "Stray animals",
+    "nameHi": "आवारा पशु",
+    "icon": "pets"
+   },
+   {
+    "id": "e6abdc96-3dde-87d5-acc0-890e7a37695b",
+    "kind": "RESPONSIBILITY",
+    "slug": "property-tax",
+    "name": "Property tax",
+    "nameHi": "गृह कर",
+    "icon": "home_work"
+   }
+  ]
+ },
+ "/directory/search": {
+  "searchId": "01a29f1a-a7d3-76f0-936b-56e1256b56f6",
+  "interpretedAs": [
+   "Appliance repair"
+  ],
+  "items": [
+   {
+    "id": "fc6835b3-7350-8d31-a600-8245126b278b",
+    "type": "ORGANIZATION",
+    "displayName": "Sample Cool Care",
+    "displayNameHi": "नमूना कूल केयर",
+    "summary": "Fridge, AC and washing machine repair at home.",
+    "category": {
+     "id": "3251ceb7-47be-8512-a04c-78f30eff4b9d",
+     "kind": "BUSINESS",
+     "slug": "appliance-repair",
+     "name": "Appliance repair",
+     "nameHi": "घरेलू उपकरण मरम्मत",
+     "icon": "kitchen"
+    },
+    "location": {
+     "id": "efdec799-a7db-814e-a9b8-07f14e1f5283",
+     "type": "WARD",
+     "name": "Ward 5 (sample)",
+     "nameHi": "वार्ड 5 (नमूना)"
+    },
+    "badges": [
+     {
+      "type": "BUSINESS",
+      "scope": "Sample check, not a real verification",
+      "verifiedAt": "2026-12-23",
+      "expiresAt": "2027-12-23"
+     }
+    ],
+    "freshness": {
+     "state": "FRESH",
+     "lastVerifiedAt": "2026-12-23",
+     "nextReviewAt": "2027-06-21",
+     "sourceName": "Sample data (not real)"
+    },
+    "openNow": false,
+    "canRequestContact": false
+   }
+  ]
+ },
+ "/directory/entities": {
+  "id": "fc6835b3-7350-8d31-a600-8245126b278b",
+  "type": "ORGANIZATION",
+  "displayName": "Sample Cool Care",
+  "displayNameHi": "नमूना कूल केयर",
+  "summary": "Fridge, AC and washing machine repair at home.",
+  "location": {
+   "id": "efdec799-a7db-814e-a9b8-07f14e1f5283",
+   "type": "WARD",
+   "name": "Ward 5 (sample)",
+   "nameHi": "वार्ड 5 (नमूना)"
+  },
+  "badges": [
+   {
+    "type": "BUSINESS",
+    "scope": "Sample check, not a real verification",
+    "verifiedAt": "2026-12-23",
+    "expiresAt": "2027-12-23"
+   }
+  ],
+  "freshness": {
+   "state": "FRESH",
+   "lastVerifiedAt": "2026-12-23",
+   "nextReviewAt": "2027-06-21",
+   "sourceName": "Sample data (not real)"
+  },
+  "openNow": false,
+  "canRequestContact": false,
+  "categories": [
+   {
+    "id": "3251ceb7-47be-8512-a04c-78f30eff4b9d",
+    "kind": "BUSINESS",
+    "slug": "appliance-repair",
+    "name": "Appliance repair",
+    "nameHi": "घरेलू उपकरण मरम्मत",
+    "icon": "kitchen"
+   }
+  ],
+  "publicChannels": [
+   {
+    "id": "5d0ccaf7-dc13-86d1-a72b-d24a72d30380",
+    "kind": "PHONE",
+    "value": "00000 00201",
+    "lastConfirmedAt": "2026-12-23"
+   }
+  ],
+  "services": [
+   {
+    "id": "01a29f13-6868-75ce-b95b-18ee12d8a697",
+    "name": "AC service",
+    "nameHi": "एसी सर्विस",
+    "priceMinPaise": 50000
+   },
+   {
+    "id": "01a29f13-6868-75ce-b95b-14c32377ee18",
+    "name": "Refrigerator repair",
+    "nameHi": "फ्रिज मरम्मत",
+    "priceMinPaise": 30000,
+    "priceMaxPaise": 150000
+   }
+  ],
+  "hours": [
+   {
+    "dayOfWeek": 1,
+    "opensMinute": 540,
+    "closesMinute": 1200,
+    "isClosed": false
+   },
+   {
+    "dayOfWeek": 2,
+    "opensMinute": 540,
+    "closesMinute": 1200,
+    "isClosed": false
+   },
+   {
+    "dayOfWeek": 3,
+    "opensMinute": 540,
+    "closesMinute": 1200,
+    "isClosed": false
+   },
+   {
+    "dayOfWeek": 4,
+    "opensMinute": 540,
+    "closesMinute": 1200,
+    "isClosed": false
+   },
+   {
+    "dayOfWeek": 5,
+    "opensMinute": 540,
+    "closesMinute": 1200,
+    "isClosed": false
+   },
+   {
+    "dayOfWeek": 6,
+    "opensMinute": 540,
+    "closesMinute": 1200,
+    "isClosed": false
+   }
+  ],
+  "organization": {
+   "kind": "BUSINESS",
+   "isAppointmentOnly": false,
+   "isClaimed": false,
+   "branches": [
+    {
+     "id": "f97f795d-a2d5-8879-a011-42c57bf14010",
+     "name": "Sample Cool Care",
+     "locationId": "efdec799-a7db-814e-a9b8-07f14e1f5283",
+     "addressLine": "Sample Road, Ward 5",
+     "isPrimary": true
+    }
+   ]
+  }
+ },
+ "/responsibilities/search": {
+  "items": [
+   {
+    "id": "3cd55677-6c91-8cab-af78-ecce04964f63",
+    "title": "Streetlight not working",
+    "titleHi": "स्ट्रीट लाइट खराब",
+    "category": {
+     "id": "cb97fb8e-50d7-8482-a182-0fdd5f29674f",
+     "kind": "RESPONSIBILITY",
+     "slug": "streetlight",
+     "name": "Streetlights",
+     "nameHi": "स्ट्रीट लाइट",
+     "icon": "lightbulb"
+    },
+    "department": {
+     "id": "b940b985-3ff1-8997-a89a-d905bff51b0e",
+     "type": "DEPARTMENT",
+     "displayName": "Sample Municipal Office",
+     "displayNameHi": "नमूना नगर पालिका कार्यालय",
+     "summary": "Made-up municipal office for testing.",
+     "location": {
+      "id": "6617021e-21d0-82e6-ae15-16b5cef5c7da",
+      "type": "CITY",
+      "name": "Jaunpur city",
+      "nameHi": "जौनपुर शहर"
+     },
+     "badges": [],
+     "freshness": {
+      "state": "FRESH",
+      "lastVerifiedAt": "2026-12-23",
+      "nextReviewAt": "2027-06-21",
+      "sourceName": "Sample data (not real)"
+     },
+     "canRequestContact": false
+    },
+    "designation": {
+     "id": "ec125179-58c6-8bc6-a22c-97865c22ca27",
+     "title": "Sample Streetlight Inspector",
+     "titleHi": "नमूना स्ट्रीट लाइट निरीक्षक",
+     "currentOfficer": "Sample Officer A",
+     "since": "2026-12-22",
+     "reportsToId": "6eaff389-4701-890c-ac92-63a6782c2ca2",
+     "publicChannels": [
+      {
+       "id": "17d44728-7f78-8a62-af03-f1a643599c90",
+       "kind": "PHONE",
+       "value": "00000 00102",
+       "lastConfirmedAt": "2026-12-23"
+      }
+     ]
+    },
+    "jurisdiction": {
+     "id": "6617021e-21d0-82e6-ae15-16b5cef5c7da",
+     "type": "CITY",
+     "name": "Jaunpur city",
+     "nameHi": "जौनपुर शहर"
+    },
+    "procedure": "Report the pole number and the street. Ask for a complaint number.",
+    "procedureHi": "खंभे का नंबर और सड़क बताएँ। शिकायत नंबर माँगें।",
+    "escalation": [
+     {
+      "level": 1,
+      "designation": {
+       "id": "ec125179-58c6-8bc6-a22c-97865c22ca27",
+       "title": "Sample Streetlight Inspector",
+       "titleHi": "नमूना स्ट्रीट लाइट निरीक्षक",
+       "currentOfficer": "Sample Officer A",
+       "since": "2026-12-22",
+       "reportsToId": "6eaff389-4701-890c-ac92-63a6782c2ca2",
+       "publicChannels": [
+        {
+         "id": "17d44728-7f78-8a62-af03-f1a643599c90",
+         "kind": "PHONE",
+         "value": "00000 00102",
+         "lastConfirmedAt": "2026-12-23"
+        }
+       ]
+      }
+     },
+     {
+      "level": 2,
+      "designation": {
+       "id": "6eaff389-4701-890c-ac92-63a6782c2ca2",
+       "title": "Sample Executive Officer",
+       "titleHi": "नमूना अधिशासी अधिकारी",
+       "currentOfficer": "Sample Officer C",
+       "since": "2026-12-22",
+       "publicChannels": [
+        {
+         "id": "c716ba56-1476-8bfc-ab58-81057b62b4fd",
+         "kind": "PHONE",
+         "value": "00000 00104",
+         "lastConfirmedAt": "2026-12-23"
+        }
+       ]
+      },
+      "afterDays": 7
+     }
+    ],
+    "publicChannels": [
+     {
+      "id": "17d44728-7f78-8a62-af03-f1a643599c90",
+      "kind": "PHONE",
+      "value": "00000 00102",
+      "lastConfirmedAt": "2026-12-23"
+     },
+     {
+      "id": "8621c03e-15c7-84ea-abc5-bcbb280bc139",
+      "kind": "PHONE",
+      "label": "Office",
+      "value": "00000 00101",
+      "lastConfirmedAt": "2026-12-23"
+     },
+     {
+      "id": "2c4d4a2f-4dc1-88b5-a376-d863811262a0",
+      "kind": "COMPLAINT_PORTAL",
+      "value": "https://complaints.sample.invalid",
+      "lastConfirmedAt": "2026-12-23"
+     }
+    ],
+    "freshness": {
+     "state": "FRESH",
+     "lastVerifiedAt": "2026-12-23",
+     "nextReviewAt": "2027-06-21",
+     "sourceName": "Sample data (not real)"
+    }
+   }
+  ],
+  "needsLocation": []
+ },
+ "/responsibilities/search?wide": {
+  "items": [],
+  "needsLocation": [
+   "CITY"
+  ]
+ },
+ "/responsibilities": {
+  "id": "3cd55677-6c91-8cab-af78-ecce04964f63",
+  "title": "Streetlight not working",
+  "titleHi": "स्ट्रीट लाइट खराब",
+  "category": {
+   "id": "cb97fb8e-50d7-8482-a182-0fdd5f29674f",
+   "kind": "RESPONSIBILITY",
+   "slug": "streetlight",
+   "name": "Streetlights",
+   "nameHi": "स्ट्रीट लाइट",
+   "icon": "lightbulb"
+  },
+  "department": {
+   "id": "b940b985-3ff1-8997-a89a-d905bff51b0e",
+   "type": "DEPARTMENT",
+   "displayName": "Sample Municipal Office",
+   "displayNameHi": "नमूना नगर पालिका कार्यालय",
+   "summary": "Made-up municipal office for testing.",
+   "location": {
+    "id": "6617021e-21d0-82e6-ae15-16b5cef5c7da",
+    "type": "CITY",
+    "name": "Jaunpur city",
+    "nameHi": "जौनपुर शहर"
+   },
+   "badges": [],
+   "freshness": {
+    "state": "FRESH",
+    "lastVerifiedAt": "2026-12-23",
+    "nextReviewAt": "2027-06-21",
+    "sourceName": "Sample data (not real)"
+   },
+   "canRequestContact": false
+  },
+  "designation": {
+   "id": "ec125179-58c6-8bc6-a22c-97865c22ca27",
+   "title": "Sample Streetlight Inspector",
+   "titleHi": "नमूना स्ट्रीट लाइट निरीक्षक",
+   "currentOfficer": "Sample Officer A",
+   "since": "2026-12-22",
+   "reportsToId": "6eaff389-4701-890c-ac92-63a6782c2ca2",
+   "publicChannels": [
+    {
+     "id": "17d44728-7f78-8a62-af03-f1a643599c90",
+     "kind": "PHONE",
+     "value": "00000 00102",
+     "lastConfirmedAt": "2026-12-23"
+    }
+   ]
+  },
+  "jurisdiction": {
+   "id": "6617021e-21d0-82e6-ae15-16b5cef5c7da",
+   "type": "CITY",
+   "name": "Jaunpur city",
+   "nameHi": "जौनपुर शहर"
+  },
+  "procedure": "Report the pole number and the street. Ask for a complaint number.",
+  "procedureHi": "खंभे का नंबर और सड़क बताएँ। शिकायत नंबर माँगें।",
+  "escalation": [
+   {
+    "level": 1,
+    "designation": {
+     "id": "ec125179-58c6-8bc6-a22c-97865c22ca27",
+     "title": "Sample Streetlight Inspector",
+     "titleHi": "नमूना स्ट्रीट लाइट निरीक्षक",
+     "currentOfficer": "Sample Officer A",
+     "since": "2026-12-22",
+     "reportsToId": "6eaff389-4701-890c-ac92-63a6782c2ca2",
+     "publicChannels": [
+      {
+       "id": "17d44728-7f78-8a62-af03-f1a643599c90",
+       "kind": "PHONE",
+       "value": "00000 00102",
+       "lastConfirmedAt": "2026-12-23"
+      }
+     ]
+    }
+   },
+   {
+    "level": 2,
+    "designation": {
+     "id": "6eaff389-4701-890c-ac92-63a6782c2ca2",
+     "title": "Sample Executive Officer",
+     "titleHi": "नमूना अधिशासी अधिकारी",
+     "currentOfficer": "Sample Officer C",
+     "since": "2026-12-22",
+     "publicChannels": [
+      {
+       "id": "c716ba56-1476-8bfc-ab58-81057b62b4fd",
+       "kind": "PHONE",
+       "value": "00000 00104",
+       "lastConfirmedAt": "2026-12-23"
+      }
+     ]
+    },
+    "afterDays": 7
+   }
+  ],
+  "publicChannels": [
+   {
+    "id": "17d44728-7f78-8a62-af03-f1a643599c90",
+    "kind": "PHONE",
+    "value": "00000 00102",
+    "lastConfirmedAt": "2026-12-23"
+   },
+   {
+    "id": "8621c03e-15c7-84ea-abc5-bcbb280bc139",
+    "kind": "PHONE",
+    "label": "Office",
+    "value": "00000 00101",
+    "lastConfirmedAt": "2026-12-23"
+   },
+   {
+    "id": "2c4d4a2f-4dc1-88b5-a376-d863811262a0",
+    "kind": "COMPLAINT_PORTAL",
+    "value": "https://complaints.sample.invalid",
+    "lastConfirmedAt": "2026-12-23"
+   }
+  ],
+  "freshness": {
+   "state": "FRESH",
+   "lastVerifiedAt": "2026-12-23",
+   "nextReviewAt": "2027-06-21",
+   "sourceName": "Sample data (not real)"
+  }
+ },
+ "/emergency": {
+  "items": [
+   {
+    "id": "695ce8aa-a631-8861-a370-62d21bd19a15",
+    "displayName": "Sample Emergency Line",
+    "displayNameHi": "नमूना आपातकालीन लाइन",
+    "category": {
+     "id": "ef345a64-f356-8c62-a4bd-a7c0c2cdc6d4",
+     "kind": "EMERGENCY",
+     "slug": "emergency-number",
+     "name": "Emergency number",
+     "nameHi": "आपातकालीन नंबर",
+     "icon": "sos"
+    },
+    "serviceClass": "OFFICIAL",
+    "isNational": true,
+    "is24x7": true,
+    "channels": [
+     {
+      "id": "34a9d2fe-39dc-87eb-a330-9ff602beb085",
+      "kind": "PHONE",
+      "value": "00000 00301",
+      "lastConfirmedAt": "2026-12-23"
+     }
+    ],
+    "freshness": {
+     "state": "FRESH",
+     "lastVerifiedAt": "2026-12-23",
+     "nextReviewAt": "2027-06-21",
+     "sourceName": "Sample data (not real)"
+    }
+   },
+   {
+    "id": "8b1bfcb7-2e20-8052-a3b4-cc0026348ac9",
+    "displayName": "Sample Women's Line",
+    "displayNameHi": "नमूना महिला लाइन",
+    "category": {
+     "id": "03bdb7c0-8c53-816e-af4f-6959aa013941",
+     "kind": "EMERGENCY",
+     "slug": "women-helpline",
+     "name": "Women's safety",
+     "nameHi": "महिला सुरक्षा",
+     "icon": "woman"
+    },
+    "serviceClass": "OFFICIAL",
+    "isNational": true,
+    "is24x7": true,
+    "channels": [
+     {
+      "id": "8a62b375-8635-8729-a35f-78c5380841f8",
+      "kind": "PHONE",
+      "value": "00000 00302",
+      "lastConfirmedAt": "2026-12-23"
+     }
+    ],
+    "freshness": {
+     "state": "FRESH",
+     "lastVerifiedAt": "2026-12-23",
+     "nextReviewAt": "2027-06-21",
+     "sourceName": "Sample data (not real)"
+    }
+   },
+   {
+    "id": "9a5fa6fc-dc7e-8af4-a45e-8f2274b7caef",
+    "displayName": "Sample District Ambulance",
+    "displayNameHi": "नमूना जिला एम्बुलेंस",
+    "category": {
+     "id": "e72cfbac-969d-8635-acde-574881d90aa4",
+     "kind": "EMERGENCY",
+     "slug": "ambulance",
+     "name": "Ambulance",
+     "nameHi": "एम्बुलेंस",
+     "icon": "emergency"
+    },
+    "serviceClass": "OFFICIAL",
+    "isNational": false,
+    "is24x7": true,
+    "channels": [
+     {
+      "id": "83bfe1b7-b1d4-89c9-a87b-f5dea179d2d1",
+      "kind": "PHONE",
+      "value": "00000 00303",
+      "lastConfirmedAt": "2026-12-23"
+     }
+    ],
+    "location": {
+     "id": "799126c2-afd0-85aa-a7eb-e0ab52d2bfd3",
+     "type": "DISTRICT",
+     "name": "Jaunpur",
+     "nameHi": "जौनपुर"
+    },
+    "freshness": {
+     "state": "FRESH",
+     "lastVerifiedAt": "2026-12-23",
+     "nextReviewAt": "2027-06-21",
+     "sourceName": "Sample data (not real)"
+    }
+   },
+   {
+    "id": "122310d5-15a0-8359-a8a9-22701a5937ec",
+    "displayName": "Sample Private Ambulance",
+    "displayNameHi": "नमूना निजी एम्बुलेंस",
+    "category": {
+     "id": "e72cfbac-969d-8635-acde-574881d90aa4",
+     "kind": "EMERGENCY",
+     "slug": "ambulance",
+     "name": "Ambulance",
+     "nameHi": "एम्बुलेंस",
+     "icon": "emergency"
+    },
+    "serviceClass": "COMMERCIAL",
+    "isNational": false,
+    "is24x7": false,
+    "channels": [
+     {
+      "id": "99628acf-6a82-82f6-af79-4817fc8f9e16",
+      "kind": "PHONE",
+      "value": "00000 00304",
+      "lastConfirmedAt": "2026-12-23"
+     }
+    ],
+    "location": {
+     "id": "6617021e-21d0-82e6-ae15-16b5cef5c7da",
+     "type": "CITY",
+     "name": "Jaunpur city",
+     "nameHi": "जौनपुर शहर"
+    },
+    "freshness": {
+     "state": "FRESH",
+     "lastVerifiedAt": "2026-12-23",
+     "nextReviewAt": "2027-06-21",
+     "sourceName": "Sample data (not real)"
+    }
+   }
+  ]
+ }
+}

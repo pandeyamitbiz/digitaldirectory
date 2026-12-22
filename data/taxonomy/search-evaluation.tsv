@@ -1,0 +1,101 @@
+# language<TAB>query<TAB>category that should be found. Written by the developers; replace with real queries from the pilot.
+en	my fridge is not cooling	appliance-repair
+en	washing machine not spinning	appliance-repair
+en	ac service at home	appliance-repair
+en	need an electrician urgently	electrician
+en	house wiring work	electrician
+en	bijli mistri chahiye	electrician
+en	tap is leaking need plumber	plumber
+en	nal theek karne wala	plumber
+en	broken phone screen	mobile-repair
+en	laptop repair near me	mobile-repair
+en	bike puncture	vehicle-repair
+en	car mechanic	vehicle-repair
+en	carpenter for door	carpenter
+en	child doctor	health
+en	hospital open at night	health
+en	medicine shop	pharmacy
+en	dawai ki dukan	pharmacy
+en	rent a wheelchair	medical-equipment
+en	oxygen cylinder for home	medical-equipment
+en	blood test at home	diagnostics
+en	xray centre	diagnostics
+en	maths teacher class 10	education
+en	english speaking course	education
+en	home tuition	education
+en	good place to eat	food
+en	mithai ki dukan	food
+en	kirana store	grocery
+en	vegetable shop	grocery
+en	guest house near station	stay
+en	cab to varanasi	travel
+en	where to buy seeds	farm-supplies
+en	khad ki dukan	farm-supplies
+en	nearest atm	banking
+en	passport photo and photocopy	digital-services
+en	marriage hall booking	events
+en	street light not working	streetlight
+en	light pole fell down	streetlight
+en	no water since morning	water-supply
+en	handpump broken	water-supply
+en	kachra nahi utha	garbage
+en	nali jam hai	drainage
+en	sewer overflow	drainage
+en	big pothole on main road	roads
+en	transformer burnt	electricity
+en	bijli nahi aa rahi	electricity
+en	vridha pension nahi mili	pension
+en	new ration card	ration-card
+en	birth certificate for my son	certificates
+en	khatauni nakal	land-records
+en	money stolen by upi fraud	cyber-crime
+hi	फ्रिज ठंडा नहीं कर रहा	appliance-repair
+hi	वाशिंग मशीन खराब है	appliance-repair
+hi	कूलर ठीक कराना है	appliance-repair
+hi	बिजली मिस्त्री चाहिए	electrician
+hi	घर की वायरिंग	electrician
+hi	नल टपक रहा है	plumber
+hi	प्लम्बर चाहिए	plumber
+hi	मोबाइल की स्क्रीन टूट गई	mobile-repair
+hi	लैपटॉप ठीक कराना है	mobile-repair
+hi	बाइक पंचर	vehicle-repair
+hi	गाड़ी का मैकेनिक	vehicle-repair
+hi	दरवाज़े के लिए बढ़ई	carpenter
+hi	बच्चों का डॉक्टर	health
+hi	पास का अस्पताल	health
+hi	दवा की दुकान	pharmacy
+hi	रात में खुला मेडिकल स्टोर	pharmacy
+hi	व्हीलचेयर किराये पर	medical-equipment
+hi	ऑक्सीजन सिलेंडर कहाँ मिलेगा	medical-equipment
+hi	खून की जांच	diagnostics
+hi	एक्सरे कहाँ होगा	diagnostics
+hi	गणित का ट्यूशन	education
+hi	अंग्रेज़ी कोचिंग	education
+hi	अच्छा ढाबा	food
+hi	मिठाई की दुकान	food
+hi	किराना दुकान	grocery
+hi	सब्जी मंडी	grocery
+hi	सस्ता होटल	stay
+hi	बनारस के लिए टैक्सी	travel
+hi	धान का बीज	farm-supplies
+hi	खाद की दुकान	farm-supplies
+hi	पास का एटीएम	banking
+hi	आधार कार्ड के लिए जन सेवा केंद्र	digital-services
+hi	शादी के लिए टेंट हाउस	events
+hi	सड़क की बत्ती नहीं जल रही	streetlight
+hi	स्ट्रीट लाइट बंद है	streetlight
+hi	पानी नहीं आ रहा	water-supply
+hi	हैंडपंप खराब	water-supply
+hi	कूड़ा नहीं उठा	garbage
+hi	मोहल्ले में सफाई नहीं हुई	garbage
+hi	नाली जाम है	drainage
+hi	सड़क में गड्ढे	roads
+hi	बिजली नहीं आ रही	electricity
+hi	बिजली का बिल ज्यादा आया	electricity
+hi	वृद्धा पेंशन नहीं मिली	pension
+hi	विधवा पेंशन	pension
+hi	राशन कार्ड में नाम जोड़ना	ration-card
+hi	आय प्रमाण पत्र	certificates
+hi	दाखिल खारिज	land-records
+hi	आवारा कुत्तों का आतंक	stray-animals
+hi	एम्बुलेंस बुलाओ	ambulance

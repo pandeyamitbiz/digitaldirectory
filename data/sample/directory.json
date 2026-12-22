@@ -1,0 +1,777 @@
+{
+  "note": "Invented data for development and demos. Every name says Sample and every phone number starts with 00000, which is not a dialable number in India. The seed refuses to load this file in production.",
+  "source": {
+    "name": "Sample data (not real)",
+    "kind": "SAMPLE"
+  },
+  "locations": [
+    {
+      "slug": "sample-ward-1",
+      "parent": "town-jaunpur",
+      "type": "WARD",
+      "name": "Ward 1 (sample)",
+      "nameHi": "वार्ड 1 (नमूना)"
+    },
+    {
+      "slug": "sample-ward-2",
+      "parent": "town-jaunpur",
+      "type": "WARD",
+      "name": "Ward 2 (sample)",
+      "nameHi": "वार्ड 2 (नमूना)"
+    },
+    {
+      "slug": "sample-ward-3",
+      "parent": "town-jaunpur",
+      "type": "WARD",
+      "name": "Ward 3 (sample)",
+      "nameHi": "वार्ड 3 (नमूना)"
+    },
+    {
+      "slug": "sample-ward-4",
+      "parent": "town-jaunpur",
+      "type": "WARD",
+      "name": "Ward 4 (sample)",
+      "nameHi": "वार्ड 4 (नमूना)"
+    },
+    {
+      "slug": "sample-ward-5",
+      "parent": "town-jaunpur",
+      "type": "WARD",
+      "name": "Ward 5 (sample)",
+      "nameHi": "वार्ड 5 (नमूना)"
+    }
+  ],
+  "departments": [
+    {
+      "slug": "sample-municipal-office",
+      "name": "Sample Municipal Office",
+      "nameHi": "नमूना नगर पालिका कार्यालय",
+      "summary": "Made-up municipal office for testing.",
+      "location": "town-jaunpur",
+      "channels": [
+        {
+          "kind": "PHONE",
+          "value": "00000 00101",
+          "label": "Office"
+        },
+        {
+          "kind": "COMPLAINT_PORTAL",
+          "value": "https://complaints.sample.invalid"
+        }
+      ],
+      "complaintProcedure": "1. Note the pole number or a nearby landmark.\n2. Call the office or use the complaint website.\n3. Keep the complaint number.",
+      "complaintProcedureHi": "1. खंभे का नंबर या पास की कोई पहचान लिखें।\n2. कार्यालय को कॉल करें या शिकायत वेबसाइट का उपयोग करें।\n3. शिकायत नंबर संभाल कर रखें।",
+      "designations": [
+        {
+          "slug": "sample-streetlight-inspector",
+          "title": "Sample Streetlight Inspector",
+          "titleHi": "नमूना स्ट्रीट लाइट निरीक्षक",
+          "channels": [
+            {
+              "kind": "PHONE",
+              "value": "00000 00102"
+            }
+          ],
+          "officer": "Sample Officer A",
+          "reportsTo": "sample-executive-officer"
+        },
+        {
+          "slug": "sample-sanitary-inspector",
+          "title": "Sample Sanitary Inspector",
+          "titleHi": "नमूना सफ़ाई निरीक्षक",
+          "channels": [
+            {
+              "kind": "PHONE",
+              "value": "00000 00103"
+            }
+          ],
+          "officer": "Sample Officer B",
+          "reportsTo": "sample-executive-officer"
+        },
+        {
+          "slug": "sample-executive-officer",
+          "title": "Sample Executive Officer",
+          "titleHi": "नमूना अधिशासी अधिकारी",
+          "channels": [
+            {
+              "kind": "PHONE",
+              "value": "00000 00104"
+            }
+          ],
+          "officer": "Sample Officer C"
+        }
+      ],
+      "responsibilities": [
+        {
+          "category": "streetlight",
+          "title": "Streetlight not working",
+          "titleHi": "स्ट्रीट लाइट खराब",
+          "designation": "sample-streetlight-inspector",
+          "jurisdiction": "town-jaunpur",
+          "procedure": "Report the pole number and the street. Ask for a complaint number.",
+          "procedureHi": "खंभे का नंबर और सड़क बताएँ। शिकायत नंबर माँगें।",
+          "escalation": [
+            [
+              "sample-streetlight-inspector",
+              null
+            ],
+            [
+              "sample-executive-officer",
+              7
+            ]
+          ]
+        },
+        {
+          "category": "garbage",
+          "title": "Garbage not collected",
+          "titleHi": "कूड़ा नहीं उठा",
+          "designation": "sample-sanitary-inspector",
+          "jurisdiction": "town-jaunpur",
+          "procedure": "Report the street and since when.",
+          "procedureHi": "सड़क का नाम और कब से, यह बताएँ।",
+          "escalation": [
+            [
+              "sample-sanitary-inspector",
+              null
+            ],
+            [
+              "sample-executive-officer",
+              3
+            ]
+          ]
+        },
+        {
+          "category": "drainage",
+          "title": "Blocked drain",
+          "titleHi": "नाली जाम",
+          "designation": "sample-sanitary-inspector",
+          "jurisdiction": "town-jaunpur",
+          "procedure": "Report the street and a landmark.",
+          "procedureHi": "सड़क और पास की पहचान बताएँ।",
+          "escalation": [
+            [
+              "sample-sanitary-inspector",
+              null
+            ],
+            [
+              "sample-executive-officer",
+              5
+            ]
+          ]
+        },
+        {
+          "category": "water-supply",
+          "title": "No water or dirty water",
+          "titleHi": "पानी नहीं या गंदा पानी",
+          "designation": "sample-executive-officer",
+          "jurisdiction": "town-jaunpur",
+          "procedure": "Report the area and since when.",
+          "procedureHi": "इलाका और कब से, यह बताएँ।",
+          "escalation": [
+            [
+              "sample-executive-officer",
+              null
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "sample-electricity-office",
+      "name": "Sample Electricity Office",
+      "nameHi": "नमूना बिजली कार्यालय",
+      "summary": "Made-up electricity office for testing.",
+      "location": "jaunpur",
+      "channels": [
+        {
+          "kind": "PHONE",
+          "value": "00000 00111",
+          "label": "Fault line"
+        }
+      ],
+      "complaintProcedure": "Keep your consumer number ready.",
+      "complaintProcedureHi": "अपना उपभोक्ता नंबर तैयार रखें।",
+      "designations": [
+        {
+          "slug": "sample-electricity-engineer",
+          "title": "Sample Junior Engineer (Electricity)",
+          "titleHi": "नमूना अवर अभियंता (बिजली)",
+          "channels": [
+            {
+              "kind": "PHONE",
+              "value": "00000 00112"
+            }
+          ],
+          "officer": "Sample Officer D"
+        }
+      ],
+      "responsibilities": [
+        {
+          "category": "electricity",
+          "title": "Power cut or transformer fault",
+          "titleHi": "बिजली कटौती या ट्रांसफार्मर खराब",
+          "designation": "sample-electricity-engineer",
+          "jurisdiction": "jaunpur",
+          "procedure": "Call the fault line with your consumer number.",
+          "procedureHi": "उपभोक्ता नंबर के साथ फॉल्ट लाइन पर कॉल करें।",
+          "escalation": [
+            [
+              "sample-electricity-engineer",
+              null
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "sample-welfare-office",
+      "name": "Sample Social Welfare Office",
+      "nameHi": "नमूना समाज कल्याण कार्यालय",
+      "summary": "Made-up welfare office for testing.",
+      "location": "jaunpur",
+      "channels": [
+        {
+          "kind": "PHONE",
+          "value": "00000 00121",
+          "label": "Office"
+        },
+        {
+          "kind": "EMAIL",
+          "value": "office@welfare.sample.invalid"
+        }
+      ],
+      "complaintProcedure": "Bring your registration number and bank passbook.",
+      "complaintProcedureHi": "पंजीकरण नंबर और बैंक पासबुक साथ लाएँ।",
+      "designations": [
+        {
+          "slug": "sample-welfare-officer",
+          "title": "Sample Welfare Officer",
+          "titleHi": "नमूना समाज कल्याण अधिकारी",
+          "channels": [
+            {
+              "kind": "PHONE",
+              "value": "00000 00122"
+            }
+          ],
+          "officer": "Sample Officer E"
+        }
+      ],
+      "responsibilities": [
+        {
+          "category": "pension",
+          "title": "Pension not received",
+          "titleHi": "पेंशन नहीं मिली",
+          "designation": "sample-welfare-officer",
+          "jurisdiction": "jaunpur",
+          "procedure": "Check the payment status first, then visit with your passbook.",
+          "procedureHi": "पहले भुगतान की स्थिति देखें, फिर पासबुक लेकर आएँ।",
+          "escalation": [
+            [
+              "sample-welfare-officer",
+              null
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "businesses": [
+    {
+      "slug": "sample-cool-care",
+      "name": "Sample Cool Care",
+      "nameHi": "नमूना कूल केयर",
+      "summary": "Fridge, AC and washing machine repair at home.",
+      "summaryHi": "घर पर फ्रिज, एसी और वाशिंग मशीन की मरम्मत।",
+      "kind": "BUSINESS",
+      "categories": [
+        "appliance-repair"
+      ],
+      "location": "sample-ward-5",
+      "address": "Sample Road, Ward 5",
+      "channels": [
+        {
+          "kind": "PHONE",
+          "value": "00000 00201"
+        }
+      ],
+      "services": [
+        [
+          "Refrigerator repair",
+          "फ्रिज मरम्मत",
+          30000,
+          150000
+        ],
+        [
+          "AC service",
+          "एसी सर्विस",
+          50000,
+          null
+        ]
+      ],
+      "hours": [
+        {
+          "dayOfWeek": 1,
+          "opensMinute": 540,
+          "closesMinute": 1200
+        },
+        {
+          "dayOfWeek": 2,
+          "opensMinute": 540,
+          "closesMinute": 1200
+        },
+        {
+          "dayOfWeek": 3,
+          "opensMinute": 540,
+          "closesMinute": 1200
+        },
+        {
+          "dayOfWeek": 4,
+          "opensMinute": 540,
+          "closesMinute": 1200
+        },
+        {
+          "dayOfWeek": 5,
+          "opensMinute": 540,
+          "closesMinute": 1200
+        },
+        {
+          "dayOfWeek": 6,
+          "opensMinute": 540,
+          "closesMinute": 1200
+        }
+      ],
+      "verified": true
+    },
+    {
+      "slug": "sample-bright-electricals",
+      "name": "Sample Bright Electricals",
+      "nameHi": "नमूना ब्राइट इलेक्ट्रिकल्स",
+      "summary": "House wiring and fan repair.",
+      "summaryHi": "घर की वायरिंग और पंखा मरम्मत।",
+      "kind": "BUSINESS",
+      "categories": [
+        "electrician"
+      ],
+      "location": "sample-ward-2",
+      "address": "Sample Lane, Ward 2",
+      "channels": [
+        {
+          "kind": "PHONE",
+          "value": "00000 00202"
+        }
+      ],
+      "services": [
+        [
+          "House wiring",
+          "घर की वायरिंग",
+          null,
+          null
+        ]
+      ],
+      "hours": [
+        {
+          "dayOfWeek": 1,
+          "opensMinute": 570,
+          "closesMinute": 1170
+        },
+        {
+          "dayOfWeek": 2,
+          "opensMinute": 570,
+          "closesMinute": 1170
+        },
+        {
+          "dayOfWeek": 3,
+          "opensMinute": 570,
+          "closesMinute": 1170
+        },
+        {
+          "dayOfWeek": 4,
+          "opensMinute": 570,
+          "closesMinute": 1170
+        },
+        {
+          "dayOfWeek": 5,
+          "opensMinute": 570,
+          "closesMinute": 1170
+        },
+        {
+          "dayOfWeek": 6,
+          "opensMinute": 570,
+          "closesMinute": 1170
+        }
+      ]
+    },
+    {
+      "slug": "sample-care-medical",
+      "name": "Sample Care Medical Store",
+      "nameHi": "नमूना केयर मेडिकल स्टोर",
+      "summary": "Medicines, open late.",
+      "summaryHi": "दवाइयाँ, देर रात तक खुला।",
+      "kind": "BUSINESS",
+      "categories": [
+        "pharmacy"
+      ],
+      "location": "sample-ward-5",
+      "address": "Sample Chowk, Ward 5",
+      "channels": [
+        {
+          "kind": "PHONE",
+          "value": "00000 00203"
+        }
+      ],
+      "services": [],
+      "hours": [
+        {
+          "dayOfWeek": 0,
+          "opensMinute": 480,
+          "closesMinute": 1500
+        },
+        {
+          "dayOfWeek": 1,
+          "opensMinute": 480,
+          "closesMinute": 1500
+        },
+        {
+          "dayOfWeek": 2,
+          "opensMinute": 480,
+          "closesMinute": 1500
+        },
+        {
+          "dayOfWeek": 3,
+          "opensMinute": 480,
+          "closesMinute": 1500
+        },
+        {
+          "dayOfWeek": 4,
+          "opensMinute": 480,
+          "closesMinute": 1500
+        },
+        {
+          "dayOfWeek": 5,
+          "opensMinute": 480,
+          "closesMinute": 1500
+        },
+        {
+          "dayOfWeek": 6,
+          "opensMinute": 480,
+          "closesMinute": 1500
+        }
+      ],
+      "verified": true
+    },
+    {
+      "slug": "sample-oxygen-rental",
+      "name": "Sample Oxygen Rental",
+      "nameHi": "नमूना ऑक्सीजन रेंटल",
+      "summary": "Oxygen concentrators and wheelchairs on rent.",
+      "summaryHi": "ऑक्सीजन कंसंट्रेटर और व्हीलचेयर किराये पर।",
+      "kind": "BUSINESS",
+      "categories": [
+        "medical-equipment"
+      ],
+      "location": "town-jaunpur",
+      "address": "Sample Market",
+      "channels": [
+        {
+          "kind": "PHONE",
+          "value": "00000 00204"
+        }
+      ],
+      "services": [
+        [
+          "Oxygen concentrator rental",
+          "ऑक्सीजन कंसंट्रेटर किराया",
+          null,
+          null
+        ]
+      ],
+      "hours": [
+        {
+          "dayOfWeek": 0,
+          "opensMinute": 0,
+          "closesMinute": 1440
+        },
+        {
+          "dayOfWeek": 1,
+          "opensMinute": 0,
+          "closesMinute": 1440
+        },
+        {
+          "dayOfWeek": 2,
+          "opensMinute": 0,
+          "closesMinute": 1440
+        },
+        {
+          "dayOfWeek": 3,
+          "opensMinute": 0,
+          "closesMinute": 1440
+        },
+        {
+          "dayOfWeek": 4,
+          "opensMinute": 0,
+          "closesMinute": 1440
+        },
+        {
+          "dayOfWeek": 5,
+          "opensMinute": 0,
+          "closesMinute": 1440
+        },
+        {
+          "dayOfWeek": 6,
+          "opensMinute": 0,
+          "closesMinute": 1440
+        }
+      ]
+    },
+    {
+      "slug": "sample-ganit-coaching",
+      "name": "Sample Ganit Coaching",
+      "nameHi": "नमूना गणित कोचिंग",
+      "summary": "Mathematics for classes 6 to 12.",
+      "summaryHi": "कक्षा 6 से 12 तक गणित।",
+      "kind": "BUSINESS",
+      "categories": [
+        "education"
+      ],
+      "location": "town-shahganj",
+      "address": "Sample Road, Shahganj",
+      "channels": [
+        {
+          "kind": "PHONE",
+          "value": "00000 00205"
+        }
+      ],
+      "services": [
+        [
+          "Mathematics tuition",
+          "गणित ट्यूशन",
+          null,
+          null
+        ]
+      ],
+      "hours": [
+        {
+          "dayOfWeek": 1,
+          "opensMinute": 900,
+          "closesMinute": 1200
+        },
+        {
+          "dayOfWeek": 2,
+          "opensMinute": 900,
+          "closesMinute": 1200
+        },
+        {
+          "dayOfWeek": 3,
+          "opensMinute": 900,
+          "closesMinute": 1200
+        },
+        {
+          "dayOfWeek": 4,
+          "opensMinute": 900,
+          "closesMinute": 1200
+        },
+        {
+          "dayOfWeek": 5,
+          "opensMinute": 900,
+          "closesMinute": 1200
+        },
+        {
+          "dayOfWeek": 6,
+          "opensMinute": 900,
+          "closesMinute": 1200
+        }
+      ]
+    },
+    {
+      "slug": "sample-kisan-beej",
+      "name": "Sample Kisan Beej Bhandar",
+      "nameHi": "नमूना किसान बीज भंडार",
+      "summary": "Seeds and fertilizer.",
+      "summaryHi": "बीज और खाद।",
+      "kind": "BUSINESS",
+      "categories": [
+        "farm-supplies"
+      ],
+      "location": "town-kerakat",
+      "address": "Sample Bazaar, Kerakat",
+      "channels": [
+        {
+          "kind": "PHONE",
+          "value": "00000 00206"
+        }
+      ],
+      "services": [],
+      "hours": [
+        {
+          "dayOfWeek": 1,
+          "opensMinute": 540,
+          "closesMinute": 1080
+        },
+        {
+          "dayOfWeek": 2,
+          "opensMinute": 540,
+          "closesMinute": 1080
+        },
+        {
+          "dayOfWeek": 3,
+          "opensMinute": 540,
+          "closesMinute": 1080
+        },
+        {
+          "dayOfWeek": 4,
+          "opensMinute": 540,
+          "closesMinute": 1080
+        },
+        {
+          "dayOfWeek": 5,
+          "opensMinute": 540,
+          "closesMinute": 1080
+        },
+        {
+          "dayOfWeek": 6,
+          "opensMinute": 540,
+          "closesMinute": 1080
+        }
+      ]
+    },
+    {
+      "slug": "sample-gomti-guest-house",
+      "name": "Sample Riverside Guest House",
+      "nameHi": "नमूना रिवरसाइड गेस्ट हाउस",
+      "summary": "Rooms near the bus stand.",
+      "summaryHi": "बस स्टैंड के पास कमरे।",
+      "kind": "BUSINESS",
+      "categories": [
+        "stay"
+      ],
+      "location": "town-jaunpur",
+      "address": "Sample Ghat Road",
+      "channels": [
+        {
+          "kind": "PHONE",
+          "value": "00000 00207"
+        },
+        {
+          "kind": "WEBSITE",
+          "value": "https://guesthouse.sample.invalid"
+        }
+      ],
+      "services": [],
+      "hours": []
+    },
+    {
+      "slug": "sample-mobile-point",
+      "name": "Sample Mobile Point",
+      "nameHi": "नमूना मोबाइल पॉइंट",
+      "summary": "Phone screens, batteries and laptops.",
+      "summaryHi": "फोन स्क्रीन, बैटरी और लैपटॉप।",
+      "kind": "BUSINESS",
+      "categories": [
+        "mobile-repair"
+      ],
+      "location": "town-mariyahu",
+      "address": "Sample Bazaar, Mariyahu",
+      "channels": [
+        {
+          "kind": "PHONE",
+          "value": "00000 00208"
+        }
+      ],
+      "services": [],
+      "hours": [
+        {
+          "dayOfWeek": 1,
+          "opensMinute": 600,
+          "closesMinute": 1260
+        },
+        {
+          "dayOfWeek": 2,
+          "opensMinute": 600,
+          "closesMinute": 1260
+        },
+        {
+          "dayOfWeek": 3,
+          "opensMinute": 600,
+          "closesMinute": 1260
+        },
+        {
+          "dayOfWeek": 4,
+          "opensMinute": 600,
+          "closesMinute": 1260
+        },
+        {
+          "dayOfWeek": 5,
+          "opensMinute": 600,
+          "closesMinute": 1260
+        },
+        {
+          "dayOfWeek": 6,
+          "opensMinute": 600,
+          "closesMinute": 1260
+        }
+      ]
+    }
+  ],
+  "emergency": [
+    {
+      "slug": "sample-emergency-line",
+      "name": "Sample Emergency Line",
+      "nameHi": "नमूना आपातकालीन लाइन",
+      "category": "emergency-number",
+      "isNational": true,
+      "is24x7": true,
+      "channels": [
+        {
+          "kind": "PHONE",
+          "value": "00000 00301"
+        }
+      ],
+      "serviceClass": "OFFICIAL"
+    },
+    {
+      "slug": "sample-women-line",
+      "name": "Sample Women's Line",
+      "nameHi": "नमूना महिला लाइन",
+      "category": "women-helpline",
+      "isNational": true,
+      "is24x7": true,
+      "channels": [
+        {
+          "kind": "PHONE",
+          "value": "00000 00302"
+        }
+      ],
+      "serviceClass": "OFFICIAL"
+    },
+    {
+      "slug": "sample-district-ambulance",
+      "name": "Sample District Ambulance",
+      "nameHi": "नमूना जिला एम्बुलेंस",
+      "category": "ambulance",
+      "location": "jaunpur",
+      "is24x7": true,
+      "channels": [
+        {
+          "kind": "PHONE",
+          "value": "00000 00303"
+        }
+      ],
+      "serviceClass": "OFFICIAL"
+    },
+    {
+      "slug": "sample-private-ambulance",
+      "name": "Sample Private Ambulance",
+      "nameHi": "नमूना निजी एम्बुलेंस",
+      "category": "ambulance",
+      "location": "town-jaunpur",
+      "is24x7": false,
+      "channels": [
+        {
+          "kind": "PHONE",
+          "value": "00000 00304"
+        }
+      ],
+      "serviceClass": "COMMERCIAL"
+    }
+  ]
+}

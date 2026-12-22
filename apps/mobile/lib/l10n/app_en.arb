@@ -1,0 +1,185 @@
+{
+  "@@locale": "en",
+  "appTitle": "Digital Directory",
+  "navHome": "Home",
+  "navSearch": "Search",
+  "navResponsible": "Offices",
+  "navEmergency": "Emergency",
+  "language": "Language",
+  "sampleBanner": "Sample data. Do not use these numbers.",
+  "retry": "Try again",
+  "offlineTitle": "You are offline",
+  "offlineBody": "Check your connection and try again.",
+  "errorTitle": "Something went wrong",
+  "errorBody": "Please try again in a moment.",
+  "rateLimited": "Too many requests. Wait a minute and try again.",
+  "notAvailable": "This listing is not available.",
+  "searchHint": "Search a service, office or problem",
+  "choosePlace": "Choose your place",
+  "changePlace": "Change place",
+  "useThisPlace": "Use {place}",
+  "@useThisPlace": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "categories": "Categories",
+  "emergencyCardTitle": "Emergency contacts",
+  "emergencyCardBody": "Saved on this phone for offline use",
+  "responsibleCardTitle": "Who is responsible?",
+  "responsibleCardBody": "Find the office for streetlights, water, pensions and more",
+  "checkCardTitle": "Check an official contact",
+  "checkCardBody": "See if a number, email or website is in the official directory",
+  "recentSearches": "Recent searches",
+  "clearHistory": "Clear",
+  "recentPrivacy": "Recent searches stay on this phone.",
+  "noResultsTitle": "No results",
+  "noResultsBody": "Try other words or a wider place.",
+  "contactPatternBody": "Search does not look up phone numbers, emails or ID numbers. To check an official contact, use the check screen.",
+  "understoodAs": "Showing: {what}",
+  "@understoodAs": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "filterVerified": "Verified",
+  "filterOpenNow": "Open now",
+  "filterAll": "All",
+  "filterBusinesses": "Businesses",
+  "filterOffices": "Offices",
+  "loadMore": "Show more",
+  "openNow": "Open now",
+  "closedNow": "Closed now",
+  "verifiedOn": "Verified {date}",
+  "@verifiedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "checkedOn": "Last checked {date}",
+  "@checkedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dueForReview": "Due for a new check",
+  "expiredInfo": "May be out of date. Confirm before you rely on it.",
+  "source": "Source: {name}",
+  "@source": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contact": "Contact",
+  "call": "Call",
+  "callName": "Call {name}, {number}",
+  "@callName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "openWebsite": "Open website",
+  "sendEmail": "Send email",
+  "couldNotOpen": "No app on this phone can open this: {value}",
+  "@couldNotOpen": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "services": "Services",
+  "priceFrom": "From {min}",
+  "@priceFrom": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "priceRange": "{min} to {max}",
+  "@priceRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "hours": "Opening hours",
+  "closed": "Closed",
+  "closesNextDay": "{time} next day",
+  "@closesNextDay": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "allDay": "Open 24 hours",
+  "address": "Address",
+  "posts": "Official posts",
+  "currentOfficer": "Current holder: {name}",
+  "@currentOfficer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "howToComplain": "How to complain",
+  "escalation": "If it is not solved",
+  "escalationStart": "Start here",
+  "escalationAfter": "{days, plural, =1{After 1 day} other{After {days} days}}",
+  "@escalationAfter": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseProblem": "What is the problem?",
+  "problemHint": "Describe it, such as \"streetlight not working\"",
+  "needsPlaceTitle": "Which place?",
+  "needsPlaceBody": "The office depends on the place. Choose your town, village or ward.",
+  "noOfficeTitle": "No office listed yet",
+  "noOfficeBody": "We do not have a checked record for this problem and place.",
+  "officialContacts": "Official",
+  "commercialContacts": "Private providers",
+  "commercialNote": "These are businesses, not government services. Ask the price first.",
+  "offlineCopy": "Offline copy saved {date}",
+  "@offlineCopy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineStale": "This copy is more than 30 days old. Numbers may have changed.",
+  "noEmergencyTitle": "No emergency contacts yet",
+  "noEmergencyBody": "No checked numbers are available for this place.",
+  "available24x7": "24 hours",
+  "checkHint": "Phone number, email or website",
+  "check": "Check",
+  "isOfficial": "In the official directory",
+  "notOfficial": "Not in the official directory",
+  "updateTitle": "Update needed",
+  "updateBody": "This version is no longer supported. Update the app from the store."
+}

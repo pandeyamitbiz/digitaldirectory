@@ -1,0 +1,133 @@
+{
+  "note": "Candidates only. The seed loads them as PENDING_REVIEW, which no guest can see. Each number needs a call or source check by one person and approval by a second (PRD 6.10). Nothing here has been dialled.",
+  "candidates": [
+    {
+      "slug": "helpline-112",
+      "name": "Emergency number (police, fire, ambulance)",
+      "nameHi": "आपातकालीन नंबर (पुलिस, फायर, एम्बुलेंस)",
+      "category": "emergency-number",
+      "phone": "112",
+      "isNational": true,
+      "location": null,
+      "sortOrder": 0,
+      "source": {
+        "name": "Press Information Bureau: Ministry of Women and Child Development",
+        "kind": "OFFICIAL",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2212747"
+      },
+      "reviewNote": "Seen in a web search excerpt of this page; the page itself could not be opened from the build machine."
+    },
+    {
+      "slug": "helpline-1098",
+      "name": "Child Helpline",
+      "nameHi": "चाइल्ड हेल्पलाइन",
+      "category": "child-helpline",
+      "phone": "1098",
+      "isNational": true,
+      "location": null,
+      "sortOrder": 20,
+      "source": {
+        "name": "Press Information Bureau: Ministry of Women and Child Development",
+        "kind": "OFFICIAL",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2212747"
+      },
+      "reviewNote": "Seen in a web search excerpt of this page; the page itself could not be opened from the build machine. Also on the Jaunpur district page."
+    },
+    {
+      "slug": "helpline-181",
+      "name": "Women Helpline",
+      "nameHi": "महिला हेल्पलाइन",
+      "category": "women-helpline",
+      "phone": "181",
+      "isNational": true,
+      "location": null,
+      "sortOrder": 10,
+      "source": {
+        "name": "Press Information Bureau: Ministry of Women and Child Development",
+        "kind": "OFFICIAL",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2212747"
+      },
+      "reviewNote": "Seen in a web search excerpt of this page; the page itself could not be opened from the build machine."
+    },
+    {
+      "slug": "helpline-1930",
+      "name": "Cyber Crime Helpline",
+      "nameHi": "साइबर अपराध हेल्पलाइन",
+      "category": "cyber-crime",
+      "phone": "1930",
+      "isNational": true,
+      "location": null,
+      "sortOrder": 30,
+      "source": {
+        "name": "Press Information Bureau: cyber crime helpline 1930",
+        "kind": "OFFICIAL",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1814120"
+      },
+      "reviewNote": "Seen in a web search excerpt of this page; the page itself could not be opened from the build machine."
+    },
+    {
+      "slug": "up-108",
+      "name": "Ambulance 108",
+      "nameHi": "एम्बुलेंस 108",
+      "category": "ambulance",
+      "phone": "108",
+      "isNational": false,
+      "location": "in-up",
+      "sortOrder": 10,
+      "source": {
+        "name": "Jaunpur district website: helplines",
+        "kind": "OFFICIAL",
+        "url": "https://jaunpur.nic.in/helpline/"
+      },
+      "reviewNote": "Read on the district page on 2026-12-22. The page was last updated on 2021-05-07, so confirm it is current. The National Health Mission site also describes 108."
+    },
+    {
+      "slug": "up-102",
+      "name": "Ambulance 102 (mothers and infants)",
+      "nameHi": "एम्बुलेंस 102 (माँ और शिशु)",
+      "category": "ambulance",
+      "phone": "102",
+      "isNational": false,
+      "location": "in-up",
+      "sortOrder": 20,
+      "source": {
+        "name": "Jaunpur district website: helplines",
+        "kind": "OFFICIAL",
+        "url": "https://jaunpur.nic.in/helpline/"
+      },
+      "reviewNote": "Read on the district page on 2026-12-22. The page was last updated on 2021-05-07, so confirm it is current. Confirm who 102 serves in Uttar Pradesh."
+    },
+    {
+      "slug": "up-1090",
+      "name": "Women Power Line",
+      "nameHi": "वीमेन पावर लाइन",
+      "category": "women-helpline",
+      "phone": "1090",
+      "isNational": false,
+      "location": "in-up",
+      "sortOrder": 30,
+      "source": {
+        "name": "Jaunpur district website: helplines",
+        "kind": "OFFICIAL",
+        "url": "https://jaunpur.nic.in/helpline/"
+      },
+      "reviewNote": "Read on the district page on 2026-12-22. The page was last updated on 2021-05-07, so confirm it is current."
+    },
+    {
+      "slug": "up-1076",
+      "name": "Chief Minister Helpline",
+      "nameHi": "मुख्यमंत्री हेल्पलाइन",
+      "category": "public-grievance",
+      "phone": "1076",
+      "isNational": false,
+      "location": "in-up",
+      "sortOrder": 40,
+      "source": {
+        "name": "Jaunpur district website: helplines",
+        "kind": "OFFICIAL",
+        "url": "https://jaunpur.nic.in/helpline/"
+      },
+      "reviewNote": "Read on the district page on 2026-12-22. The page was last updated on 2021-05-07, so confirm it is current."
+    }
+  ]
+}

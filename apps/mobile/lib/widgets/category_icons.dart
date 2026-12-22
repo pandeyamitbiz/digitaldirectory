@@ -1,0 +1,47 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Icon names sent by the server. Listed here so that unused icons stay out of the app.
+const _icons = <String, IconData>{
+  'account_balance': Icons.account_balance,
+  'add_road': Icons.add_road,
+  'agriculture': Icons.agriculture,
+  'badge': Icons.badge,
+  'biotech': Icons.biotech,
+  'bloodtype': Icons.bloodtype,
+  'bolt': Icons.bolt,
+  'build': Icons.build,
+  'car_repair': Icons.car_repair,
+  'carpenter': Icons.carpenter,
+  'celebration': Icons.celebration,
+  'child_care': Icons.child_care,
+  'delete': Icons.delete,
+  'directions_bus': Icons.directions_bus,
+  'elderly': Icons.elderly,
+  'electrical_services': Icons.electrical_services,
+  'emergency': Icons.emergency,
+  'gpp_bad': Icons.gpp_bad,
+  'home_work': Icons.home_work,
+  'hotel': Icons.hotel,
+  'kitchen': Icons.kitchen,
+  'lightbulb': Icons.lightbulb,
+  'local_hospital': Icons.local_hospital,
+  'map': Icons.map,
+  'medication': Icons.medication,
+  'monitor_heart': Icons.monitor_heart,
+  'pets': Icons.pets,
+  'phone_android': Icons.phone_android,
+  'plumbing': Icons.plumbing,
+  'print': Icons.print,
+  'receipt_long': Icons.receipt_long,
+  'restaurant': Icons.restaurant,
+  'school': Icons.school,
+  'shopping_basket': Icons.shopping_basket,
+  'sos': Icons.sos,
+  'support_agent': Icons.support_agent,
+  'water_drop': Icons.water_drop,
+  'waves': Icons.waves,
+  'woman': Icons.woman,
+};
+
+IconData categoryIcon(String? name) =>
+    _icons[name] ?? Icons.storefront_outlined;

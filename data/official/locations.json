@@ -1,0 +1,157 @@
+{
+  "note": "Names from the Jaunpur district website, read 2026-12-22. Hindi spellings were typed by hand and need a Hindi reviewer. LGD codes, wards and gram panchayats are still to be imported from lgdirectory.gov.in.",
+  "locations": [
+    {
+      "slug": "in",
+      "type": "COUNTRY",
+      "name": "India",
+      "nameHi": "भारत"
+    },
+    {
+      "slug": "in-up",
+      "parent": "in",
+      "type": "STATE",
+      "name": "Uttar Pradesh",
+      "nameHi": "उत्तर प्रदेश"
+    },
+    {
+      "slug": "jaunpur",
+      "parent": "in-up",
+      "type": "DISTRICT",
+      "name": "Jaunpur",
+      "nameHi": "जौनपुर",
+      "isEnabled": true
+    },
+    {
+      "slug": "tehsil-badlapur",
+      "parent": "jaunpur",
+      "type": "SUBDISTRICT",
+      "name": "Badlapur tehsil",
+      "nameHi": "बदलापुर तहसील"
+    },
+    {
+      "slug": "tehsil-jaunpur-sadar",
+      "parent": "jaunpur",
+      "type": "SUBDISTRICT",
+      "name": "Jaunpur Sadar tehsil",
+      "nameHi": "जौनपुर सदर तहसील"
+    },
+    {
+      "slug": "tehsil-kerakat",
+      "parent": "jaunpur",
+      "type": "SUBDISTRICT",
+      "name": "Kerakat tehsil",
+      "nameHi": "केराकत तहसील"
+    },
+    {
+      "slug": "tehsil-machhlishahar",
+      "parent": "jaunpur",
+      "type": "SUBDISTRICT",
+      "name": "Machhlishahar tehsil",
+      "nameHi": "मछलीशहर तहसील"
+    },
+    {
+      "slug": "tehsil-mariyahu",
+      "parent": "jaunpur",
+      "type": "SUBDISTRICT",
+      "name": "Mariyahu tehsil",
+      "nameHi": "मड़ियाहूं तहसील"
+    },
+    {
+      "slug": "tehsil-shahganj",
+      "parent": "jaunpur",
+      "type": "SUBDISTRICT",
+      "name": "Shahganj tehsil",
+      "nameHi": "शाहगंज तहसील"
+    },
+    {
+      "slug": "town-jaunpur",
+      "parent": "jaunpur",
+      "type": "CITY",
+      "name": "Jaunpur city",
+      "nameHi": "जौनपुर शहर",
+      "pincode": "222001"
+    },
+    {
+      "slug": "town-mungra-badshahpur",
+      "parent": "jaunpur",
+      "type": "CITY",
+      "name": "Mungara Badshahpur",
+      "nameHi": "मुंगरा बादशाहपुर"
+    },
+    {
+      "slug": "town-shahganj",
+      "parent": "jaunpur",
+      "type": "CITY",
+      "name": "Shahganj",
+      "nameHi": "शाहगंज",
+      "pincode": "223101"
+    },
+    {
+      "slug": "town-badlapur",
+      "parent": "jaunpur",
+      "type": "CITY",
+      "name": "Badlapur",
+      "nameHi": "बदलापुर"
+    },
+    {
+      "slug": "town-gaura-badshahpur",
+      "parent": "jaunpur",
+      "type": "CITY",
+      "name": "Gaura Badshahpur",
+      "nameHi": "गौरा बादशाहपुर",
+      "pincode": "222133"
+    },
+    {
+      "slug": "town-jafarabad",
+      "parent": "jaunpur",
+      "type": "CITY",
+      "name": "Jafarabad",
+      "nameHi": "जफराबाद"
+    },
+    {
+      "slug": "town-kachgaon",
+      "parent": "jaunpur",
+      "type": "CITY",
+      "name": "Kachgaon",
+      "nameHi": "कजगांव",
+      "pincode": "222138"
+    },
+    {
+      "slug": "town-kerakat",
+      "parent": "jaunpur",
+      "type": "CITY",
+      "name": "Kerakat",
+      "nameHi": "केराकत"
+    },
+    {
+      "slug": "town-khetasarai",
+      "parent": "jaunpur",
+      "type": "CITY",
+      "name": "Khetasarai",
+      "nameHi": "खेतासराय"
+    },
+    {
+      "slug": "town-machhlishahar",
+      "parent": "jaunpur",
+      "type": "CITY",
+      "name": "Machhlishahar",
+      "nameHi": "मछलीशहर"
+    },
+    {
+      "slug": "town-mariyahu",
+      "parent": "jaunpur",
+      "type": "CITY",
+      "name": "Mariyahu",
+      "nameHi": "मड़ियाहूं"
+    },
+    {
+      "slug": "town-rampur",
+      "parent": "jaunpur",
+      "type": "CITY",
+      "name": "Rampur",
+      "nameHi": "रामपुर",
+      "pincode": "222203"
+    }
+  ]
+}

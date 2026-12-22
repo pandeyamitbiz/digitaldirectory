@@ -1,0 +1,101 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../core/api.dart';
+import '../l10n/app_localizations.dart';
+
+/// A full-area message with an icon and, when it helps, one action.
+class MessageView extends StatelessWidget {
+  const MessageView({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.body,
+    this.action,
+    this.onAction,
+  });
+
+  final IconData icon;
+  final String title;
+  final String body;
+  final String? action;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ExcludeSemantics(child: Icon(icon, size: 48)),
+          const SizedBox(height: 12),
+          Text(
+            title,
+            style: Theme.of(context).textTheme.titleLarge,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 8),
+          Text(body, textAlign: TextAlign.center),
+          if (action != null) ...[
+            const SizedBox(height: 16),
+            FilledButton(onPressed: onAction, child: Text(action!)),
+          ],
+        ],
+      ),
+    ),
+  );
+}
+
+class ErrorMessage extends StatelessWidget {
+  const ErrorMessage(this.error, {super.key, required this.onRetry});
+
+  final Object error;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L10n.of(context);
+    final failure = switch (error) {
+      ApiException(:final failure) => failure,
+      _ => ApiFailure.server,
+    };
+    return MessageView(
+      icon: failure == ApiFailure.offline
+          ? Icons.cloud_off
+          : Icons.error_outline,
+      title: failure == ApiFailure.offline ? l.offlineTitle : l.errorTitle,
+      body: switch (failure) {
+        ApiFailure.offline => l.offlineBody,
+        ApiFailure.notFound => l.notAvailable,
+        ApiFailure.rateLimited => l.rateLimited,
+        ApiFailure.server => l.errorBody,
+      },
+      action: failure == ApiFailure.notFound ? null : l.retry,
+      onAction: onRetry,
+    );
+  }
+}
+
+/// Loading, error with retry, and content, the same way on every screen.
+class AsyncView<T> extends StatelessWidget {
+  const AsyncView(
+    this.value, {
+    super.key,
+    required this.onRetry,
+    required this.builder,
+  });
+
+  final AsyncValue<T> value;
+  final VoidCallback onRetry;
+  final Widget Function(T) builder;
+
+  @override
+  Widget build(BuildContext context) => switch (value) {
+    AsyncValue(isLoading: true, hasValue: false) => const Center(
+      child: CircularProgressIndicator(),
+    ),
+    AsyncValue(:final error?) => ErrorMessage(error, onRetry: onRetry),
+    AsyncValue(:final value) => builder(value as T),
+  };
+}

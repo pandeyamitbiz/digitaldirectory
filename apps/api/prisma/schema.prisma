@@ -1,0 +1,1901 @@
+// Digital Directory database schema
+// Prisma 7, PostgreSQL 16 with PostGIS, pg_trgm and unaccent.
+// Constraints Prisma cannot express (checks, partial indexes, full-text, PostGIS, triggers) are in constraints.sql.
+// Each model says whether it is needed for the MVP (P0) or for growth (P1).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  moduleFormat = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Identity and sessions ----------
+
+enum UserStatus {
+  ACTIVE
+  RESTRICTED
+  SUSPENDED
+  DELETION_PENDING
+  DELETED
+
+  @@map("user_status")
+}
+
+enum TrustTier {
+  UNVERIFIED
+  NEWLY_VERIFIED
+  ESTABLISHED
+  SUSPICIOUS
+
+  @@map("trust_tier")
+}
+
+enum OtpPurpose {
+  LOGIN
+  PHONE_CHANGE
+  ACCOUNT_DELETION
+
+  @@map("otp_purpose")
+}
+
+enum CredentialType {
+  GOOGLE
+  APPLE
+  PASSKEY
+  TOTP
+  RECOVERY_CODE
+
+  @@map("credential_type")
+}
+
+/// P0. Account identity. Contact values are encrypted; the hash columns are keyed HMACs used only for login lookup.
+model User {
+  id                  String     @id @default(uuid(7)) @db.Uuid
+  phoneCiphertext     Bytes?     @map("phone_ciphertext")
+  phoneHash           String?    @unique @map("phone_hash")
+  phoneVerifiedAt     DateTime?  @map("phone_verified_at") @db.Timestamptz(3)
+  emailCiphertext     Bytes?     @map("email_ciphertext")
+  emailHash           String?    @unique @map("email_hash")
+  emailVerifiedAt     DateTime?  @map("email_verified_at") @db.Timestamptz(3)
+  adultDeclaredAt     DateTime?  @map("adult_declared_at") @db.Timestamptz(3)
+  preferredLocale     String     @default("en") @map("preferred_locale")
+  status              UserStatus @default(ACTIVE)
+  trustTier           TrustTier  @default(UNVERIFIED) @map("trust_tier")
+  trustTierChangedAt  DateTime   @default(now()) @map("trust_tier_changed_at") @db.Timestamptz(3)
+  homeLocationId      String?    @map("home_location_id") @db.Uuid
+  deletionRequestedAt DateTime?  @map("deletion_requested_at") @db.Timestamptz(3)
+  deletedAt           DateTime?  @map("deleted_at") @db.Timestamptz(3)
+  createdAt           DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  homeLocation                   Location?                 @relation("User_homeLocation", fields: [homeLocationId], references: [id], onDelete: SetNull)
+  userSessions                   UserSession[]             @relation("UserSession_user")
+  userCredentials                UserCredential[]          @relation("UserCredential_user")
+  profiles                       Profile[]                 @relation("Profile_user")
+  organizationMembers            OrganizationMember[]      @relation("OrganizationMember_user")
+  businessClaims                 BusinessClaim[]           @relation("BusinessClaim_claimant")
+  consentRecords                 ConsentRecord[]           @relation("ConsentRecord_user")
+  contactRequestsAsRequester     ContactRequest[]          @relation("ContactRequest_requester")
+  contactRequestsAsRecipientUser ContactRequest[]          @relation("ContactRequest_recipientUser")
+  connectionsAsUserLow           Connection[]              @relation("Connection_userLow")
+  connectionsAsUserHigh          Connection[]              @relation("Connection_userHigh")
+  contactPermissionsAsGrantor    ContactPermission[]       @relation("ContactPermission_grantor")
+  contactPermissionsAsGrantee    ContactPermission[]       @relation("ContactPermission_grantee")
+  conversationParticipants       ConversationParticipant[] @relation("ConversationParticipant_user")
+  messages                       Message[]                 @relation("Message_sender")
+  blockedUsersAsBlocker          BlockedUser[]             @relation("BlockedUser_blocker")
+  blockedUsersAsBlocked          BlockedUser[]             @relation("BlockedUser_blocked")
+  contactGroups                  ContactGroup[]            @relation("ContactGroup_owner")
+  shareLinks                     ShareLink[]               @relation("ShareLink_createdBy")
+  verificationRecords            VerificationRecord[]      @relation("VerificationRecord_user")
+  mediaAssets                    MediaAsset[]              @relation("MediaAsset_owner")
+  abuseReportsAsReporter         AbuseReport[]             @relation("AbuseReport_reporter")
+  abuseReportsAsReportedUser     AbuseReport[]             @relation("AbuseReport_reportedUser")
+  moderationCases                ModerationCase[]          @relation("ModerationCase_subjectUser")
+  riskSignals                    RiskSignal[]              @relation("RiskSignal_user")
+  privacyRequests                PrivacyRequest[]          @relation("PrivacyRequest_user")
+  notifications                  Notification[]            @relation("Notification_user")
+  notificationPreferences        NotificationPreference[]  @relation("NotificationPreference_user")
+  communities                    Community[]               @relation("Community_owner")
+  communityMembers               CommunityMember[]         @relation("CommunityMember_user")
+  communityAnnouncements         CommunityAnnouncement[]   @relation("CommunityAnnouncement_author")
+  subscriptions                  Subscription[]            @relation("Subscription_user")
+
+  @@index([homeLocationId])
+  @@map("users")
+}
+
+/// P0. One-time codes. Only a hash of the code is stored.
+model OtpChallenge {
+  id         String     @id @default(uuid(7)) @db.Uuid
+  phoneHash  String     @map("phone_hash")
+  codeHash   String     @map("code_hash")
+  purpose    OtpPurpose
+  attempts   Int        @default(0)
+  ipHash     String?    @map("ip_hash")
+  expiresAt  DateTime   @map("expires_at") @db.Timestamptz(3)
+  consumedAt DateTime?  @map("consumed_at") @db.Timestamptz(3)
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([phoneHash, createdAt])
+  @@map("otp_challenges")
+}
+
+/// P0. One row per signed-in device. Refresh tokens rotate; reuse of an old token revokes the family.
+model UserSession {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  familyId         String    @map("family_id") @db.Uuid
+  refreshTokenHash String    @unique @map("refresh_token_hash")
+  platform         String
+  deviceName       String?   @map("device_name")
+  pushToken        String?   @map("push_token")
+  lastUsedAt       DateTime  @default(now()) @map("last_used_at") @db.Timestamptz(3)
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation("UserSession_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([familyId])
+  @@index([userId])
+  @@map("user_sessions")
+}
+
+/// P0. Linked OAuth accounts, passkeys and second factors.
+model UserCredential {
+  id               String         @id @default(uuid(7)) @db.Uuid
+  userId           String         @map("user_id") @db.Uuid
+  type             CredentialType
+  externalId       String         @map("external_id")
+  secretCiphertext Bytes?         @map("secret_ciphertext")
+  lastUsedAt       DateTime?      @map("last_used_at") @db.Timestamptz(3)
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation("UserCredential_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([type, externalId])
+  @@index([userId])
+  @@map("user_credentials")
+}
+
+// ---------- Administration and access control ----------
+
+enum AdminStatus {
+  INVITED
+  ACTIVE
+  DISABLED
+
+  @@map("admin_status")
+}
+
+/// P0. Staff and government administrators. Kept apart from public accounts; MFA is mandatory.
+model AdminUser {
+  id            String      @id @default(uuid(7)) @db.Uuid
+  email         String      @unique
+  fullName      String      @map("full_name")
+  status        AdminStatus @default(INVITED)
+  mfaEnrolledAt DateTime?   @map("mfa_enrolled_at") @db.Timestamptz(3)
+  lastLoginAt   DateTime?   @map("last_login_at") @db.Timestamptz(3)
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  adminUserRolesAsAdminUser AdminUserRole[]      @relation("AdminUserRole_adminUser")
+  adminUserRolesAsGrantedBy AdminUserRole[]      @relation("AdminUserRole_grantedBy")
+  emergencyListings         EmergencyListing[]   @relation("EmergencyListing_approvedBy")
+  verificationRecords       VerificationRecord[] @relation("VerificationRecord_reviewer")
+  dataImports               DataImport[]         @relation("DataImport_importedBy")
+  moderationCases           ModerationCase[]     @relation("ModerationCase_assignee")
+  abuseLimits               AbuseLimit[]         @relation("AbuseLimit_updatedBy")
+  privacyRequests           PrivacyRequest[]     @relation("PrivacyRequest_assignee")
+
+  @@map("admin_users")
+}
+
+/// P0. Named role, such as moderator or privacy_officer.
+model AdminRole {
+  id          String  @id @default(uuid(7)) @db.Uuid
+  key         String  @unique
+  name        String
+  description String?
+
+  adminRolePermissions AdminRolePermission[] @relation("AdminRolePermission_role")
+  adminUserRoles       AdminUserRole[]       @relation("AdminUserRole_role")
+
+  @@map("admin_roles")
+}
+
+/// P0. Granular permission key, such as listing.publish.
+model AdminPermission {
+  id          String  @id @default(uuid(7)) @db.Uuid
+  key         String  @unique
+  description String
+  isSensitive Boolean @default(false) @map("is_sensitive")
+
+  adminRolePermissions AdminRolePermission[] @relation("AdminRolePermission_permission")
+
+  @@map("admin_permissions")
+}
+
+/// P0. Permissions held by each role.
+model AdminRolePermission {
+  roleId       String @map("role_id") @db.Uuid
+  permissionId String @map("permission_id") @db.Uuid
+
+  role       AdminRole       @relation("AdminRolePermission_role", fields: [roleId], references: [id], onDelete: Cascade)
+  permission AdminPermission @relation("AdminRolePermission_permission", fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+  @@map("admin_role_permissions")
+}
+
+/// P0. Role grants, optionally limited to one location or one department.
+model AdminUserRole {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  adminUserId       String    @map("admin_user_id") @db.Uuid
+  roleId            String    @map("role_id") @db.Uuid
+  scopeLocationId   String?   @map("scope_location_id") @db.Uuid
+  scopeDepartmentId String?   @map("scope_department_id") @db.Uuid
+  grantedById       String?   @map("granted_by_id") @db.Uuid
+  expiresAt         DateTime? @map("expires_at") @db.Timestamptz(3)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  adminUser       AdminUser   @relation("AdminUserRole_adminUser", fields: [adminUserId], references: [id], onDelete: Cascade)
+  role            AdminRole   @relation("AdminUserRole_role", fields: [roleId], references: [id], onDelete: Restrict)
+  scopeLocation   Location?   @relation("AdminUserRole_scopeLocation", fields: [scopeLocationId], references: [id], onDelete: SetNull)
+  scopeDepartment Department? @relation("AdminUserRole_scopeDepartment", fields: [scopeDepartmentId], references: [entityId], onDelete: SetNull)
+  grantedBy       AdminUser?  @relation("AdminUserRole_grantedBy", fields: [grantedById], references: [id], onDelete: SetNull)
+
+  @@index([adminUserId, roleId])
+  @@index([roleId])
+  @@index([scopeLocationId])
+  @@index([scopeDepartmentId])
+  @@index([grantedById])
+  @@map("admin_user_roles")
+}
+
+enum ActorType {
+  USER
+  ADMIN
+  SYSTEM
+
+  @@map("actor_type")
+}
+
+/// P0. Append-only record of security and administration events. A trigger blocks updates and deletes.
+model AuditLog {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  actorType  ActorType @map("actor_type")
+  actorId    String?   @map("actor_id") @db.Uuid
+  action     String
+  objectType String    @map("object_type")
+  objectId   String?   @map("object_id") @db.Uuid
+  reason     String?
+  requestId  String?   @map("request_id")
+  ipHash     String?   @map("ip_hash")
+  metadata   Json?
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([objectType, objectId, createdAt])
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
+}
+
+// ---------- Geography and taxonomy ----------
+
+enum LocationType {
+  COUNTRY
+  STATE
+  DISTRICT
+  SUBDISTRICT
+  CITY
+  GRAM_PANCHAYAT
+  WARD
+  VILLAGE
+  LOCALITY
+
+  @@map("location_type")
+}
+
+enum CategoryKind {
+  PROFESSIONAL
+  BUSINESS
+  RESPONSIBILITY
+  EMERGENCY
+  RESOURCE
+
+  @@map("category_kind")
+}
+
+/// P0. Geographic hierarchy. path holds the ancestor ids, so a district filter is a prefix match.
+model Location {
+  id        String       @id @default(uuid(7)) @db.Uuid
+  parentId  String?      @map("parent_id") @db.Uuid
+  type      LocationType
+  name      String
+  nameHi    String?      @map("name_hi")
+  lgdCode   String?      @map("lgd_code")
+  pincode   String?
+  path      String
+  latitude  Decimal?     @db.Decimal(9, 6)
+  longitude Decimal?     @db.Decimal(9, 6)
+  isEnabled Boolean      @default(false) @map("is_enabled")
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  parent               Location?            @relation("Location_parent", fields: [parentId], references: [id], onDelete: SetNull)
+  users                User[]               @relation("User_homeLocation")
+  adminUserRoles       AdminUserRole[]      @relation("AdminUserRole_scopeLocation")
+  locations            Location[]           @relation("Location_parent")
+  directoryEntities    DirectoryEntity[]    @relation("DirectoryEntity_location")
+  profileServiceAreas  ProfileServiceArea[] @relation("ProfileServiceArea_location")
+  organizationBranches OrganizationBranch[] @relation("OrganizationBranch_location")
+  jurisdictions        Jurisdiction[]       @relation("Jurisdiction_location")
+  searchQueryLogs      SearchQueryLog[]     @relation("SearchQueryLog_location")
+  communities          Community[]          @relation("Community_location")
+
+  @@unique([type, lgdCode])
+  @@index([path])
+  @@index([parentId])
+  @@map("locations")
+}
+
+/// P0. Directory taxonomy, nested, one tree per kind.
+model Category {
+  id        String       @id @default(uuid(7)) @db.Uuid
+  parentId  String?      @map("parent_id") @db.Uuid
+  kind      CategoryKind
+  slug      String
+  name      String
+  nameHi    String?      @map("name_hi")
+  icon      String?
+  sortOrder Int          @default(0) @map("sort_order")
+  isActive  Boolean      @default(true) @map("is_active")
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  parent            Category?          @relation("Category_parent", fields: [parentId], references: [id], onDelete: SetNull)
+  categories        Category[]         @relation("Category_parent")
+  skills            Skill[]            @relation("Skill_category")
+  termAliases       TermAlias[]        @relation("TermAlias_category")
+  entityCategories  EntityCategory[]   @relation("EntityCategory_category")
+  services          Service[]          @relation("Service_category")
+  responsibilities  Responsibility[]   @relation("Responsibility_category")
+  emergencyListings EmergencyListing[] @relation("EmergencyListing_category")
+
+  @@unique([kind, slug])
+  @@index([parentId])
+  @@map("categories")
+}
+
+/// P0. Human capability taxonomy.
+model Skill {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  categoryId String?  @map("category_id") @db.Uuid
+  slug       String   @unique
+  name       String
+  nameHi     String?  @map("name_hi")
+  isActive   Boolean  @default(true) @map("is_active")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  category      Category?      @relation("Skill_category", fields: [categoryId], references: [id], onDelete: SetNull)
+  termAliases   TermAlias[]    @relation("TermAlias_skill")
+  profileSkills ProfileSkill[] @relation("ProfileSkill_skill")
+
+  @@index([categoryId])
+  @@map("skills")
+}
+
+/// P0. Everyday words, spellings and transliterations that map to a skill or category ("fridge repair", "bijli wala").
+model TermAlias {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  term           String
+  normalizedTerm String   @map("normalized_term")
+  locale         String
+  skillId        String?  @map("skill_id") @db.Uuid
+  categoryId     String?  @map("category_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  skill    Skill?    @relation("TermAlias_skill", fields: [skillId], references: [id], onDelete: Cascade)
+  category Category? @relation("TermAlias_category", fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([normalizedTerm(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@index([skillId])
+  @@index([categoryId])
+  @@map("term_aliases")
+}
+
+// ---------- Directory core ----------
+
+enum EntityType {
+  PROFILE
+  ORGANIZATION
+  DEPARTMENT
+  DESIGNATION
+  HELPLINE
+  RESOURCE
+
+  @@map("entity_type")
+}
+
+enum EntityStatus {
+  DRAFT
+  PENDING_REVIEW
+  PUBLISHED
+  SUSPENDED
+  EXPIRED
+  REMOVED
+
+  @@map("entity_status")
+}
+
+/// P0. Common record behind every listing: status, place, provenance and freshness.
+model DirectoryEntity {
+  id                String       @id @default(uuid(7)) @db.Uuid
+  type              EntityType
+  status            EntityStatus @default(DRAFT)
+  displayName       String       @map("display_name")
+  displayNameHi     String?      @map("display_name_hi")
+  summary           String?
+  summaryHi         String?      @map("summary_hi")
+  slug              String?      @unique
+  locationId        String?      @map("location_id") @db.Uuid
+  isDiscoverable    Boolean      @default(false) @map("is_discoverable")
+  sourceId          String?      @map("source_id") @db.Uuid
+  sourceReference   String?      @map("source_reference")
+  sourceCollectedAt DateTime?    @map("source_collected_at") @db.Timestamptz(3)
+  permittedUse      String?      @map("permitted_use")
+  lastVerifiedAt    DateTime?    @map("last_verified_at") @db.Timestamptz(3)
+  nextReviewAt      DateTime?    @map("next_review_at") @db.Timestamptz(3)
+  publishedAt       DateTime?    @map("published_at") @db.Timestamptz(3)
+  version           Int          @default(1)
+  createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  location                    Location?            @relation("DirectoryEntity_location", fields: [locationId], references: [id], onDelete: SetNull)
+  source                      DataSource?          @relation("DirectoryEntity_source", fields: [sourceId], references: [id], onDelete: SetNull)
+  entityCategories            EntityCategory[]     @relation("EntityCategory_entity")
+  directoryIdentifier         DirectoryIdentifier? @relation("DirectoryIdentifier_entity")
+  contactChannels             ContactChannel[]     @relation("ContactChannel_entity")
+  searchDocument              SearchDocument?      @relation("SearchDocument_entity")
+  profile                     Profile?             @relation("Profile_entity")
+  services                    Service[]            @relation("Service_entity")
+  availabilities              Availability[]       @relation("Availability_entity")
+  organization                Organization?        @relation("Organization_entity")
+  department                  Department?          @relation("Department_entity")
+  designation                 Designation?         @relation("Designation_entity")
+  emergencyListing            EmergencyListing?    @relation("EmergencyListing_entity")
+  resource                    Resource?            @relation("Resource_entity")
+  contactRequests             ContactRequest[]     @relation("ContactRequest_targetEntity")
+  shareLinks                  ShareLink[]          @relation("ShareLink_entity")
+  verificationRecords         VerificationRecord[] @relation("VerificationRecord_entity")
+  dataImportRowsAsDuplicateOf DataImportRow[]      @relation("DataImportRow_duplicateOf")
+  dataImportRowsAsEntity      DataImportRow[]      @relation("DataImportRow_entity")
+  abuseReports                AbuseReport[]        @relation("AbuseReport_entity")
+  moderationCases             ModerationCase[]     @relation("ModerationCase_subjectEntity")
+  communityListings           CommunityListing[]   @relation("CommunityListing_entity")
+
+  @@unique([id, type])
+  @@index([type, status, isDiscoverable])
+  @@index([nextReviewAt])
+  @@index([locationId])
+  @@index([sourceId])
+  @@map("directory_entities")
+}
+
+/// P0. Categories assigned to a listing.
+model EntityCategory {
+  entityId   String  @map("entity_id") @db.Uuid
+  categoryId String  @map("category_id") @db.Uuid
+  isPrimary  Boolean @default(false) @map("is_primary")
+
+  entity   DirectoryEntity @relation("EntityCategory_entity", fields: [entityId], references: [id], onDelete: Cascade)
+  category Category        @relation("EntityCategory_category", fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@id([entityId, categoryId])
+  @@index([categoryId])
+  @@map("entity_categories")
+}
+
+/// P0. Permanent Directory ID (DIR-XXXX-XXXX). Issued at creation, shown to users in P1, never reused, so the code outlives a deleted listing.
+model DirectoryIdentifier {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  entityId  String?   @unique @map("entity_id") @db.Uuid
+  code      String    @unique
+  issuedAt  DateTime  @default(now()) @map("issued_at") @db.Timestamptz(3)
+  retiredAt DateTime? @map("retired_at") @db.Timestamptz(3)
+
+  entity DirectoryEntity? @relation("DirectoryIdentifier_entity", fields: [entityId], references: [id], onDelete: SetNull)
+
+  @@map("directory_identifiers")
+}
+
+enum ChannelKind {
+  PHONE
+  WHATSAPP
+  EMAIL
+  WEBSITE
+  COMPLAINT_PORTAL
+
+  @@map("channel_kind")
+}
+
+enum ChannelVisibility {
+  PUBLIC
+  PERMISSIONED
+  PRIVATE
+
+  @@map("channel_visibility")
+}
+
+/// P0. Protected contact details. A database check stops any PROFILE channel from being PUBLIC.
+model ContactChannel {
+  id              String            @id @default(uuid(7)) @db.Uuid
+  entityId        String            @map("entity_id") @db.Uuid
+  entityType      EntityType        @map("entity_type")
+  branchId        String?           @map("branch_id") @db.Uuid
+  kind            ChannelKind
+  visibility      ChannelVisibility @default(PRIVATE)
+  label           String?
+  publicValue     String?           @map("public_value")
+  valueCiphertext Bytes?            @map("value_ciphertext")
+  valueHash       String?           @map("value_hash")
+  lastConfirmedAt DateTime?         @map("last_confirmed_at") @db.Timestamptz(3)
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  entity             DirectoryEntity     @relation("ContactChannel_entity", fields: [entityId, entityType], references: [id, type], onDelete: Cascade)
+  branch             OrganizationBranch? @relation("ContactChannel_branch", fields: [branchId], references: [id], onDelete: Cascade)
+  contactPermissions ContactPermission[] @relation("ContactPermission_channel")
+
+  @@index([entityId])
+  @@index([valueHash])
+  @@index([branchId])
+  @@map("contact_channels")
+}
+
+/// P0. The only table search reads. It has no contact columns and is rebuilt from outbox events.
+model SearchDocument {
+  entityId       String                   @id @map("entity_id") @db.Uuid
+  entityType     EntityType               @map("entity_type")
+  title          String
+  titleHi        String?                  @map("title_hi")
+  body           String
+  bodyHi         String?                  @map("body_hi")
+  categoryIds    String[]                 @map("category_ids") @db.Uuid
+  skillIds       String[]                 @map("skill_ids") @db.Uuid
+  languageCodes  String[]                 @map("language_codes")
+  locationPath   String?                  @map("location_path")
+  isGuestVisible Boolean                  @default(false) @map("is_guest_visible")
+  isVerified     Boolean                  @default(false) @map("is_verified")
+  freshnessAt    DateTime?                @map("freshness_at") @db.Timestamptz(3)
+  indexedAt      DateTime                 @default(now()) @map("indexed_at") @db.Timestamptz(3)
+  tsv            Unsupported("tsvector")?
+
+  entity DirectoryEntity @relation("SearchDocument_entity", fields: [entityId, entityType], references: [id, type], onDelete: Cascade)
+
+  @@unique([entityId, entityType])
+  @@index([locationPath])
+  @@index([tsv], type: Gin)
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@index([categoryIds], type: Gin)
+  @@index([skillIds], type: Gin)
+  @@map("search_documents")
+}
+
+// ---------- People and professionals ----------
+
+enum ProfileType {
+  PERSONAL
+  PROFESSIONAL
+
+  @@map("profile_type")
+}
+
+enum ProfileFieldKey {
+  DISPLAY_NAME
+  PHOTO
+  PROFESSION
+  SKILLS
+  QUALIFICATIONS
+  EXPERIENCE
+  LOCATION
+  LANGUAGES
+  AVAILABILITY
+  PRICING
+  PORTFOLIO
+
+  @@map("profile_field_key")
+}
+
+enum FieldVisibility {
+  PRIVATE
+  CONNECTIONS
+  DISCOVERABLE
+
+  @@map("field_visibility")
+}
+
+enum ServiceMode {
+  ON_SITE
+  REMOTE
+  BOTH
+
+  @@map("service_mode")
+}
+
+enum RequestPurpose {
+  HIRE_SERVICE
+  PROFESSIONAL_ENQUIRY
+  MENTORSHIP
+  RECONNECT
+  COMMUNITY
+  OFFICIAL
+  COMMERCIAL_OFFER
+
+  @@map("request_purpose")
+}
+
+/// P0. A person's opt-in profile. One personal and one professional profile per account.
+model Profile {
+  entityId         String           @id @map("entity_id") @db.Uuid
+  userId           String           @map("user_id") @db.Uuid
+  type             ProfileType
+  headline         String?
+  profession       String?
+  about            String?
+  qualifications   Json?
+  experienceYears  Int?             @map("experience_years")
+  photoAssetId     String?          @map("photo_asset_id") @db.Uuid
+  languageCodes    String[]         @map("language_codes")
+  serviceMode      ServiceMode?     @map("service_mode")
+  priceMinPaise    Int?             @map("price_min_paise")
+  priceMaxPaise    Int?             @map("price_max_paise")
+  priceUnit        String?          @map("price_unit")
+  portfolioUrls    String[]         @map("portfolio_urls")
+  acceptsRequests  Boolean          @default(true) @map("accepts_requests")
+  acceptedPurposes RequestPurpose[] @map("accepted_purposes")
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  entity              DirectoryEntity      @relation("Profile_entity", fields: [entityId], references: [id], onDelete: Cascade)
+  user                User                 @relation("Profile_user", fields: [userId], references: [id], onDelete: Cascade)
+  photoAsset          MediaAsset?          @relation("Profile_photoAsset", fields: [photoAssetId], references: [id], onDelete: SetNull)
+  profileFields       ProfileField[]       @relation("ProfileField_profile")
+  profileSkills       ProfileSkill[]       @relation("ProfileSkill_profile")
+  profileServiceAreas ProfileServiceArea[] @relation("ProfileServiceArea_profile")
+
+  @@unique([userId, type])
+  @@index([photoAssetId])
+  @@map("profiles")
+}
+
+/// P0. Visibility of each field. No row means PRIVATE.
+model ProfileField {
+  profileId       String          @map("profile_id") @db.Uuid
+  fieldKey        ProfileFieldKey @map("field_key")
+  visibility      FieldVisibility @default(PRIVATE)
+  consentRecordId String?         @map("consent_record_id") @db.Uuid
+  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  profile       Profile        @relation("ProfileField_profile", fields: [profileId], references: [entityId], onDelete: Cascade)
+  consentRecord ConsentRecord? @relation("ProfileField_consentRecord", fields: [consentRecordId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, fieldKey])
+  @@index([consentRecordId])
+  @@map("profile_fields")
+}
+
+/// P0. Skills on a profile.
+model ProfileSkill {
+  profileId       String @map("profile_id") @db.Uuid
+  skillId         String @map("skill_id") @db.Uuid
+  yearsExperience Int?   @map("years_experience")
+
+  profile Profile @relation("ProfileSkill_profile", fields: [profileId], references: [entityId], onDelete: Cascade)
+  skill   Skill   @relation("ProfileSkill_skill", fields: [skillId], references: [id], onDelete: Restrict)
+
+  @@id([profileId, skillId])
+  @@index([skillId])
+  @@map("profile_skills")
+}
+
+/// P0. Places a professional serves. District, city or ward only, never a precise point.
+model ProfileServiceArea {
+  profileId  String @map("profile_id") @db.Uuid
+  locationId String @map("location_id") @db.Uuid
+
+  profile  Profile  @relation("ProfileServiceArea_profile", fields: [profileId], references: [entityId], onDelete: Cascade)
+  location Location @relation("ProfileServiceArea_location", fields: [locationId], references: [id], onDelete: Restrict)
+
+  @@id([profileId, locationId])
+  @@index([locationId])
+  @@map("profile_service_areas")
+}
+
+/// P0. Services offered by a professional or a business.
+model Service {
+  id            String       @id @default(uuid(7)) @db.Uuid
+  entityId      String       @map("entity_id") @db.Uuid
+  categoryId    String?      @map("category_id") @db.Uuid
+  name          String
+  nameHi        String?      @map("name_hi")
+  description   String?
+  mode          ServiceMode?
+  priceMinPaise Int?         @map("price_min_paise")
+  priceMaxPaise Int?         @map("price_max_paise")
+  priceUnit     String?      @map("price_unit")
+  isActive      Boolean      @default(true) @map("is_active")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  entity   DirectoryEntity @relation("Service_entity", fields: [entityId], references: [id], onDelete: Cascade)
+  category Category?       @relation("Service_category", fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([entityId])
+  @@index([categoryId])
+  @@map("services")
+}
+
+/// P0. Weekly hours and dated exceptions. Times are minutes after midnight, Asia/Kolkata.
+model Availability {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  entityId     String    @map("entity_id") @db.Uuid
+  branchId     String?   @map("branch_id") @db.Uuid
+  dayOfWeek    Int?      @map("day_of_week")
+  specialDate  DateTime? @map("special_date") @db.Date
+  opensMinute  Int?      @map("opens_minute")
+  closesMinute Int?      @map("closes_minute")
+  isClosed     Boolean   @default(false) @map("is_closed")
+  note         String?
+
+  entity DirectoryEntity     @relation("Availability_entity", fields: [entityId], references: [id], onDelete: Cascade)
+  branch OrganizationBranch? @relation("Availability_branch", fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@index([entityId])
+  @@index([branchId])
+  @@map("availability")
+}
+
+// ---------- Businesses and institutions ----------
+
+enum OrganizationKind {
+  BUSINESS
+  HOSPITAL
+  AMBULANCE_PROVIDER
+  SCHOOL
+  NGO
+  INSTITUTION
+  UTILITY
+  OTHER
+
+  @@map("organization_kind")
+}
+
+enum ClaimState {
+  UNCLAIMED
+  CLAIM_PENDING
+  CLAIMED
+
+  @@map("claim_state")
+}
+
+enum OrgMemberRole {
+  OWNER
+  MANAGER
+  STAFF
+
+  @@map("org_member_role")
+}
+
+enum MembershipStatus {
+  INVITED
+  REQUESTED
+  ACTIVE
+  REMOVED
+
+  @@map("membership_status")
+}
+
+enum ReviewStatus {
+  SUBMITTED
+  IN_REVIEW
+  APPROVED
+  REJECTED
+  WITHDRAWN
+
+  @@map("review_status")
+}
+
+/// P0. Businesses and institutions.
+model Organization {
+  entityId               String           @id @map("entity_id") @db.Uuid
+  kind                   OrganizationKind
+  legalName              String?          @map("legal_name")
+  registrationCiphertext Bytes?           @map("registration_ciphertext")
+  website                String?
+  claimState             ClaimState       @default(UNCLAIMED) @map("claim_state")
+  isAppointmentOnly      Boolean          @default(false) @map("is_appointment_only")
+  createdAt              DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  entity               DirectoryEntity      @relation("Organization_entity", fields: [entityId], references: [id], onDelete: Cascade)
+  organizationBranches OrganizationBranch[] @relation("OrganizationBranch_organization")
+  organizationMembers  OrganizationMember[] @relation("OrganizationMember_organization")
+  businessClaims       BusinessClaim[]      @relation("BusinessClaim_organization")
+  resources            Resource[]           @relation("Resource_ownerOrganization")
+  subscriptions        Subscription[]       @relation("Subscription_organization")
+
+  @@map("organizations")
+}
+
+/// P0. Physical locations of an organization.
+model OrganizationBranch {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  locationId     String   @map("location_id") @db.Uuid
+  name           String
+  addressLine    String?  @map("address_line")
+  latitude       Decimal? @db.Decimal(9, 6)
+  longitude      Decimal? @db.Decimal(9, 6)
+  isPrimary      Boolean  @default(false) @map("is_primary")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization    Organization     @relation("OrganizationBranch_organization", fields: [organizationId], references: [entityId], onDelete: Cascade)
+  location        Location         @relation("OrganizationBranch_location", fields: [locationId], references: [id], onDelete: Restrict)
+  contactChannels ContactChannel[] @relation("ContactChannel_branch")
+  availabilities  Availability[]   @relation("Availability_branch")
+
+  @@index([organizationId])
+  @@index([locationId])
+  @@map("organization_branches")
+}
+
+/// P0. Authorized representatives.
+model OrganizationMember {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  userId         String           @map("user_id") @db.Uuid
+  role           OrgMemberRole
+  status         MembershipStatus @default(INVITED)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization @relation("OrganizationMember_organization", fields: [organizationId], references: [entityId], onDelete: Cascade)
+  user         User         @relation("OrganizationMember_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+  @@map("organization_members")
+}
+
+/// P0. Request to take ownership of an existing listing.
+model BusinessClaim {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  claimantId     String       @map("claimant_id") @db.Uuid
+  status         ReviewStatus @default(SUBMITTED)
+  verificationId String?      @map("verification_id") @db.Uuid
+  decisionNote   String?      @map("decision_note")
+  decidedAt      DateTime?    @map("decided_at") @db.Timestamptz(3)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization        @relation("BusinessClaim_organization", fields: [organizationId], references: [entityId], onDelete: Cascade)
+  claimant     User                @relation("BusinessClaim_claimant", fields: [claimantId], references: [id], onDelete: Cascade)
+  verification VerificationRecord? @relation("BusinessClaim_verification", fields: [verificationId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([organizationId])
+  @@index([claimantId])
+  @@index([verificationId])
+  @@map("business_claims")
+}
+
+// ---------- Public responsibility and emergency ----------
+
+/// P0. Government department.
+model Department {
+  entityId             String   @id @map("entity_id") @db.Uuid
+  parentId             String?  @map("parent_id") @db.Uuid
+  abbreviation         String?
+  officeAddress        String?  @map("office_address")
+  complaintProcedure   String?  @map("complaint_procedure")
+  complaintProcedureHi String?  @map("complaint_procedure_hi")
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  entity           DirectoryEntity  @relation("Department_entity", fields: [entityId], references: [id], onDelete: Cascade)
+  parent           Department?      @relation("Department_parent", fields: [parentId], references: [entityId], onDelete: SetNull)
+  adminUserRoles   AdminUserRole[]  @relation("AdminUserRole_scopeDepartment")
+  departments      Department[]     @relation("Department_parent")
+  jurisdictions    Jurisdiction[]   @relation("Jurisdiction_department")
+  designations     Designation[]    @relation("Designation_department")
+  responsibilities Responsibility[] @relation("Responsibility_department")
+
+  @@index([parentId])
+  @@map("departments")
+}
+
+/// P0. Area a department covers. Boundaries exist for official areas only.
+model Jurisdiction {
+  id           String                                       @id @default(uuid(7)) @db.Uuid
+  departmentId String                                       @map("department_id") @db.Uuid
+  locationId   String                                       @map("location_id") @db.Uuid
+  label        String?
+  boundary     Unsupported("geometry(MultiPolygon, 4326)")?
+  createdAt    DateTime                                     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime                                     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  department       Department       @relation("Jurisdiction_department", fields: [departmentId], references: [entityId], onDelete: Cascade)
+  location         Location         @relation("Jurisdiction_location", fields: [locationId], references: [id], onDelete: Restrict)
+  designations     Designation[]    @relation("Designation_jurisdiction")
+  responsibilities Responsibility[] @relation("Responsibility_jurisdiction")
+
+  @@unique([departmentId, locationId])
+  @@index([boundary], type: Gist)
+  @@index([locationId])
+  @@map("jurisdictions")
+}
+
+/// P0. A permanent official role. The person holding it is a role assignment.
+model Designation {
+  entityId       String   @id @map("entity_id") @db.Uuid
+  departmentId   String   @map("department_id") @db.Uuid
+  jurisdictionId String?  @map("jurisdiction_id") @db.Uuid
+  reportsToId    String?  @map("reports_to_id") @db.Uuid
+  title          String
+  titleHi        String?  @map("title_hi")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  entity           DirectoryEntity  @relation("Designation_entity", fields: [entityId], references: [id], onDelete: Cascade)
+  department       Department       @relation("Designation_department", fields: [departmentId], references: [entityId], onDelete: Restrict)
+  jurisdiction     Jurisdiction?    @relation("Designation_jurisdiction", fields: [jurisdictionId], references: [id], onDelete: SetNull)
+  reportsTo        Designation?     @relation("Designation_reportsTo", fields: [reportsToId], references: [entityId], onDelete: SetNull)
+  designations     Designation[]    @relation("Designation_reportsTo")
+  roleAssignments  RoleAssignment[] @relation("RoleAssignment_designation")
+  responsibilities Responsibility[] @relation("Responsibility_designation")
+  escalationSteps  EscalationStep[] @relation("EscalationStep_designation")
+
+  @@index([departmentId])
+  @@index([jurisdictionId])
+  @@index([reportsToId])
+  @@map("designations")
+}
+
+/// P0. Who holds a designation, and when. One current holder at a time.
+model RoleAssignment {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  designationId   String    @map("designation_id") @db.Uuid
+  officerName     String    @map("officer_name")
+  startsOn        DateTime  @map("starts_on") @db.Date
+  endsOn          DateTime? @map("ends_on") @db.Date
+  sourceId        String    @map("source_id") @db.Uuid
+  sourceReference String?   @map("source_reference")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  designation Designation @relation("RoleAssignment_designation", fields: [designationId], references: [entityId], onDelete: Cascade)
+  source      DataSource  @relation("RoleAssignment_source", fields: [sourceId], references: [id], onDelete: Restrict)
+
+  @@index([designationId])
+  @@index([sourceId])
+  @@map("role_assignments")
+}
+
+/// P0. A public duty: this department handles this problem in this area.
+model Responsibility {
+  id              String       @id @default(uuid(7)) @db.Uuid
+  departmentId    String       @map("department_id") @db.Uuid
+  designationId   String?      @map("designation_id") @db.Uuid
+  jurisdictionId  String       @map("jurisdiction_id") @db.Uuid
+  categoryId      String       @map("category_id") @db.Uuid
+  title           String
+  titleHi         String?      @map("title_hi")
+  procedure       String?
+  procedureHi     String?      @map("procedure_hi")
+  complaintUrl    String?      @map("complaint_url")
+  status          EntityStatus @default(DRAFT)
+  sourceId        String       @map("source_id") @db.Uuid
+  sourceReference String       @map("source_reference")
+  lastVerifiedAt  DateTime?    @map("last_verified_at") @db.Timestamptz(3)
+  nextReviewAt    DateTime?    @map("next_review_at") @db.Timestamptz(3)
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  department      Department       @relation("Responsibility_department", fields: [departmentId], references: [entityId], onDelete: Cascade)
+  designation     Designation?     @relation("Responsibility_designation", fields: [designationId], references: [entityId], onDelete: SetNull)
+  jurisdiction    Jurisdiction     @relation("Responsibility_jurisdiction", fields: [jurisdictionId], references: [id], onDelete: Restrict)
+  category        Category         @relation("Responsibility_category", fields: [categoryId], references: [id], onDelete: Restrict)
+  source          DataSource       @relation("Responsibility_source", fields: [sourceId], references: [id], onDelete: Restrict)
+  escalationSteps EscalationStep[] @relation("EscalationStep_responsibility")
+
+  @@index([categoryId, jurisdictionId, status])
+  @@index([departmentId])
+  @@index([designationId])
+  @@index([jurisdictionId])
+  @@index([sourceId])
+  @@map("responsibilities")
+}
+
+/// P0. Ordered escalation path for a responsibility.
+model EscalationStep {
+  id               String  @id @default(uuid(7)) @db.Uuid
+  responsibilityId String  @map("responsibility_id") @db.Uuid
+  level            Int
+  designationId    String  @map("designation_id") @db.Uuid
+  afterDays        Int?    @map("after_days")
+  note             String?
+
+  responsibility Responsibility @relation("EscalationStep_responsibility", fields: [responsibilityId], references: [id], onDelete: Cascade)
+  designation    Designation    @relation("EscalationStep_designation", fields: [designationId], references: [entityId], onDelete: Restrict)
+
+  @@unique([responsibilityId, level])
+  @@index([designationId])
+  @@map("escalation_steps")
+}
+
+enum EmergencyClass {
+  OFFICIAL
+  COMMERCIAL
+
+  @@map("emergency_class")
+}
+
+/// P0. Marks a listing as emergency or essential. Official and commercial providers stay distinct.
+model EmergencyListing {
+  entityId        String         @id @map("entity_id") @db.Uuid
+  categoryId      String         @map("category_id") @db.Uuid
+  serviceClass    EmergencyClass @map("service_class")
+  isNational      Boolean        @default(false) @map("is_national")
+  is24x7          Boolean        @default(false)
+  offlineEligible Boolean        @default(false) @map("offline_eligible")
+  approvedById    String?        @map("approved_by_id") @db.Uuid
+  approvedAt      DateTime?      @map("approved_at") @db.Timestamptz(3)
+  sortOrder       Int            @default(0) @map("sort_order")
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  entity     DirectoryEntity @relation("EmergencyListing_entity", fields: [entityId], references: [id], onDelete: Cascade)
+  category   Category        @relation("EmergencyListing_category", fields: [categoryId], references: [id], onDelete: Restrict)
+  approvedBy AdminUser?      @relation("EmergencyListing_approvedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+
+  @@index([categoryId])
+  @@index([approvedById])
+  @@map("emergency_listings")
+}
+
+/// P1. Equipment and facilities to rent, share or use.
+model Resource {
+  entityId            String   @id @map("entity_id") @db.Uuid
+  ownerOrganizationId String?  @map("owner_organization_id") @db.Uuid
+  offerType           String   @map("offer_type")
+  terms               String?
+  priceMinPaise       Int?     @map("price_min_paise")
+  priceUnit           String?  @map("price_unit")
+  isAvailable         Boolean  @default(true) @map("is_available")
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  entity            DirectoryEntity @relation("Resource_entity", fields: [entityId], references: [id], onDelete: Cascade)
+  ownerOrganization Organization?   @relation("Resource_ownerOrganization", fields: [ownerOrganizationId], references: [entityId], onDelete: SetNull)
+
+  @@index([ownerOrganizationId])
+  @@map("resources")
+}
+
+// ---------- Consent, connections and messaging ----------
+
+enum ConsentPurpose {
+  DISCOVERABILITY
+  FIELD_VISIBILITY
+  CONTACT_SHARING
+  COMMERCIAL_CONTACT
+  MARKETING
+  COMMUNITY_VISIBILITY
+  CONTACT_SYNC
+  AI_ASSISTANT
+
+  @@map("consent_purpose")
+}
+
+enum ConsentStatus {
+  GRANTED
+  WITHDRAWN
+  EXPIRED
+
+  @@map("consent_status")
+}
+
+/// P0. Versioned privacy notice and terms, per language.
+model PolicyDocument {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  key         String
+  version     String
+  locale      String
+  body        String
+  effectiveAt DateTime @map("effective_at") @db.Timestamptz(3)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  consentRecords ConsentRecord[] @relation("ConsentRecord_policy")
+
+  @@unique([key, version, locale])
+  @@map("policy_documents")
+}
+
+/// P0. Consent history. Withdrawal changes the status; the row is never deleted while the account exists.
+model ConsentRecord {
+  id          String         @id @default(uuid(7)) @db.Uuid
+  userId      String         @map("user_id") @db.Uuid
+  purpose     ConsentPurpose
+  scope       Json
+  policyId    String         @map("policy_id") @db.Uuid
+  status      ConsentStatus  @default(GRANTED)
+  source      String
+  grantedAt   DateTime       @default(now()) @map("granted_at") @db.Timestamptz(3)
+  withdrawnAt DateTime?      @map("withdrawn_at") @db.Timestamptz(3)
+
+  user               User                @relation("ConsentRecord_user", fields: [userId], references: [id], onDelete: Cascade)
+  policy             PolicyDocument      @relation("ConsentRecord_policy", fields: [policyId], references: [id], onDelete: Restrict)
+  profileFields      ProfileField[]      @relation("ProfileField_consentRecord")
+  contactPermissions ContactPermission[] @relation("ContactPermission_consentRecord")
+
+  @@index([userId, purpose, status])
+  @@index([policyId])
+  @@map("consent_records")
+}
+
+enum RequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+  EXPIRED
+
+  @@map("request_status")
+}
+
+/// P0. Ask-before-calling request to a person, or an enquiry to a business.
+model ContactRequest {
+  id              String         @id @default(uuid(7)) @db.Uuid
+  requesterId     String         @map("requester_id") @db.Uuid
+  recipientUserId String?        @map("recipient_user_id") @db.Uuid
+  targetEntityId  String         @map("target_entity_id") @db.Uuid
+  purpose         RequestPurpose
+  message         String?        @db.VarChar(300)
+  status          RequestStatus  @default(PENDING)
+  expiresAt       DateTime       @map("expires_at") @db.Timestamptz(3)
+  respondedAt     DateTime?      @map("responded_at") @db.Timestamptz(3)
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  requester     User            @relation("ContactRequest_requester", fields: [requesterId], references: [id], onDelete: Cascade)
+  recipientUser User?           @relation("ContactRequest_recipientUser", fields: [recipientUserId], references: [id], onDelete: Cascade)
+  targetEntity  DirectoryEntity @relation("ContactRequest_targetEntity", fields: [targetEntityId], references: [id], onDelete: Cascade)
+  connection    Connection?     @relation("Connection_contactRequest")
+  conversation  Conversation?   @relation("Conversation_contactRequest")
+
+  @@index([recipientUserId, status, createdAt])
+  @@index([requesterId, createdAt])
+  @@index([targetEntityId])
+  @@map("contact_requests")
+}
+
+/// P0. Approved relationship between two accounts. Stored once, lower id first.
+model Connection {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  contactRequestId String?   @unique @map("contact_request_id") @db.Uuid
+  userLowId        String    @map("user_low_id") @db.Uuid
+  userHighId       String    @map("user_high_id") @db.Uuid
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(3)
+  revokedById      String?   @map("revoked_by_id") @db.Uuid
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  contactRequest      ContactRequest?      @relation("Connection_contactRequest", fields: [contactRequestId], references: [id], onDelete: SetNull)
+  userLow             User                 @relation("Connection_userLow", fields: [userLowId], references: [id], onDelete: Cascade)
+  userHigh            User                 @relation("Connection_userHigh", fields: [userHighId], references: [id], onDelete: Cascade)
+  contactPermissions  ContactPermission[]  @relation("ContactPermission_connection")
+  contactGroupMembers ContactGroupMember[] @relation("ContactGroupMember_connection")
+
+  @@index([userHighId])
+  @@index([userLowId])
+  @@map("connections")
+}
+
+/// P0. One direction of access to one channel, with purpose and end date.
+model ContactPermission {
+  id              String         @id @default(uuid(7)) @db.Uuid
+  connectionId    String         @map("connection_id") @db.Uuid
+  grantorId       String         @map("grantor_id") @db.Uuid
+  granteeId       String         @map("grantee_id") @db.Uuid
+  channelId       String         @map("channel_id") @db.Uuid
+  consentRecordId String         @map("consent_record_id") @db.Uuid
+  purpose         RequestPurpose
+  expiresAt       DateTime?      @map("expires_at") @db.Timestamptz(3)
+  revokedAt       DateTime?      @map("revoked_at") @db.Timestamptz(3)
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  connection    Connection     @relation("ContactPermission_connection", fields: [connectionId], references: [id], onDelete: Cascade)
+  grantor       User           @relation("ContactPermission_grantor", fields: [grantorId], references: [id], onDelete: Cascade)
+  grantee       User           @relation("ContactPermission_grantee", fields: [granteeId], references: [id], onDelete: Cascade)
+  channel       ContactChannel @relation("ContactPermission_channel", fields: [channelId], references: [id], onDelete: Cascade)
+  consentRecord ConsentRecord  @relation("ContactPermission_consentRecord", fields: [consentRecordId], references: [id], onDelete: Cascade)
+
+  @@index([granteeId, channelId])
+  @@index([connectionId])
+  @@index([grantorId])
+  @@index([channelId])
+  @@index([consentRecordId])
+  @@map("contact_permissions")
+}
+
+/// P0. In-app thread opened by an accepted request or a business enquiry.
+model Conversation {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  contactRequestId String    @unique @map("contact_request_id") @db.Uuid
+  closedAt         DateTime? @map("closed_at") @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  contactRequest           ContactRequest            @relation("Conversation_contactRequest", fields: [contactRequestId], references: [id], onDelete: Cascade)
+  conversationParticipants ConversationParticipant[] @relation("ConversationParticipant_conversation")
+  messages                 Message[]                 @relation("Message_conversation")
+
+  @@map("conversations")
+}
+
+/// P0. Who may read and write in a conversation.
+model ConversationParticipant {
+  conversationId String    @map("conversation_id") @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  lastReadAt     DateTime? @map("last_read_at") @db.Timestamptz(3)
+  leftAt         DateTime? @map("left_at") @db.Timestamptz(3)
+
+  conversation Conversation @relation("ConversationParticipant_conversation", fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation("ConversationParticipant_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([conversationId, userId])
+  @@index([userId])
+  @@map("conversation_participants")
+}
+
+/// P0. Text messages. No attachments in the MVP.
+model Message {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  conversationId String    @map("conversation_id") @db.Uuid
+  senderId       String    @map("sender_id") @db.Uuid
+  body           String    @db.VarChar(2000)
+  removedAt      DateTime? @map("removed_at") @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  conversation Conversation  @relation("Message_conversation", fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User          @relation("Message_sender", fields: [senderId], references: [id], onDelete: Cascade)
+  abuseReports AbuseReport[] @relation("AbuseReport_message")
+
+  @@index([conversationId, createdAt])
+  @@index([senderId])
+  @@map("messages")
+}
+
+/// P0. Block relationships. Checked in both directions before search, requests and messages.
+model BlockedUser {
+  blockerId String   @map("blocker_id") @db.Uuid
+  blockedId String   @map("blocked_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  blocker User @relation("BlockedUser_blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("BlockedUser_blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
+  @@map("blocked_users")
+}
+
+/// P1. Groups and favourites in the Living Phonebook.
+model ContactGroup {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  ownerId     String   @map("owner_id") @db.Uuid
+  name        String
+  isFavorites Boolean  @default(false) @map("is_favorites")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  owner               User                 @relation("ContactGroup_owner", fields: [ownerId], references: [id], onDelete: Cascade)
+  contactGroupMembers ContactGroupMember[] @relation("ContactGroupMember_group")
+
+  @@index([ownerId])
+  @@map("contact_groups")
+}
+
+/// P1. Connections in a group.
+model ContactGroupMember {
+  groupId      String @map("group_id") @db.Uuid
+  connectionId String @map("connection_id") @db.Uuid
+
+  group      ContactGroup @relation("ContactGroupMember_group", fields: [groupId], references: [id], onDelete: Cascade)
+  connection Connection   @relation("ContactGroupMember_connection", fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, connectionId])
+  @@index([connectionId])
+  @@map("contact_group_members")
+}
+
+/// P1. Revocable profile links and temporary contact cards.
+model ShareLink {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  entityId    String    @map("entity_id") @db.Uuid
+  createdById String    @map("created_by_id") @db.Uuid
+  tokenHash   String    @unique @map("token_hash")
+  channelIds  String[]  @map("channel_ids") @db.Uuid
+  expiresAt   DateTime? @map("expires_at") @db.Timestamptz(3)
+  maxViews    Int?      @map("max_views")
+  viewCount   Int       @default(0) @map("view_count")
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  entity    DirectoryEntity @relation("ShareLink_entity", fields: [entityId], references: [id], onDelete: Cascade)
+  createdBy User            @relation("ShareLink_createdBy", fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@index([entityId])
+  @@index([createdById])
+  @@map("share_links")
+}
+
+// ---------- Verification, provenance and files ----------
+
+enum VerificationType {
+  PHONE
+  IDENTITY
+  CREDENTIAL
+  BUSINESS
+  OFFICIAL_SOURCE
+
+  @@map("verification_type")
+}
+
+enum VerificationStatus {
+  SUBMITTED
+  IN_REVIEW
+  VERIFIED
+  REJECTED
+  EXPIRED
+  REVOKED
+
+  @@map("verification_status")
+}
+
+/// P0. What was verified, how, when and until when.
+model VerificationRecord {
+  id              String             @id @default(uuid(7)) @db.Uuid
+  userId          String?            @map("user_id") @db.Uuid
+  entityId        String?            @map("entity_id") @db.Uuid
+  type            VerificationType
+  scope           String
+  method          String
+  status          VerificationStatus @default(SUBMITTED)
+  evidenceAssetId String?            @map("evidence_asset_id") @db.Uuid
+  reviewerId      String?            @map("reviewer_id") @db.Uuid
+  decisionReason  String?            @map("decision_reason")
+  verifiedAt      DateTime?          @map("verified_at") @db.Timestamptz(3)
+  expiresAt       DateTime?          @map("expires_at") @db.Timestamptz(3)
+  createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user           User?            @relation("VerificationRecord_user", fields: [userId], references: [id], onDelete: Cascade)
+  entity         DirectoryEntity? @relation("VerificationRecord_entity", fields: [entityId], references: [id], onDelete: Cascade)
+  evidenceAsset  MediaAsset?      @relation("VerificationRecord_evidenceAsset", fields: [evidenceAssetId], references: [id], onDelete: SetNull)
+  reviewer       AdminUser?       @relation("VerificationRecord_reviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  businessClaims BusinessClaim[]  @relation("BusinessClaim_verification")
+
+  @@index([status, createdAt])
+  @@index([entityId, type, status])
+  @@index([expiresAt])
+  @@index([userId])
+  @@index([evidenceAssetId])
+  @@index([reviewerId])
+  @@map("verification_records")
+}
+
+/// P0. S3 objects. Restricted files live in a separate bucket and are deleted on schedule.
+model MediaAsset {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  ownerId      String?   @map("owner_id") @db.Uuid
+  storageKey   String    @unique @map("storage_key")
+  contentType  String    @map("content_type")
+  sizeBytes    Int       @map("size_bytes")
+  isRestricted Boolean   @default(false) @map("is_restricted")
+  scanStatus   String    @default("pending") @map("scan_status")
+  deleteAfter  DateTime? @map("delete_after") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  owner               User?                @relation("MediaAsset_owner", fields: [ownerId], references: [id], onDelete: Cascade)
+  profiles            Profile[]            @relation("Profile_photoAsset")
+  verificationRecords VerificationRecord[] @relation("VerificationRecord_evidenceAsset")
+
+  @@index([ownerId])
+  @@map("media_assets")
+}
+
+/// P0. Where listing data comes from and what we may do with it.
+model DataSource {
+  id                 String   @id @default(uuid(7)) @db.Uuid
+  name               String
+  kind               String
+  url                String?
+  permittedUse       String   @map("permitted_use")
+  reviewIntervalDays Int      @default(180) @map("review_interval_days")
+  isActive           Boolean  @default(true) @map("is_active")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  directoryEntities DirectoryEntity[] @relation("DirectoryEntity_source")
+  roleAssignments   RoleAssignment[]  @relation("RoleAssignment_source")
+  responsibilities  Responsibility[]  @relation("Responsibility_source")
+  dataImports       DataImport[]      @relation("DataImport_source")
+
+  @@map("data_sources")
+}
+
+/// P0. One import batch.
+model DataImport {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  sourceId     String       @map("source_id") @db.Uuid
+  importedById String       @map("imported_by_id") @db.Uuid
+  fileName     String?      @map("file_name")
+  status       ReviewStatus @default(SUBMITTED)
+  rowCount     Int          @default(0) @map("row_count")
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  source         DataSource      @relation("DataImport_source", fields: [sourceId], references: [id], onDelete: Restrict)
+  importedBy     AdminUser       @relation("DataImport_importedBy", fields: [importedById], references: [id], onDelete: Restrict)
+  dataImportRows DataImportRow[] @relation("DataImportRow_import")
+
+  @@index([sourceId])
+  @@index([importedById])
+  @@map("data_imports")
+}
+
+/// P0. Staged row, reviewed before it becomes a listing.
+model DataImportRow {
+  id            String       @id @default(uuid(7)) @db.Uuid
+  importId      String       @map("import_id") @db.Uuid
+  rowNumber     Int          @map("row_number")
+  payload       Json
+  status        ReviewStatus @default(SUBMITTED)
+  duplicateOfId String?      @map("duplicate_of_id") @db.Uuid
+  entityId      String?      @map("entity_id") @db.Uuid
+  errors        Json?
+
+  import      DataImport       @relation("DataImportRow_import", fields: [importId], references: [id], onDelete: Cascade)
+  duplicateOf DirectoryEntity? @relation("DataImportRow_duplicateOf", fields: [duplicateOfId], references: [id], onDelete: SetNull)
+  entity      DirectoryEntity? @relation("DataImportRow_entity", fields: [entityId], references: [id], onDelete: SetNull)
+
+  @@unique([importId, rowNumber])
+  @@index([duplicateOfId])
+  @@index([entityId])
+  @@map("data_import_rows")
+}
+
+// ---------- Safety and privacy operations ----------
+
+enum ReportReason {
+  HARASSMENT
+  IMPERSONATION
+  SPAM
+  FRAUD
+  WRONG_INFORMATION
+  CHILD_SAFETY
+  PRIVACY
+  MALICIOUS_LINK
+  OTHER
+
+  @@map("report_reason")
+}
+
+enum CaseSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+
+  @@map("case_severity")
+}
+
+enum CaseStatus {
+  OPEN
+  IN_PROGRESS
+  ACTIONED
+  DISMISSED
+  APPEALED
+  CLOSED
+
+  @@map("case_status")
+}
+
+/// P0. Safety complaints from users.
+model AbuseReport {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  reporterId     String?      @map("reporter_id") @db.Uuid
+  reportedUserId String?      @map("reported_user_id") @db.Uuid
+  entityId       String?      @map("entity_id") @db.Uuid
+  messageId      String?      @map("message_id") @db.Uuid
+  caseId         String?      @map("case_id") @db.Uuid
+  reason         ReportReason
+  details        String?      @db.VarChar(1000)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  reporter     User?            @relation("AbuseReport_reporter", fields: [reporterId], references: [id], onDelete: SetNull)
+  reportedUser User?            @relation("AbuseReport_reportedUser", fields: [reportedUserId], references: [id], onDelete: SetNull)
+  entity       DirectoryEntity? @relation("AbuseReport_entity", fields: [entityId], references: [id], onDelete: SetNull)
+  message      Message?         @relation("AbuseReport_message", fields: [messageId], references: [id], onDelete: SetNull)
+  case         ModerationCase?  @relation("AbuseReport_case", fields: [caseId], references: [id], onDelete: SetNull)
+
+  @@index([reporterId])
+  @@index([reportedUserId])
+  @@index([entityId])
+  @@index([messageId])
+  @@index([caseId])
+  @@map("abuse_reports")
+}
+
+/// P0. Review workflow. High and critical cases are due within 24 hours.
+model ModerationCase {
+  id              String       @id @default(uuid(7)) @db.Uuid
+  subjectUserId   String?      @map("subject_user_id") @db.Uuid
+  subjectEntityId String?      @map("subject_entity_id") @db.Uuid
+  assigneeId      String?      @map("assignee_id") @db.Uuid
+  severity        CaseSeverity
+  status          CaseStatus   @default(OPEN)
+  dueAt           DateTime     @map("due_at") @db.Timestamptz(3)
+  resolution      String?
+  closedAt        DateTime?    @map("closed_at") @db.Timestamptz(3)
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  subjectUser   User?            @relation("ModerationCase_subjectUser", fields: [subjectUserId], references: [id], onDelete: SetNull)
+  subjectEntity DirectoryEntity? @relation("ModerationCase_subjectEntity", fields: [subjectEntityId], references: [id], onDelete: SetNull)
+  assignee      AdminUser?       @relation("ModerationCase_assignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  abuseReports  AbuseReport[]    @relation("AbuseReport_case")
+
+  @@index([status, dueAt])
+  @@index([subjectUserId])
+  @@index([subjectEntityId])
+  @@index([assigneeId])
+  @@map("moderation_cases")
+}
+
+/// P0. Tunable limits per trust tier, so quotas change without a release.
+model AbuseLimit {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  tier        TrustTier
+  key         String
+  value       Int
+  updatedById String?   @map("updated_by_id") @db.Uuid
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  updatedBy AdminUser? @relation("AbuseLimit_updatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@unique([tier, key])
+  @@index([updatedById])
+  @@map("abuse_limits")
+}
+
+/// P0. Automated abuse signals that feed the trust tier.
+model RiskSignal {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  kind      String
+  score     Int
+  metadata  Json?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation("RiskSignal_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("risk_signals")
+}
+
+enum PrivacyRequestType {
+  ACCESS
+  CORRECTION
+  ERASURE
+  GRIEVANCE
+  NOMINATION
+
+  @@map("privacy_request_type")
+}
+
+enum PrivacyRequestStatus {
+  RECEIVED
+  IDENTITY_CHECK
+  IN_PROGRESS
+  COMPLETED
+  REJECTED
+
+  @@map("privacy_request_status")
+}
+
+/// P0. Data rights and grievance requests with a due date.
+model PrivacyRequest {
+  id          String               @id @default(uuid(7)) @db.Uuid
+  userId      String?              @map("user_id") @db.Uuid
+  type        PrivacyRequestType
+  status      PrivacyRequestStatus @default(RECEIVED)
+  details     String?
+  assigneeId  String?              @map("assignee_id") @db.Uuid
+  dueAt       DateTime             @map("due_at") @db.Timestamptz(3)
+  resolution  String?
+  completedAt DateTime?            @map("completed_at") @db.Timestamptz(3)
+  createdAt   DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user     User?      @relation("PrivacyRequest_user", fields: [userId], references: [id], onDelete: SetNull)
+  assignee AdminUser? @relation("PrivacyRequest_assignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+
+  @@index([status, dueAt])
+  @@index([userId])
+  @@index([assigneeId])
+  @@map("privacy_requests")
+}
+
+// ---------- Notifications, content and operations ----------
+
+/// P0. In-app notifications. Push text never contains names, numbers or message content.
+model Notification {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  templateKey String    @map("template_key")
+  data        Json?
+  readAt      DateTime? @map("read_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation("Notification_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+/// P0. Text per channel and language, with the DLT template id for SMS.
+model NotificationTemplate {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  key           String
+  channel       String
+  locale        String
+  title         String?
+  body          String
+  dltTemplateId String?  @map("dlt_template_id")
+  isActive      Boolean  @default(true) @map("is_active")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([key, channel, locale])
+  @@map("notification_templates")
+}
+
+/// P0. What each user wants to receive.
+model NotificationPreference {
+  userId    String  @map("user_id") @db.Uuid
+  topic     String
+  channel   String
+  isEnabled Boolean @map("is_enabled")
+
+  user User @relation("NotificationPreference_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, topic, channel])
+  @@map("notification_preferences")
+}
+
+/// P0. Help pages, FAQs and grievance contact page.
+model CmsPage {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  slug        String
+  locale      String
+  title       String
+  body        String
+  isPublished Boolean  @default(false) @map("is_published")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([slug, locale])
+  @@map("cms_pages")
+}
+
+/// P0. Events written in the same transaction as the change, then processed by BullMQ workers.
+model OutboxEvent {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  topic       String
+  aggregateId String    @map("aggregate_id") @db.Uuid
+  payload     Json
+  attempts    Int       @default(0)
+  processedAt DateTime? @map("processed_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([processedAt, createdAt])
+  @@map("outbox_events")
+}
+
+/// P0. Search quality data. Holds no user id; digits and emails are stripped first.
+model SearchQueryLog {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  sanitizedQuery  String   @map("sanitized_query")
+  locale          String
+  locationId      String?  @map("location_id") @db.Uuid
+  resultCount     Int      @map("result_count")
+  clickedPosition Int?     @map("clicked_position")
+  markedHelpful   Boolean? @map("marked_helpful")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  location Location? @relation("SearchQueryLog_location", fields: [locationId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([locationId])
+  @@map("search_query_logs")
+}
+
+// ---------- Communities and billing ----------
+
+/// P1. Private, invitation-based directory.
+model Community {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  name        String
+  kind        String
+  description String?
+  ownerId     String       @map("owner_id") @db.Uuid
+  locationId  String?      @map("location_id") @db.Uuid
+  status      EntityStatus @default(DRAFT)
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  owner                  User                    @relation("Community_owner", fields: [ownerId], references: [id], onDelete: Restrict)
+  location               Location?               @relation("Community_location", fields: [locationId], references: [id], onDelete: SetNull)
+  communityMembers       CommunityMember[]       @relation("CommunityMember_community")
+  communityListings      CommunityListing[]      @relation("CommunityListing_community")
+  communityAnnouncements CommunityAnnouncement[] @relation("CommunityAnnouncement_community")
+  subscriptions          Subscription[]          @relation("Subscription_community")
+
+  @@index([ownerId])
+  @@index([locationId])
+  @@map("communities")
+}
+
+/// P1. Membership. Joining never grants access to private contacts.
+model CommunityMember {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  communityId String           @map("community_id") @db.Uuid
+  userId      String           @map("user_id") @db.Uuid
+  role        String           @default("member")
+  status      MembershipStatus @default(REQUESTED)
+  isListed    Boolean          @default(false) @map("is_listed")
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  community Community @relation("CommunityMember_community", fields: [communityId], references: [id], onDelete: Cascade)
+  user      User      @relation("CommunityMember_user", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([communityId, userId])
+  @@index([userId])
+  @@map("community_members")
+}
+
+/// P1. Service providers and emergency resources a community recommends.
+model CommunityListing {
+  communityId String  @map("community_id") @db.Uuid
+  entityId    String  @map("entity_id") @db.Uuid
+  note        String?
+
+  community Community       @relation("CommunityListing_community", fields: [communityId], references: [id], onDelete: Cascade)
+  entity    DirectoryEntity @relation("CommunityListing_entity", fields: [entityId], references: [id], onDelete: Cascade)
+
+  @@id([communityId, entityId])
+  @@index([entityId])
+  @@map("community_listings")
+}
+
+/// P1. Notices from community administrators.
+model CommunityAnnouncement {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  communityId String   @map("community_id") @db.Uuid
+  authorId    String   @map("author_id") @db.Uuid
+  title       String
+  body        String
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  community Community @relation("CommunityAnnouncement_community", fields: [communityId], references: [id], onDelete: Cascade)
+  author    User      @relation("CommunityAnnouncement_author", fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([communityId])
+  @@index([authorId])
+  @@map("community_announcements")
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  EXPIRED
+
+  @@map("subscription_status")
+}
+
+enum PaymentStatus {
+  CREATED
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  REFUNDED
+
+  @@map("payment_status")
+}
+
+/// P1. Price list. Safety limits are never a plan feature.
+model Plan {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  key        String   @unique
+  name       String
+  pricePaise Int      @map("price_paise")
+  interval   String
+  features   Json
+  isActive   Boolean  @default(true) @map("is_active")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  subscriptions Subscription[] @relation("Subscription_plan")
+
+  @@map("plans")
+}
+
+/// P1. Paid plan held by a user, a business or a community.
+model Subscription {
+  id               String             @id @default(uuid(7)) @db.Uuid
+  planId           String             @map("plan_id") @db.Uuid
+  userId           String             @map("user_id") @db.Uuid
+  organizationId   String?            @map("organization_id") @db.Uuid
+  communityId      String?            @map("community_id") @db.Uuid
+  status           SubscriptionStatus
+  gatewayRef       String?            @unique @map("gateway_ref")
+  currentPeriodEnd DateTime           @map("current_period_end") @db.Timestamptz(3)
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  plan         Plan          @relation("Subscription_plan", fields: [planId], references: [id], onDelete: Restrict)
+  user         User          @relation("Subscription_user", fields: [userId], references: [id], onDelete: Restrict)
+  organization Organization? @relation("Subscription_organization", fields: [organizationId], references: [entityId], onDelete: SetNull)
+  community    Community?    @relation("Subscription_community", fields: [communityId], references: [id], onDelete: SetNull)
+  payments     Payment[]     @relation("Payment_subscription")
+
+  @@index([planId])
+  @@index([userId])
+  @@index([organizationId])
+  @@index([communityId])
+  @@map("subscriptions")
+}
+
+/// P1. Payment transactions and invoice numbers.
+model Payment {
+  id             String        @id @default(uuid(7)) @db.Uuid
+  subscriptionId String        @map("subscription_id") @db.Uuid
+  amountPaise    Int           @map("amount_paise")
+  status         PaymentStatus
+  gatewayRef     String        @unique @map("gateway_ref")
+  invoiceNumber  String?       @unique @map("invoice_number")
+  paidAt         DateTime?     @map("paid_at") @db.Timestamptz(3)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  subscription Subscription @relation("Payment_subscription", fields: [subscriptionId], references: [id], onDelete: Restrict)
+
+  @@index([subscriptionId])
+  @@map("payments")
+}

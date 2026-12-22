@@ -1,0 +1,717 @@
+{
+  "BUSINESS": [
+    {
+      "slug": "repair-services",
+      "name": "Repair services",
+      "nameHi": "मरम्मत सेवाएँ",
+      "icon": "build",
+      "aliases": [
+        "repair",
+        "repairing",
+        "mistri",
+        "mistry",
+        "mechanic",
+        "मरम्मत",
+        "मिस्त्री",
+        "रिपेयर"
+      ]
+    },
+    {
+      "slug": "appliance-repair",
+      "name": "Appliance repair",
+      "nameHi": "घरेलू उपकरण मरम्मत",
+      "icon": "kitchen",
+      "aliases": [
+        "fridge repair",
+        "refrigerator repair",
+        "fridge",
+        "refrigerator",
+        "fridge theek karna",
+        "ac repair",
+        "air conditioner",
+        "washing machine",
+        "cooler repair",
+        "geyser repair",
+        "tv repair",
+        "फ्रिज",
+        "फ्रिज मरम्मत",
+        "वाशिंग मशीन",
+        "एसी मरम्मत",
+        "कूलर मरम्मत",
+        "टीवी मरम्मत"
+      ],
+      "parent": "repair-services"
+    },
+    {
+      "slug": "electrician",
+      "name": "Electricians",
+      "nameHi": "बिजली मिस्त्री",
+      "icon": "electrical_services",
+      "aliases": [
+        "electrician",
+        "wiring",
+        "bijli mistri",
+        "bijli wala",
+        "fan repair",
+        "बिजली मिस्त्री",
+        "इलेक्ट्रीशियन",
+        "वायरिंग",
+        "पंखा मरम्मत"
+      ],
+      "parent": "repair-services"
+    },
+    {
+      "slug": "plumber",
+      "name": "Plumbers",
+      "nameHi": "प्लम्बर",
+      "icon": "plumbing",
+      "aliases": [
+        "plumber",
+        "plumbing",
+        "pipe repair",
+        "tap repair",
+        "nal mistri",
+        "pipe leak",
+        "प्लम्बर",
+        "नल मिस्त्री",
+        "नल मरम्मत",
+        "पाइप मरम्मत"
+      ],
+      "parent": "repair-services"
+    },
+    {
+      "slug": "mobile-repair",
+      "name": "Mobile and computer repair",
+      "nameHi": "मोबाइल और कंप्यूटर मरम्मत",
+      "icon": "phone_android",
+      "aliases": [
+        "mobile repair",
+        "phone repair",
+        "laptop repair",
+        "computer repair",
+        "screen replacement",
+        "मोबाइल मरम्मत",
+        "मोबाइल रिपेयर",
+        "कंप्यूटर मरम्मत",
+        "लैपटॉप मरम्मत"
+      ],
+      "parent": "repair-services"
+    },
+    {
+      "slug": "vehicle-repair",
+      "name": "Vehicle repair",
+      "nameHi": "वाहन मरम्मत",
+      "icon": "car_repair",
+      "aliases": [
+        "car repair",
+        "bike repair",
+        "puncture",
+        "tyre",
+        "garage",
+        "scooter repair",
+        "car mechanic",
+        "bike mechanic",
+        "गाड़ी मरम्मत",
+        "बाइक मरम्मत",
+        "पंचर",
+        "टायर",
+        "गैराज"
+      ],
+      "parent": "repair-services"
+    },
+    {
+      "slug": "carpenter",
+      "name": "Carpenters and furniture",
+      "nameHi": "बढ़ई और फर्नीचर",
+      "icon": "carpenter",
+      "aliases": [
+        "carpenter",
+        "furniture",
+        "badhai",
+        "wood work",
+        "बढ़ई",
+        "फर्नीचर",
+        "लकड़ी का काम"
+      ]
+    },
+    {
+      "slug": "health",
+      "name": "Health",
+      "nameHi": "स्वास्थ्य",
+      "icon": "local_hospital",
+      "aliases": [
+        "clinic",
+        "doctor",
+        "hospital",
+        "aspatal",
+        "nursing home",
+        "डॉक्टर",
+        "अस्पताल",
+        "क्लिनिक",
+        "नर्सिंग होम"
+      ]
+    },
+    {
+      "slug": "pharmacy",
+      "name": "Medical stores",
+      "nameHi": "मेडिकल स्टोर",
+      "icon": "medication",
+      "aliases": [
+        "pharmacy",
+        "medical store",
+        "chemist",
+        "medicine",
+        "dawai",
+        "dawa",
+        "दवा",
+        "दवाई",
+        "मेडिकल स्टोर"
+      ],
+      "parent": "health"
+    },
+    {
+      "slug": "medical-equipment",
+      "name": "Medical equipment rental",
+      "nameHi": "चिकित्सा उपकरण किराया",
+      "icon": "monitor_heart",
+      "aliases": [
+        "oxygen concentrator",
+        "oxygen cylinder",
+        "wheelchair",
+        "hospital bed",
+        "medical equipment",
+        "ऑक्सीजन",
+        "ऑक्सीजन सिलेंडर",
+        "व्हीलचेयर",
+        "चिकित्सा उपकरण"
+      ],
+      "parent": "health"
+    },
+    {
+      "slug": "diagnostics",
+      "name": "Diagnostic centres",
+      "nameHi": "जाँच केंद्र",
+      "icon": "biotech",
+      "aliases": [
+        "blood test",
+        "x ray",
+        "xray",
+        "ultrasound",
+        "pathology",
+        "diagnostic",
+        "lab test",
+        "खून की जाँच",
+        "एक्सरे",
+        "अल्ट्रासाउंड",
+        "पैथोलॉजी"
+      ],
+      "parent": "health"
+    },
+    {
+      "slug": "education",
+      "name": "Coaching and tuition",
+      "nameHi": "कोचिंग और ट्यूशन",
+      "icon": "school",
+      "aliases": [
+        "tutor",
+        "tuition",
+        "coaching",
+        "maths tutor",
+        "mathematics tutor",
+        "teacher",
+        "english coaching",
+        "spoken english",
+        "school",
+        "ट्यूशन",
+        "कोचिंग",
+        "शिक्षक",
+        "स्कूल",
+        "गणित"
+      ]
+    },
+    {
+      "slug": "food",
+      "name": "Restaurants and sweets",
+      "nameHi": "भोजन और मिठाई",
+      "icon": "restaurant",
+      "aliases": [
+        "restaurant",
+        "food",
+        "dhaba",
+        "sweets",
+        "mithai",
+        "hotel khana",
+        "bakery",
+        "tiffin",
+        "रेस्टोरेंट",
+        "ढाबा",
+        "मिठाई",
+        "खाना",
+        "टिफिन",
+        "बेकरी"
+      ]
+    },
+    {
+      "slug": "grocery",
+      "name": "Groceries",
+      "nameHi": "किराना",
+      "icon": "shopping_basket",
+      "aliases": [
+        "grocery",
+        "kirana",
+        "ration shop",
+        "general store",
+        "sabzi",
+        "vegetables",
+        "किराना",
+        "सब्ज़ी",
+        "सब्जी",
+        "जनरल स्टोर"
+      ]
+    },
+    {
+      "slug": "stay",
+      "name": "Hotels and guest houses",
+      "nameHi": "होटल और गेस्ट हाउस",
+      "icon": "hotel",
+      "aliases": [
+        "hotel",
+        "guest house",
+        "lodge",
+        "dharamshala",
+        "room rent",
+        "होटल",
+        "गेस्ट हाउस",
+        "धर्मशाला",
+        "लॉज"
+      ]
+    },
+    {
+      "slug": "travel",
+      "name": "Travel and transport",
+      "nameHi": "यात्रा और परिवहन",
+      "icon": "directions_bus",
+      "aliases": [
+        "taxi",
+        "cab",
+        "bus booking",
+        "travel agent",
+        "car rental",
+        "auto",
+        "टैक्सी",
+        "ट्रैवल एजेंट",
+        "गाड़ी किराया",
+        "बस बुकिंग"
+      ]
+    },
+    {
+      "slug": "farm-supplies",
+      "name": "Seeds and farm supplies",
+      "nameHi": "बीज और कृषि सामग्री",
+      "icon": "agriculture",
+      "aliases": [
+        "seeds",
+        "fertilizer shop",
+        "beej",
+        "khad",
+        "pesticide",
+        "tractor repair",
+        "बीज",
+        "खाद",
+        "कीटनाशक",
+        "ट्रैक्टर"
+      ]
+    },
+    {
+      "slug": "banking",
+      "name": "Banks and payment points",
+      "nameHi": "बैंक और भुगतान केंद्र",
+      "icon": "account_balance",
+      "aliases": [
+        "bank",
+        "atm",
+        "money transfer",
+        "बैंक",
+        "एटीएम",
+        "पैसे भेजना"
+      ]
+    },
+    {
+      "slug": "digital-services",
+      "name": "Form and document services",
+      "nameHi": "फॉर्म और दस्तावेज़ सेवा",
+      "icon": "print",
+      "aliases": [
+        "jan seva kendra",
+        "csc",
+        "photocopy",
+        "printing",
+        "online form",
+        "cyber cafe",
+        "जन सेवा केंद्र",
+        "फोटोकॉपी",
+        "ऑनलाइन फॉर्म"
+      ]
+    },
+    {
+      "slug": "events",
+      "name": "Events and weddings",
+      "nameHi": "शादी और आयोजन",
+      "icon": "celebration",
+      "aliases": [
+        "tent house",
+        "marriage hall",
+        "wedding",
+        "photographer",
+        "caterer",
+        "catering",
+        "band baja",
+        "टेंट हाउस",
+        "शादी",
+        "मैरिज हॉल",
+        "फोटोग्राफर",
+        "कैटरिंग"
+      ]
+    }
+  ],
+  "RESPONSIBILITY": [
+    {
+      "slug": "streetlight",
+      "name": "Streetlights",
+      "nameHi": "स्ट्रीट लाइट",
+      "icon": "lightbulb",
+      "aliases": [
+        "streetlight",
+        "street light",
+        "streetlights",
+        "street lights",
+        "street lamp",
+        "light pole",
+        "sadak ki batti",
+        "स्ट्रीट लाइट",
+        "स्ट्रीटलाइट",
+        "सड़क की बत्ती",
+        "सड़क की लाइट"
+      ]
+    },
+    {
+      "slug": "water-supply",
+      "name": "Water supply",
+      "nameHi": "पानी की आपूर्ति",
+      "icon": "water_drop",
+      "aliases": [
+        "water supply",
+        "no water",
+        "dirty water",
+        "water",
+        "pani",
+        "ganda pani",
+        "handpump",
+        "hand pump",
+        "water connection",
+        "पानी",
+        "गंदा पानी",
+        "हैंडपंप",
+        "जल आपूर्ति"
+      ]
+    },
+    {
+      "slug": "garbage",
+      "name": "Garbage and cleaning",
+      "nameHi": "कूड़ा और सफ़ाई",
+      "icon": "delete",
+      "aliases": [
+        "garbage",
+        "waste",
+        "trash",
+        "kooda",
+        "kuda",
+        "kachra",
+        "safai",
+        "sweeping",
+        "cleaning",
+        "कूड़ा",
+        "कचरा",
+        "सफाई",
+        "सफ़ाई"
+      ]
+    },
+    {
+      "slug": "drainage",
+      "name": "Drains and sewers",
+      "nameHi": "नाली और सीवर",
+      "icon": "waves",
+      "aliases": [
+        "drain",
+        "drainage",
+        "sewer",
+        "nali",
+        "naali",
+        "waterlogging",
+        "blocked drain",
+        "नाली",
+        "सीवर",
+        "जलभराव",
+        "नाला"
+      ]
+    },
+    {
+      "slug": "roads",
+      "name": "Roads and potholes",
+      "nameHi": "सड़क और गड्ढे",
+      "icon": "add_road",
+      "aliases": [
+        "road",
+        "pothole",
+        "potholes",
+        "broken road",
+        "sadak",
+        "road repair",
+        "सड़क",
+        "गड्ढा",
+        "गड्ढे",
+        "टूटी सड़क"
+      ]
+    },
+    {
+      "slug": "electricity",
+      "name": "Electricity supply",
+      "nameHi": "बिजली आपूर्ति",
+      "icon": "bolt",
+      "aliases": [
+        "electricity",
+        "power cut",
+        "no electricity",
+        "electricity bill",
+        "transformer",
+        "bijli",
+        "bijli bill",
+        "electricity meter",
+        "बिजली",
+        "बिजली बिल",
+        "बिजली कटौती",
+        "ट्रांसफार्मर",
+        "मीटर"
+      ]
+    },
+    {
+      "slug": "pension",
+      "name": "Pensions",
+      "nameHi": "पेंशन",
+      "icon": "elderly",
+      "aliases": [
+        "pension",
+        "old age pension",
+        "widow pension",
+        "disability pension",
+        "vridha pension",
+        "पेंशन",
+        "वृद्धावस्था पेंशन",
+        "विधवा पेंशन",
+        "विकलांग पेंशन"
+      ]
+    },
+    {
+      "slug": "ration-card",
+      "name": "Ration card",
+      "nameHi": "राशन कार्ड",
+      "icon": "receipt_long",
+      "aliases": [
+        "ration card",
+        "ration",
+        "kotedar",
+        "राशन कार्ड",
+        "राशन",
+        "कोटेदार"
+      ]
+    },
+    {
+      "slug": "certificates",
+      "name": "Birth, income and caste certificates",
+      "nameHi": "जन्म, आय और जाति प्रमाण पत्र",
+      "icon": "badge",
+      "aliases": [
+        "birth certificate",
+        "death certificate",
+        "income certificate",
+        "caste certificate",
+        "domicile",
+        "aay praman patra",
+        "certificate",
+        "जन्म प्रमाण पत्र",
+        "मृत्यु प्रमाण पत्र",
+        "आय प्रमाण पत्र",
+        "जाति प्रमाण पत्र",
+        "निवास प्रमाण पत्र",
+        "प्रमाण पत्र"
+      ]
+    },
+    {
+      "slug": "land-records",
+      "name": "Land records",
+      "nameHi": "भूमि अभिलेख",
+      "icon": "map",
+      "aliases": [
+        "land record",
+        "khatauni",
+        "khasra",
+        "land dispute",
+        "mutation",
+        "dakhil kharij",
+        "zameen",
+        "खतौनी",
+        "खसरा",
+        "ज़मीन",
+        "जमीन",
+        "दाखिल खारिज"
+      ]
+    },
+    {
+      "slug": "stray-animals",
+      "name": "Stray animals",
+      "nameHi": "आवारा पशु",
+      "icon": "pets",
+      "aliases": [
+        "stray dog",
+        "stray dogs",
+        "stray cattle",
+        "dog bite",
+        "awara kutta",
+        "awara pashu",
+        "monkey",
+        "आवारा कुत्ता",
+        "आवारा कुत्ते",
+        "आवारा पशु",
+        "बंदर"
+      ]
+    },
+    {
+      "slug": "property-tax",
+      "name": "Property tax",
+      "nameHi": "गृह कर",
+      "icon": "home_work",
+      "aliases": [
+        "property tax",
+        "house tax",
+        "grih kar",
+        "गृह कर",
+        "हाउस टैक्स",
+        "संपत्ति कर"
+      ]
+    }
+  ],
+  "EMERGENCY": [
+    {
+      "slug": "emergency-number",
+      "name": "Emergency number",
+      "nameHi": "आपातकालीन नंबर",
+      "icon": "sos",
+      "aliases": [
+        "emergency",
+        "112",
+        "police",
+        "fire",
+        "fire brigade",
+        "police station",
+        "aag",
+        "आपातकाल",
+        "पुलिस",
+        "आग",
+        "फायर ब्रिगेड",
+        "दमकल"
+      ]
+    },
+    {
+      "slug": "ambulance",
+      "name": "Ambulance",
+      "nameHi": "एम्बुलेंस",
+      "icon": "emergency",
+      "aliases": [
+        "ambulance",
+        "108",
+        "102",
+        "accident",
+        "एम्बुलेंस",
+        "एंबुलेंस",
+        "दुर्घटना"
+      ]
+    },
+    {
+      "slug": "women-helpline",
+      "name": "Women's safety",
+      "nameHi": "महिला सुरक्षा",
+      "icon": "woman",
+      "aliases": [
+        "women helpline",
+        "women safety",
+        "181",
+        "1090",
+        "domestic violence",
+        "mahila helpline",
+        "महिला हेल्पलाइन",
+        "महिला सुरक्षा",
+        "घरेलू हिंसा"
+      ]
+    },
+    {
+      "slug": "child-helpline",
+      "name": "Child safety",
+      "nameHi": "बाल सुरक्षा",
+      "icon": "child_care",
+      "aliases": [
+        "child helpline",
+        "1098",
+        "missing child",
+        "child labour",
+        "चाइल्ड हेल्पलाइन",
+        "बाल मजदूरी",
+        "बच्चा खो गया"
+      ]
+    },
+    {
+      "slug": "cyber-crime",
+      "name": "Cyber crime and online fraud",
+      "nameHi": "साइबर अपराध और ऑनलाइन ठगी",
+      "icon": "gpp_bad",
+      "aliases": [
+        "cyber crime",
+        "1930",
+        "online fraud",
+        "upi fraud",
+        "otp fraud",
+        "cyber fraud",
+        "साइबर अपराध",
+        "ऑनलाइन ठगी",
+        "ऑनलाइन फ्रॉड"
+      ]
+    },
+    {
+      "slug": "blood-bank",
+      "name": "Blood banks",
+      "nameHi": "ब्लड बैंक",
+      "icon": "bloodtype",
+      "aliases": [
+        "blood bank",
+        "blood donor",
+        "khoon",
+        "ब्लड बैंक",
+        "रक्त",
+        "रक्तदान"
+      ]
+    },
+    {
+      "slug": "public-grievance",
+      "name": "Public grievance helpline",
+      "nameHi": "जन शिकायत हेल्पलाइन",
+      "icon": "support_agent",
+      "aliases": [
+        "cm helpline",
+        "1076",
+        "grievance",
+        "jansunwai",
+        "सीएम हेल्पलाइन",
+        "जनसुनवाई"
+      ]
+    }
+  ]
+}
