@@ -7,11 +7,9 @@
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
 import { ROLES, syncRoles } from '../admin/roles.js';
-import { hashToken, newToken } from '../admin/secrets.js';
+import { newSetup } from '../admin/setup-code.js';
 import { loadConfig } from '../config.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-
-const SETUP_LIFETIME_MS = 48 * 60 * 60 * 1000;
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -40,20 +38,9 @@ async function invite() {
     );
   }
   await syncRoles(prisma);
-  const code = newToken();
+  const { code, account } = newSetup();
   await prisma.$transaction(async (db) => {
-    const data = {
-      fullName,
-      status: 'INVITED' as const,
-      setupCodeHash: hashToken(code),
-      setupExpiresAt: new Date(Date.now() + SETUP_LIFETIME_MS),
-      passwordHash: null,
-      totpSecretCiphertext: null,
-      totpLastStep: null,
-      mfaEnrolledAt: null,
-      failedAttempts: 0,
-      lockedUntil: null,
-    };
+    const data = { fullName, ...account };
     const { id } = await db.adminUser.upsert({
       where: { email },
       create: { email, ...data },

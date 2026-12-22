@@ -95,6 +95,58 @@ export const listingInput = z.discriminatedUnion('type', [
   }),
 ]);
 
+const minute = z.number().int().min(0);
+const paise = z.number().int().min(0).max(1_000_000_000).optional();
+
+/** What a business offers, where and when. Each list replaces the old one. */
+export const businessInput = z.strictObject({
+  branches: z
+    .array(
+      z.strictObject({
+        id: uuid.optional(),
+        name,
+        locationId: uuid,
+        addressLine: optional(z.string().trim().max(500)),
+      }),
+    )
+    .max(50),
+  services: z
+    .array(
+      z
+        .strictObject({
+          id: uuid.optional(),
+          name,
+          nameHi: optional(name),
+          priceMinPaise: paise,
+          priceMaxPaise: paise,
+          isActive: z.boolean().default(true),
+        })
+        .refine(
+          (s) =>
+            s.priceMaxPaise === undefined ||
+            s.priceMaxPaise >= (s.priceMinPaise ?? 0),
+          { path: ['priceMaxPaise'], message: 'Lower than the lowest price' },
+        ),
+    )
+    .max(100),
+  /** A closing time after midnight is more than 1440 minutes. */
+  hours: z
+    .array(
+      z
+        .strictObject({
+          dayOfWeek: z.number().int().min(0).max(6),
+          opensMinute: minute.max(1439),
+          closesMinute: minute.max(2880),
+        })
+        .refine((h) => h.closesMinute > h.opensMinute, {
+          path: ['closesMinute'],
+          message: 'Must be after the opening time',
+        }),
+    )
+    .max(21),
+});
+export type BusinessInput = z.infer<typeof businessInput>;
+
 export const responsibilityInput = z.strictObject({
   departmentId: uuid,
   designationId: optional(uuid),

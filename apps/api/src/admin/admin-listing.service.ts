@@ -11,7 +11,11 @@ import { enqueueEntityChanged } from '../search/indexer.js';
 import type { AdminContext } from './admin-context.js';
 import { forbidden } from './admin.guard.js';
 import { audit } from './audit.js';
-import { type ListingInput, newSlug } from './listing-input.js';
+import {
+  type BusinessInput,
+  type ListingInput,
+  newSlug,
+} from './listing-input.js';
 import {
   ACTION,
   BLOCK_TITLES,
@@ -139,9 +143,10 @@ export class AdminListingService {
 
   async get(admin: AdminContext, id: string) {
     const row = await this.load(this.prisma, admin, 'listing.view', id);
-    const [blocks, history, importRow] = await Promise.all([
+    const [blocks, history, business, importRow] = await Promise.all([
       this.blocks(this.prisma, row, admin.id),
       historyOf(this.prisma, id),
+      row.type === 'ORGANIZATION' ? this.business(id) : undefined,
       this.prisma.dataImportRow.findFirst({
         where: { entityId: id },
         orderBy: { import: { createdAt: 'desc' } },
@@ -151,6 +156,7 @@ export class AdminListingService {
       ...view(row),
       publishBlocks: blocks,
       history,
+      ...(business ? { business } : {}),
       ...(importRow
         ? { importPayload: importRow.payload as Prisma.JsonObject }
         : {}),
@@ -225,6 +231,155 @@ export class AdminListingService {
       },
     );
     return this.get(admin, id);
+  }
+
+  /** Branches, services and weekly hours. Holidays and hours of one branch stay. */
+  async setBusiness(
+    admin: AdminContext,
+    id: string,
+    version: number,
+    input: BusinessInput,
+  ) {
+    await this.change(
+      admin,
+      'listing.edit',
+      id,
+      version,
+      async (db, before) => {
+        if (before.type !== 'ORGANIZATION')
+          throw new Problem(
+            400,
+            'VALIDATION_FAILED',
+            'Only a business or institution has these details',
+          );
+        const placeIds = [...new Set(input.branches.map((b) => b.locationId))];
+        if (
+          (await db.location.count({ where: { id: { in: placeIds } } })) !==
+          placeIds.length
+        )
+          throw badField('branches', 'Unknown place');
+
+        const kept = (rows: { id?: string }[]) =>
+          rows.flatMap((r) => r.id ?? []);
+        const branchIds = kept(input.branches);
+        const serviceIds = kept(input.services);
+        if (
+          (await db.organizationBranch.count({
+            where: { id: { in: branchIds }, organizationId: id },
+          })) !== new Set(branchIds).size
+        )
+          throw badField('branches', 'Unknown branch');
+        if (
+          (await db.service.count({
+            where: { id: { in: serviceIds }, entityId: id },
+          })) !== new Set(serviceIds).size
+        )
+          throw badField('services', 'Unknown service');
+
+        await db.organizationBranch.deleteMany({
+          where: { organizationId: id, id: { notIn: branchIds } },
+        });
+        for (const [i, { id: branchId, ...b }] of input.branches.entries()) {
+          const data = {
+            ...b,
+            addressLine: b.addressLine ?? null,
+            isPrimary: i === 0,
+          };
+          if (branchId)
+            await db.organizationBranch.update({
+              where: { id: branchId },
+              data,
+            });
+          else
+            await db.organizationBranch.create({
+              data: { organizationId: id, ...data },
+            });
+        }
+        await db.service.deleteMany({
+          where: { entityId: id, id: { notIn: serviceIds } },
+        });
+        for (const { id: serviceId, ...s } of input.services) {
+          const data = {
+            ...s,
+            nameHi: s.nameHi ?? null,
+            priceMinPaise: s.priceMinPaise ?? null,
+            priceMaxPaise: s.priceMaxPaise ?? null,
+          };
+          if (serviceId)
+            await db.service.update({ where: { id: serviceId }, data });
+          else await db.service.create({ data: { entityId: id, ...data } });
+        }
+        await db.availability.deleteMany({
+          where: { entityId: id, branchId: null, dayOfWeek: { not: null } },
+        });
+        await db.availability.createMany({
+          data: input.hours.map((h) => ({ entityId: id, ...h })),
+        });
+        // An official record or emergency contact needs its second person again.
+        if (isOfficial(before) || before.status !== 'PUBLISHED') {
+          await this.withdrawApproval(db, before);
+          await db.directoryEntity.update({
+            where: { id },
+            data: { status: 'PENDING_REVIEW' },
+          });
+        }
+        await audit(db, admin, ACTION.updated, {
+          objectType: 'directory_entity',
+          objectId: id,
+          reason: 'Changed branches, services or hours',
+        });
+      },
+    );
+    return this.get(admin, id);
+  }
+
+  private async business(id: string) {
+    const [branches, services, hours] = await Promise.all([
+      this.prisma.organizationBranch.findMany({
+        where: { organizationId: id },
+        include: { location: true },
+        orderBy: [{ isPrimary: 'desc' }, { createdAt: 'asc' }, { id: 'asc' }],
+      }),
+      this.prisma.service.findMany({
+        where: { entityId: id },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      }),
+      this.prisma.availability.findMany({
+        where: {
+          entityId: id,
+          branchId: null,
+          dayOfWeek: { not: null },
+          isClosed: false,
+        },
+        orderBy: [{ dayOfWeek: 'asc' }, { opensMinute: 'asc' }],
+      }),
+    ]);
+    return {
+      branches: branches.map((b) =>
+        compact({
+          id: b.id,
+          name: b.name,
+          locationId: b.locationId,
+          locationName: b.location.name,
+          addressLine: b.addressLine,
+        }),
+      ),
+      services: services.map((s) =>
+        compact({
+          id: s.id,
+          name: s.name,
+          nameHi: s.nameHi,
+          priceMinPaise: s.priceMinPaise,
+          priceMaxPaise: s.priceMaxPaise,
+          isActive: s.isActive,
+        }),
+      ),
+      hours: hours.map((h) => ({
+        dayOfWeek: h.dayOfWeek!,
+        opensMinute: h.opensMinute!,
+        closesMinute: h.closesMinute!,
+      })),
+    };
   }
 
   async setEmergencyDetails(

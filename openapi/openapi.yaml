@@ -3703,6 +3703,10 @@ paths:
       security:
       - adminAuth: []
       parameters:
+      - name: q
+        in: query
+        schema:
+          type: string
       - $ref: '#/components/parameters/Cursor'
       - $ref: '#/components/parameters/Limit'
       responses:
@@ -3734,7 +3738,7 @@ paths:
       - 'Admin: access and overview'
       summary: Invite an admin
       operationId: postAdminAdmins
-      description: Admin session with permission rbac.manage.
+      description: Admin session with permission rbac.manage. The setup code is in this answer only.
       x-phase: P0
       x-permission: rbac.manage
       security:
@@ -3744,14 +3748,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/AdminAccount'
+              $ref: '#/components/schemas/AdminInvite'
       responses:
         '201':
           description: OK
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AdminAccount'
+                $ref: '#/components/schemas/AdminSetupCode'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -3768,7 +3772,7 @@ paths:
       - 'Admin: access and overview'
       summary: Change roles or disable
       operationId: patchAdminAdminsById
-      description: Admin session with permission rbac.manage. Nobody can change their own roles.
+      description: Admin session with permission rbac.manage. Nobody can change their own account.
       x-phase: P0
       x-permission: rbac.manage
       security:
@@ -3785,7 +3789,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/AdminAccount'
+              $ref: '#/components/schemas/AdminChange'
       responses:
         '200':
           description: OK
@@ -3805,11 +3809,45 @@ paths:
           $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+    get:
+      tags:
+      - 'Admin: access and overview'
+      summary: One admin account
+      operationId: getAdminAdminsById
+      description: Admin session with permission rbac.manage.
+      x-phase: P0
+      x-permission: rbac.manage
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminAccount'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /admin/roles:
     get:
       tags:
       - 'Admin: access and overview'
-      summary: Roles
+      summary: Roles and permissions
       operationId: getAdminRoles
       description: Admin session with permission rbac.manage.
       x-phase: P0
@@ -3825,15 +3863,61 @@ paths:
                 type: object
                 required:
                 - items
+                - permissions
                 properties:
                   items:
                     type: array
                     items:
                       $ref: '#/components/schemas/Role'
+                  permissions:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - key
+                      - description
+                      properties:
+                        key:
+                          type: string
+                        description:
+                          type: string
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      tags:
+      - 'Admin: access and overview'
+      summary: Add a role
+      operationId: postAdminRoles
+      description: Admin session with permission rbac.manage.
+      x-phase: P0
+      x-permission: rbac.manage
+      security:
+      - adminAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleWrite'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
   /admin/roles/{id}:
@@ -3842,7 +3926,8 @@ paths:
       - 'Admin: access and overview'
       summary: Update role permissions
       operationId: putAdminRolesById
-      description: Admin session with permission rbac.manage.
+      description: Admin session with permission rbac.manage. The super administrator role and your own roles are
+        locked.
       x-phase: P0
       x-permission: rbac.manage
       security:
@@ -3859,7 +3944,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Role'
+              $ref: '#/components/schemas/RoleChange'
       responses:
         '200':
           description: OK
@@ -3867,6 +3952,38 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Role'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    delete:
+      tags:
+      - 'Admin: access and overview'
+      summary: Delete a role
+      operationId: deleteAdminRolesById
+      description: Admin session with permission rbac.manage. Only a role you added that nobody holds.
+      x-phase: P0
+      x-permission: rbac.manage
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Deleted
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -4146,7 +4263,7 @@ paths:
   /admin/business-claims:
     get:
       tags:
-      - 'Admin: listings and data'
+      - 'Admin: people, trust and privacy'
       summary: Claim queue
       operationId: getAdminBusinessClaims
       description: Admin session with permission verification.review.
@@ -4155,6 +4272,10 @@ paths:
       security:
       - adminAuth: []
       parameters:
+      - name: status
+        in: query
+        schema:
+          $ref: '#/components/schemas/ReviewStatus'
       - $ref: '#/components/parameters/Cursor'
       - $ref: '#/components/parameters/Limit'
       responses:
@@ -4170,7 +4291,7 @@ paths:
                   items:
                     type: array
                     items:
-                      $ref: '#/components/schemas/ClaimStatus'
+                      $ref: '#/components/schemas/AdminClaim'
                   nextCursor:
                     type: string
         '400':
@@ -4184,7 +4305,7 @@ paths:
   /admin/business-claims/{id}/decision:
     post:
       tags:
-      - 'Admin: listings and data'
+      - 'Admin: people, trust and privacy'
       summary: Decide a claim
       operationId: postAdminBusinessClaimsByIdDecision
       description: Admin session with permission verification.review.
@@ -4204,14 +4325,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Decision'
+              $ref: '#/components/schemas/ClaimDecision'
       responses:
         '200':
           description: OK
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ClaimStatus'
+                $ref: '#/components/schemas/AdminClaim'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -4598,7 +4719,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Location'
+                $ref: '#/components/schemas/AdminLocation'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -4609,13 +4730,67 @@ paths:
           $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+    get:
+      tags:
+      - 'Admin: listings and data'
+      summary: Places, also those not switched on
+      operationId: getAdminLocations
+      description: Admin session with permission taxonomy.edit.
+      x-phase: P0
+      x-permission: taxonomy.edit
+      security:
+      - adminAuth: []
+      parameters:
+      - name: q
+        in: query
+        schema:
+          type: string
+      - name: type
+        in: query
+        schema:
+          $ref: '#/components/schemas/LocationType'
+      - name: parentId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: isEnabled
+        in: query
+        schema:
+          type: boolean
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AdminLocation'
+                  nextCursor:
+                    type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /admin/locations/{id}:
     patch:
       tags:
       - 'Admin: listings and data'
-      summary: Update or enable a place
+      summary: Update, move or enable a place
       operationId: patchAdminLocationsById
-      description: Admin session with permission taxonomy.edit.
+      description: Admin session with permission taxonomy.edit. Everything below a moved place moves along.
       x-phase: P0
       x-permission: taxonomy.edit
       security:
@@ -4639,7 +4814,73 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Location'
+                $ref: '#/components/schemas/AdminLocation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    get:
+      tags:
+      - 'Admin: listings and data'
+      summary: One place
+      operationId: getAdminLocationsById
+      description: Admin session with permission taxonomy.edit.
+      x-phase: P0
+      x-permission: taxonomy.edit
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminLocation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    delete:
+      tags:
+      - 'Admin: listings and data'
+      summary: Delete an unused place
+      operationId: deleteAdminLocationsById
+      description: Admin session with permission taxonomy.edit.
+      x-phase: P0
+      x-permission: taxonomy.edit
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Deleted
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -4675,7 +4916,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Category'
+                $ref: '#/components/schemas/AdminCategory'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -4686,13 +4927,50 @@ paths:
           $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+    get:
+      tags:
+      - 'Admin: listings and data'
+      summary: Categories, also inactive ones
+      operationId: getAdminCategories
+      description: Admin session with permission taxonomy.edit.
+      x-phase: P0
+      x-permission: taxonomy.edit
+      security:
+      - adminAuth: []
+      parameters:
+      - name: kind
+        in: query
+        schema:
+          $ref: '#/components/schemas/CategoryKind'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AdminCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /admin/categories/{id}:
     patch:
       tags:
       - 'Admin: listings and data'
       summary: Update a category
       operationId: patchAdminCategoriesById
-      description: Admin session with permission taxonomy.edit.
+      description: Admin session with permission taxonomy.edit. The kind cannot change.
       x-phase: P0
       x-permission: taxonomy.edit
       security:
@@ -4716,7 +4994,39 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Category'
+                $ref: '#/components/schemas/AdminCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    delete:
+      tags:
+      - 'Admin: listings and data'
+      summary: Delete an unused category
+      operationId: deleteAdminCategoriesById
+      description: Admin session with permission taxonomy.edit.
+      x-phase: P0
+      x-permission: taxonomy.edit
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Deleted
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -4752,7 +5062,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Skill'
+                $ref: '#/components/schemas/AdminSkill'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -4761,6 +5071,56 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '409':
           $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    get:
+      tags:
+      - 'Admin: listings and data'
+      summary: Skills
+      operationId: getAdminSkills
+      description: Admin session with permission taxonomy.edit.
+      x-phase: P0
+      x-permission: taxonomy.edit
+      security:
+      - adminAuth: []
+      parameters:
+      - name: q
+        in: query
+        schema:
+          type: string
+      - name: categoryId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: isActive
+        in: query
+        schema:
+          type: boolean
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AdminSkill'
+                  nextCursor:
+                    type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '429':
           $ref: '#/components/responses/TooManyRequests'
   /admin/skills/{id}:
@@ -4793,7 +5153,73 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Skill'
+                $ref: '#/components/schemas/AdminSkill'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    get:
+      tags:
+      - 'Admin: listings and data'
+      summary: One skill
+      operationId: getAdminSkillsById
+      description: Admin session with permission taxonomy.edit.
+      x-phase: P0
+      x-permission: taxonomy.edit
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSkill'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    delete:
+      tags:
+      - 'Admin: listings and data'
+      summary: Delete an unused skill
+      operationId: deleteAdminSkillsById
+      description: Admin session with permission taxonomy.edit.
+      x-phase: P0
+      x-permission: taxonomy.edit
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Deleted
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -5067,12 +5493,25 @@ paths:
       - 'Admin: people, trust and privacy'
       summary: Search accounts
       operationId: getAdminUsers
-      description: Admin session with permission user.view. Contact details are masked.
+      description: Admin session with permission user.view. Contact details are masked. q is a profile name or an
+        account id, never a number.
       x-phase: P0
       x-permission: user.view
       security:
       - adminAuth: []
       parameters:
+      - name: q
+        in: query
+        schema:
+          type: string
+      - name: status
+        in: query
+        schema:
+          type: string
+      - name: trustTier
+        in: query
+        schema:
+          $ref: '#/components/schemas/TrustTier'
       - $ref: '#/components/parameters/Cursor'
       - $ref: '#/components/parameters/Limit'
       responses:
@@ -5129,7 +5568,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AdminUserRow'
+                $ref: '#/components/schemas/AdminUserDetail'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -5148,8 +5587,8 @@ paths:
       - 'Admin: people, trust and privacy'
       summary: Show one private field
       operationId: postAdminUsersByIdReveal
-      description: Admin session with permission pii.reveal. Needs an open case and a reason. Logged. Expires after
-        5 minutes.
+      description: Admin session with permission pii.reveal. Needs an open case that this person took, and a reason.
+        Logged. Expires after 5 minutes.
       x-phase: P0
       x-permission: pii.reveal
       security:
@@ -5192,12 +5631,21 @@ paths:
       - 'Admin: people, trust and privacy'
       summary: Verification queue
       operationId: getAdminVerifications
-      description: Admin session with permission verification.review. Only cases assigned to the officer, or unassigned.
+      description: Admin session with permission verification.review. Open cases that are free or taken by this
+        person, or finished ones by status.
       x-phase: P0
       x-permission: verification.review
       security:
       - adminAuth: []
       parameters:
+      - name: status
+        in: query
+        schema:
+          $ref: '#/components/schemas/VerificationStatus'
+      - name: type
+        in: query
+        schema:
+          $ref: '#/components/schemas/VerificationType'
       - $ref: '#/components/parameters/Cursor'
       - $ref: '#/components/parameters/Limit'
       responses:
@@ -5222,6 +5670,39 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      tags:
+      - 'Admin: people, trust and privacy'
+      summary: Open a verification of a business
+      operationId: postAdminVerifications
+      description: Admin session with permission verification.review.
+      x-phase: P0
+      x-permission: verification.review
+      security:
+      - adminAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerificationCreate'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerificationCase'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
   /admin/verifications/{id}/evidence:
@@ -5270,7 +5751,7 @@ paths:
     post:
       tags:
       - 'Admin: people, trust and privacy'
-      summary: Decide a verification
+      summary: Decide or revoke a verification
       operationId: postAdminVerificationsByIdDecision
       description: Admin session with permission verification.review.
       x-phase: P0
@@ -5289,7 +5770,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Decision'
+              $ref: '#/components/schemas/VerificationDecision'
       responses:
         '200':
           description: OK
@@ -5315,12 +5796,21 @@ paths:
       - 'Admin: people, trust and privacy'
       summary: Moderation queue
       operationId: getAdminModerationCases
-      description: Admin session with permission moderation.review.
+      description: Admin session with permission moderation.review. Cases that are free or taken by this person.
+        Open ones unless a status is given.
       x-phase: P0
       x-permission: moderation.review
       security:
       - adminAuth: []
       parameters:
+      - name: status
+        in: query
+        schema:
+          $ref: '#/components/schemas/CaseStatus'
+      - name: severity
+        in: query
+        schema:
+          $ref: '#/components/schemas/CaseSeverity'
       - $ref: '#/components/parameters/Cursor'
       - $ref: '#/components/parameters/Limit'
       responses:
@@ -5345,6 +5835,39 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      tags:
+      - 'Admin: people, trust and privacy'
+      summary: Open a case by hand
+      operationId: postAdminModerationCases
+      description: Admin session with permission moderation.review.
+      x-phase: P0
+      x-permission: moderation.review
+      security:
+      - adminAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaseCreate'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModerationCase'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
   /admin/moderation/cases/{id}:
@@ -5388,7 +5911,8 @@ paths:
       - 'Admin: people, trust and privacy'
       summary: Act on a case
       operationId: postAdminModerationCasesByIdActions
-      description: Admin session with permission moderation.review.
+      description: Admin session with permission moderation.review. Official records cannot be hidden from a case.
+        An appeal goes to someone else.
       x-phase: P0
       x-permission: moderation.review
       security:
@@ -5429,7 +5953,7 @@ paths:
     get:
       tags:
       - 'Admin: people, trust and privacy'
-      summary: Suspicious accounts
+      summary: Accounts with risk signals
       operationId: getAdminFraudAccounts
       description: Admin session with permission fraud.view.
       x-phase: P0
@@ -5437,6 +5961,10 @@ paths:
       security:
       - adminAuth: []
       parameters:
+      - name: trustTier
+        in: query
+        schema:
+          $ref: '#/components/schemas/TrustTier'
       - $ref: '#/components/parameters/Cursor'
       - $ref: '#/components/parameters/Limit'
       responses:
@@ -5548,6 +6076,14 @@ paths:
       security:
       - adminAuth: []
       parameters:
+      - name: status
+        in: query
+        schema:
+          type: string
+      - name: purpose
+        in: query
+        schema:
+          $ref: '#/components/schemas/ConsentPurpose'
       - $ref: '#/components/parameters/Cursor'
       - $ref: '#/components/parameters/Limit'
       responses:
@@ -5586,6 +6122,14 @@ paths:
       security:
       - adminAuth: []
       parameters:
+      - name: status
+        in: query
+        schema:
+          type: string
+      - name: type
+        in: query
+        schema:
+          $ref: '#/components/schemas/PrivacyRequestType'
       - $ref: '#/components/parameters/Cursor'
       - $ref: '#/components/parameters/Limit'
       responses:
@@ -5601,7 +6145,7 @@ paths:
                   items:
                     type: array
                     items:
-                      $ref: '#/components/schemas/PrivacyRequest'
+                      $ref: '#/components/schemas/AdminPrivacyRequest'
                   nextCursor:
                     type: string
         '400':
@@ -5612,13 +6156,47 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+    post:
+      tags:
+      - 'Admin: people, trust and privacy'
+      summary: Enter a request that came by letter, phone or email
+      operationId: postAdminPrivacyRequests
+      description: Admin session with permission privacy.manage.
+      x-phase: P0
+      x-permission: privacy.manage
+      security:
+      - adminAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminPrivacyCreate'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminPrivacyRequest'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /admin/privacy-requests/{id}/decision:
     post:
       tags:
       - 'Admin: people, trust and privacy'
       summary: Update or complete a request
       operationId: postAdminPrivacyRequestsByIdDecision
-      description: Admin session with permission privacy.manage.
+      description: Admin session with permission privacy.manage. Completing an ERASURE erases the account and cannot
+        be undone.
       x-phase: P0
       x-permission: privacy.manage
       security:
@@ -5635,14 +6213,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Decision'
+              $ref: '#/components/schemas/PrivacyDecision'
       responses:
         '200':
           description: OK
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PrivacyRequest'
+                $ref: '#/components/schemas/AdminPrivacyRequest'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -5659,7 +6237,7 @@ paths:
     get:
       tags:
       - 'Admin: people, trust and privacy'
-      summary: Help pages and policies
+      summary: Help pages
       operationId: getAdminContent
       description: Admin session with permission content.edit.
       x-phase: P0
@@ -5682,7 +6260,7 @@ paths:
                   items:
                     type: array
                     items:
-                      $ref: '#/components/schemas/CmsPage'
+                      $ref: '#/components/schemas/AdminPage'
                   nextCursor:
                     type: string
         '400':
@@ -5715,14 +6293,53 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CmsPage'
+              $ref: '#/components/schemas/AdminPageWrite'
       responses:
         '200':
           description: OK
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CmsPage'
+                $ref: '#/components/schemas/AdminPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    delete:
+      tags:
+      - 'Admin: people, trust and privacy'
+      summary: Delete a page in one language
+      operationId: deleteAdminContentBySlug
+      description: Admin session with permission content.edit.
+      x-phase: P0
+      x-permission: content.edit
+      security:
+      - adminAuth: []
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: locale
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - en
+          - hi
+      responses:
+        '204':
+          description: Deleted
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -5805,12 +6422,16 @@ paths:
       - 'Admin: people, trust and privacy'
       summary: Subscriptions and payments
       operationId: getAdminSubscriptions
-      description: Admin session with permission billing.view.
+      description: Admin session with permission billing.view. Read only.
       x-phase: P1
       x-permission: billing.view
       security:
       - adminAuth: []
       parameters:
+      - name: status
+        in: query
+        schema:
+          type: string
       - $ref: '#/components/parameters/Cursor'
       - $ref: '#/components/parameters/Limit'
       responses:
@@ -5826,7 +6447,7 @@ paths:
                   items:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Subscription'
+                      $ref: '#/components/schemas/AdminSubscription'
                   nextCursor:
                     type: string
         '400':
@@ -5849,6 +6470,14 @@ paths:
       security:
       - adminAuth: []
       parameters:
+      - name: q
+        in: query
+        schema:
+          type: string
+      - name: status
+        in: query
+        schema:
+          $ref: '#/components/schemas/EntityStatus'
       - $ref: '#/components/parameters/Cursor'
       - $ref: '#/components/parameters/Limit'
       responses:
@@ -5864,7 +6493,7 @@ paths:
                   items:
                     type: array
                     items:
-                      $ref: '#/components/schemas/Community'
+                      $ref: '#/components/schemas/AdminCommunity'
                   nextCursor:
                     type: string
         '400':
@@ -5873,6 +6502,39 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      tags:
+      - 'Admin: people, trust and privacy'
+      summary: Add a community
+      operationId: postAdminCommunities
+      description: Admin session with permission community.manage.
+      x-phase: P1
+      x-permission: community.manage
+      security:
+      - adminAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommunityWrite'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCommunityDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
   /admin/auth/setup:
@@ -6078,6 +6740,755 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AdminResponsibilityDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /admin/admins/{id}/reset:
+    post:
+      tags:
+      - 'Admin: access and overview'
+      summary: New setup code
+      operationId: postAdminAdminsByIdReset
+      description: Admin session with permission rbac.manage. For a lost phone or password. Ends every session.
+      x-phase: P0
+      x-permission: rbac.manage
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSetupCode'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /admin/skills/{id}/merge:
+    post:
+      tags:
+      - 'Admin: listings and data'
+      summary: Join a duplicate into another skill
+      operationId: postAdminSkillsByIdMerge
+      description: Admin session with permission taxonomy.edit.
+      x-phase: P0
+      x-permission: taxonomy.edit
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SkillMerge'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSkill'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /admin/data-sources/{id}:
+    patch:
+      tags:
+      - 'Admin: listings and data'
+      summary: Update a source
+      operationId: patchAdminDataSourcesById
+      description: Admin session with permission data.import. The kind cannot change, because it decides whether
+        records need two people.
+      x-phase: P0
+      x-permission: data.import
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DataSourceChange'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataSource'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    delete:
+      tags:
+      - 'Admin: listings and data'
+      summary: Delete an unused source
+      operationId: deleteAdminDataSourcesById
+      description: Admin session with permission data.import.
+      x-phase: P0
+      x-permission: data.import
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /admin/entities/{id}/business:
+    put:
+      tags:
+      - 'Admin: listings and data'
+      summary: Branches, services and hours
+      operationId: putAdminEntitiesByIdBusiness
+      description: Admin session with permission listing.edit. Needs If-Match with the version. Each list replaces
+        the old one.
+      x-phase: P0
+      x-permission: listing.edit
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BusinessDetails'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminEntityDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /admin/users/{id}:
+    get:
+      tags:
+      - 'Admin: people, trust and privacy'
+      summary: One account
+      operationId: getAdminUsersById
+      description: Admin session with permission user.view. Contact details are masked.
+      x-phase: P0
+      x-permission: user.view
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUserDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /admin/users/{id}/trust:
+    post:
+      tags:
+      - 'Admin: people, trust and privacy'
+      summary: Change the trust level
+      operationId: postAdminUsersByIdTrust
+      description: Admin session with permission fraud.configure.
+      x-phase: P0
+      x-permission: fraud.configure
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrustChange'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUserRow'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /admin/verifications/{id}:
+    get:
+      tags:
+      - 'Admin: people, trust and privacy'
+      summary: One verification
+      operationId: getAdminVerificationsById
+      description: Admin session with permission verification.review.
+      x-phase: P0
+      x-permission: verification.review
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerificationCase'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /admin/privacy-requests/{id}:
+    get:
+      tags:
+      - 'Admin: people, trust and privacy'
+      summary: One request
+      operationId: getAdminPrivacyRequestsById
+      description: Admin session with permission privacy.manage.
+      x-phase: P0
+      x-permission: privacy.manage
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminPrivacyRequest'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /admin/policies:
+    get:
+      tags:
+      - 'Admin: people, trust and privacy'
+      summary: Every version of the policies
+      operationId: getAdminPolicies
+      description: Admin session with permission content.edit.
+      x-phase: P0
+      x-permission: content.edit
+      security:
+      - adminAuth: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AdminPolicy'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      tags:
+      - 'Admin: people, trust and privacy'
+      summary: Add a policy version
+      operationId: postAdminPolicies
+      description: Admin session with permission content.edit. A version is never edited, because people agreed
+        to its words.
+      x-phase: P0
+      x-permission: content.edit
+      security:
+      - adminAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PolicyWrite'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminPolicy'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /admin/policies/{id}:
+    delete:
+      tags:
+      - 'Admin: people, trust and privacy'
+      summary: Delete a version that is not in effect yet
+      operationId: deleteAdminPoliciesById
+      description: Admin session with permission content.edit.
+      x-phase: P0
+      x-permission: content.edit
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /admin/notification-templates/{id}:
+    delete:
+      tags:
+      - 'Admin: people, trust and privacy'
+      summary: Delete a template
+      operationId: deleteAdminNotificationTemplatesById
+      description: Admin session with permission notification.manage.
+      x-phase: P0
+      x-permission: notification.manage
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /admin/communities/{id}:
+    get:
+      tags:
+      - 'Admin: people, trust and privacy'
+      summary: Community with its members
+      operationId: getAdminCommunitiesById
+      description: Admin session with permission community.manage.
+      x-phase: P1
+      x-permission: community.manage
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCommunityDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    patch:
+      tags:
+      - 'Admin: people, trust and privacy'
+      summary: Update a community
+      operationId: patchAdminCommunitiesById
+      description: Admin session with permission community.manage.
+      x-phase: P1
+      x-permission: community.manage
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommunityWrite'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCommunityDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /admin/communities/{id}/members/{memberId}:
+    patch:
+      tags:
+      - 'Admin: people, trust and privacy'
+      summary: Change or remove a member
+      operationId: patchAdminCommunitiesByIdMembersByMemberId
+      description: Admin session with permission community.manage.
+      x-phase: P1
+      x-permission: community.manage
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: memberId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommunityMemberChange'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCommunityDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /admin/plans:
+    get:
+      tags:
+      - 'Admin: people, trust and privacy'
+      summary: Price list
+      operationId: getAdminPlans
+      description: Admin session with permission billing.view.
+      x-phase: P1
+      x-permission: billing.view
+      security:
+      - adminAuth: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AdminPlan'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      tags:
+      - 'Admin: people, trust and privacy'
+      summary: Add a plan
+      operationId: postAdminPlans
+      description: Admin session with permission billing.edit.
+      x-phase: P1
+      x-permission: billing.edit
+      security:
+      - adminAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanWrite'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminPlan'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /admin/plans/{id}:
+    patch:
+      tags:
+      - 'Admin: people, trust and privacy'
+      summary: Update a plan
+      operationId: patchAdminPlansById
+      description: Admin session with permission billing.edit. The price is fixed once someone subscribes.
+      x-phase: P1
+      x-permission: billing.edit
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanChange'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminPlan'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    delete:
+      tags:
+      - 'Admin: people, trust and privacy'
+      summary: Delete a plan without subscriptions
+      operationId: deleteAdminPlansById
+      description: Admin session with permission billing.edit.
+      x-phase: P1
+      x-permission: billing.edit
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Deleted
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -8316,6 +9727,9 @@ components:
               type: integer
             organizations:
               type: integer
+            users:
+              type: integer
+              description: Only with user.view.
         queues:
           type: object
           required:
@@ -8386,6 +9800,50 @@ components:
                 oldest:
                   type: string
                   format: date-time
+            cases:
+              type: object
+              required:
+              - count
+              properties:
+                count:
+                  type: integer
+                oldest:
+                  type: string
+                  format: date-time
+              description: Only for administrators who work on it.
+            verifications:
+              type: object
+              required:
+              - count
+              properties:
+                count:
+                  type: integer
+                oldest:
+                  type: string
+                  format: date-time
+              description: Only for administrators who work on it.
+            claims:
+              type: object
+              required:
+              - count
+              properties:
+                count:
+                  type: integer
+                oldest:
+                  type: string
+                  format: date-time
+              description: Only for administrators who work on it.
+            privacyRequests:
+              type: object
+              required:
+              - count
+              properties:
+                count:
+                  type: integer
+                oldest:
+                  type: string
+                  format: date-time
+              description: Only for administrators who work on it.
         health:
           type: object
           required:
@@ -8424,6 +9882,8 @@ components:
           format: date-time
         openReports:
           type: integer
+        hasEmail:
+          type: boolean
     UserAction:
       type: object
       required:
@@ -8432,11 +9892,12 @@ components:
       properties:
         action:
           type: string
+          enum:
+          - RESTRICT
+          - SUSPEND
+          - RESTORE
         reason:
           type: string
-        until:
-          type: string
-          format: date-time
     RevealRequest:
       type: object
       required:
@@ -8446,6 +9907,9 @@ components:
       properties:
         field:
           type: string
+          enum:
+          - PHONE
+          - EMAIL
         caseId:
           type: string
           format: uuid
@@ -8591,19 +10055,6 @@ components:
           type: object
           additionalProperties: true
       description: The whole record. Fields left out are cleared.
-    Decision:
-      type: object
-      required:
-      - decision
-      - reason
-      properties:
-        decision:
-          type: string
-        reason:
-          type: string
-        expiresAt:
-          type: string
-          format: date-time
     RoleAssignmentWrite:
       type: object
       required:
@@ -8751,6 +10202,10 @@ components:
           type: integer
         isActive:
           type: boolean
+        aliases:
+          type: array
+          items:
+            $ref: '#/components/schemas/AliasWrite'
     SkillWrite:
       type: object
       required:
@@ -8809,6 +10264,25 @@ components:
           format: date-time
         evidenceCount:
           type: integer
+        method:
+          type: string
+        reviewer:
+          type: string
+        reviewerId:
+          type: string
+          format: uuid
+        decisionReason:
+          type: string
+        verifiedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoryEntry'
     EvidenceUrl:
       type: object
       required:
@@ -8828,6 +10302,8 @@ components:
       - status
       - severity
       - dueAt
+      - createdAt
+      - subjectKind
       - subject
       - reports
       - history
@@ -8842,19 +10318,35 @@ components:
         dueAt:
           type: string
           format: date-time
-        assignee:
+        createdAt:
           type: string
+          format: date-time
+        subjectKind:
+          type: string
+          enum:
+          - LISTING
+          - ACCOUNT
         subject:
           $ref: '#/components/schemas/EntityRef'
         reports:
           type: array
           items:
-            $ref: '#/components/schemas/Report'
+            $ref: '#/components/schemas/CaseReport'
         history:
           type: array
           items:
-            type: object
-            additionalProperties: true
+            $ref: '#/components/schemas/HistoryEntry'
+        assignee:
+          type: string
+        assigneeId:
+          type: string
+          format: uuid
+        resolution:
+          type: string
+        subjectType:
+          type: string
+        subjectStatus:
+          type: string
     CaseAction:
       type: object
       required:
@@ -8863,6 +10355,15 @@ components:
       properties:
         action:
           type: string
+          enum:
+          - TAKE
+          - RELEASE
+          - HIDE_LISTING
+          - RESTRICT_USER
+          - SUSPEND_USER
+          - RESOLVE
+          - DISMISS
+          - APPEAL
         reason:
           type: string
         notifyUser:
@@ -8872,6 +10373,7 @@ components:
       required:
       - userId
       - trustTier
+      - status
       - score
       - signals
       properties:
@@ -8880,13 +10382,28 @@ components:
           format: uuid
         trustTier:
           $ref: '#/components/schemas/TrustTier'
+        status:
+          type: string
         score:
           type: integer
         signals:
           type: array
           items:
             type: object
-            additionalProperties: true
+            required:
+            - kind
+            - score
+            - createdAt
+            properties:
+              kind:
+                type: string
+              score:
+                type: integer
+              createdAt:
+                type: string
+                format: date-time
+        displayName:
+          type: string
     AbuseLimit:
       type: object
       required:
@@ -9050,9 +10567,11 @@ components:
         withdrawnAt:
           type: string
           format: date-time
-        propagatedAt:
+        userId:
           type: string
-          format: date-time
+          format: uuid
+        source:
+          type: string
     Template:
       type: object
       required:
@@ -9082,6 +10601,7 @@ components:
     AdminAccount:
       type: object
       required:
+      - id
       - email
       - fullName
       - status
@@ -9096,10 +10616,17 @@ components:
           type: string
         status:
           type: string
+          enum:
+          - INVITED
+          - ACTIVE
+          - DISABLED
         roles:
           type: array
           items:
             $ref: '#/components/schemas/RoleGrant'
+        lastLoginAt:
+          type: string
+          format: date-time
     RoleGrant:
       type: object
       required:
@@ -9107,21 +10634,31 @@ components:
       properties:
         roleKey:
           type: string
+        roleName:
+          type: string
         scopeLocationId:
           type: string
           format: uuid
+        scopeLocationName:
+          type: string
         scopeDepartmentId:
           type: string
           format: uuid
+        scopeDepartmentName:
+          type: string
         expiresAt:
           type: string
           format: date-time
     Role:
       type: object
       required:
+      - id
       - key
       - name
       - permissions
+      - holders
+      - isBuiltIn
+      - isEditable
       properties:
         id:
           type: string
@@ -9134,6 +10671,12 @@ components:
           type: array
           items:
             type: string
+        holders:
+          type: integer
+        isBuiltIn:
+          type: boolean
+        isEditable:
+          type: boolean
     AuditEntry:
       type: object
       required:
@@ -9171,10 +10714,9 @@ components:
       - from
       - to
       - northStar
-      - searchSuccessRate
+      - searches
+      - requests
       - zeroResultQueries
-      - requestAcceptanceRate
-      - retention30Day
       properties:
         from:
           type: string
@@ -9184,13 +10726,28 @@ components:
           format: date
         northStar:
           type: integer
-        searchSuccessRate:
-          type: number
+          description: Searches that led to a listing, plus agreed connections.
+        searches:
+          type: integer
+        requests:
+          type: integer
         zeroResultQueries:
           type: array
           items:
             type: object
-            additionalProperties: true
+            required:
+            - query
+            - count
+            properties:
+              query:
+                type: string
+              count:
+                type: integer
+        searchSuccessRate:
+          type: number
+          description: Searches with a result. Rates are left out when nothing was counted.
+        searchUseRate:
+          type: number
         requestAcceptanceRate:
           type: number
         retention30Day:
@@ -9408,6 +10965,8 @@ components:
         importPayload:
           type: object
           additionalProperties: true
+        business:
+          $ref: '#/components/schemas/BusinessDetails'
     ListingDecision:
       type: object
       required:
@@ -9708,3 +11267,908 @@ components:
                 $ref: '#/components/schemas/EntityType'
         nextCursor:
           type: string
+    HistoryEntry:
+      type: object
+      required:
+      - action
+      - createdAt
+      properties:
+        action:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        actorName:
+          type: string
+        reason:
+          type: string
+    AdminInvite:
+      type: object
+      required:
+      - email
+      - fullName
+      - roles
+      properties:
+        email:
+          type: string
+        fullName:
+          type: string
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoleGrant'
+    AdminChange:
+      type: object
+      properties:
+        fullName:
+          type: string
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoleGrant'
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - DISABLED
+    AdminSetupCode:
+      type: object
+      required:
+      - admin
+      - setupCode
+      - setupExpiresAt
+      properties:
+        admin:
+          $ref: '#/components/schemas/AdminAccount'
+        setupCode:
+          type: string
+          description: Shown once. Works for 48 hours.
+        setupExpiresAt:
+          type: string
+          format: date-time
+    RoleWrite:
+      type: object
+      required:
+      - key
+      - name
+      - permissions
+      properties:
+        key:
+          type: string
+        name:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+    RoleChange:
+      type: object
+      required:
+      - name
+      - permissions
+      properties:
+        name:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+    AdminLocation:
+      type: object
+      required:
+      - id
+      - type
+      - name
+      - isEnabled
+      - children
+      - uses
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/LocationType'
+        name:
+          type: string
+        isEnabled:
+          type: boolean
+        children:
+          type: integer
+        uses:
+          type: integer
+        nameHi:
+          type: string
+        parentId:
+          type: string
+          format: uuid
+        parentName:
+          type: string
+        lgdCode:
+          type: string
+        pincode:
+          type: string
+    AdminCategory:
+      type: object
+      required:
+      - id
+      - kind
+      - slug
+      - name
+      - sortOrder
+      - isActive
+      - aliases
+      - children
+      - uses
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/CategoryKind'
+        slug:
+          type: string
+        name:
+          type: string
+        sortOrder:
+          type: integer
+        isActive:
+          type: boolean
+        aliases:
+          type: array
+          items:
+            $ref: '#/components/schemas/AliasWrite'
+        children:
+          type: integer
+        uses:
+          type: integer
+        nameHi:
+          type: string
+        icon:
+          type: string
+        parentId:
+          type: string
+          format: uuid
+    AdminSkill:
+      type: object
+      required:
+      - id
+      - slug
+      - name
+      - isActive
+      - aliases
+      - uses
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        name:
+          type: string
+        isActive:
+          type: boolean
+        aliases:
+          type: array
+          items:
+            $ref: '#/components/schemas/AliasWrite'
+        uses:
+          type: integer
+        nameHi:
+          type: string
+        categoryId:
+          type: string
+          format: uuid
+        categoryName:
+          type: string
+    SkillMerge:
+      type: object
+      required:
+      - intoId
+      properties:
+        intoId:
+          type: string
+          format: uuid
+    DataSourceChange:
+      type: object
+      required:
+      - name
+      - permittedUse
+      - isActive
+      properties:
+        name:
+          type: string
+        permittedUse:
+          type: string
+        isActive:
+          type: boolean
+        url:
+          type: string
+          format: uri
+        reviewIntervalDays:
+          type: integer
+    BusinessDetails:
+      type: object
+      required:
+      - branches
+      - services
+      - hours
+      properties:
+        branches:
+          type: array
+          items:
+            type: object
+            required:
+            - name
+            - locationId
+            properties:
+              name:
+                type: string
+              locationId:
+                type: string
+                format: uuid
+              id:
+                type: string
+                format: uuid
+              locationName:
+                type: string
+              addressLine:
+                type: string
+        services:
+          type: array
+          items:
+            type: object
+            required:
+            - name
+            properties:
+              name:
+                type: string
+              id:
+                type: string
+                format: uuid
+              nameHi:
+                type: string
+              priceMinPaise:
+                type: integer
+              priceMaxPaise:
+                type: integer
+              isActive:
+                type: boolean
+        hours:
+          type: array
+          items:
+            type: object
+            required:
+            - dayOfWeek
+            - opensMinute
+            - closesMinute
+            properties:
+              dayOfWeek:
+                type: integer
+                description: 0 is Sunday.
+              opensMinute:
+                type: integer
+              closesMinute:
+                type: integer
+                description: More than 1440 when it closes after midnight.
+    AdminUserDetail:
+      type: object
+      required:
+      - id
+      - status
+      - trustTier
+      - createdAt
+      - openReports
+      - profiles
+      - openCases
+      - history
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        phoneMasked:
+          type: string
+        status:
+          type: string
+        trustTier:
+          $ref: '#/components/schemas/TrustTier'
+        createdAt:
+          type: string
+          format: date-time
+        openReports:
+          type: integer
+        hasEmail:
+          type: boolean
+        profiles:
+          type: array
+          items:
+            type: object
+            required:
+            - id
+            - type
+            - displayName
+            - status
+            properties:
+              id:
+                type: string
+                format: uuid
+              type:
+                type: string
+              displayName:
+                type: string
+              status:
+                $ref: '#/components/schemas/EntityStatus'
+        openCases:
+          type: array
+          items:
+            type: object
+            required:
+            - kind
+            - id
+            - isMine
+            properties:
+              kind:
+                type: string
+                enum:
+                - MODERATION
+                - PRIVACY
+                - VERIFICATION
+              id:
+                type: string
+                format: uuid
+              isMine:
+                type: boolean
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoryEntry'
+    TrustChange:
+      type: object
+      required:
+      - trustTier
+      - reason
+      properties:
+        trustTier:
+          $ref: '#/components/schemas/TrustTier'
+        reason:
+          type: string
+    CaseReport:
+      type: object
+      required:
+      - id
+      - reason
+      - status
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        reason:
+          $ref: '#/components/schemas/ReportReason'
+        status:
+          $ref: '#/components/schemas/CaseStatus'
+        createdAt:
+          type: string
+          format: date-time
+        details:
+          type: string
+        message:
+          type: string
+          description: The reported message only.
+    CaseCreate:
+      type: object
+      required:
+      - severity
+      - reason
+      - details
+      properties:
+        severity:
+          $ref: '#/components/schemas/CaseSeverity'
+        reason:
+          $ref: '#/components/schemas/ReportReason'
+        details:
+          type: string
+        userId:
+          type: string
+          format: uuid
+        entityId:
+          type: string
+          format: uuid
+      description: Names one account or one listing.
+    VerificationCreate:
+      type: object
+      required:
+      - entityId
+      - type
+      - scope
+      properties:
+        entityId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+          - BUSINESS
+          - CREDENTIAL
+        scope:
+          type: string
+    VerificationDecision:
+      type: object
+      required:
+      - decision
+      - reason
+      properties:
+        decision:
+          type: string
+          enum:
+          - TAKE
+          - VERIFY
+          - REJECT
+          - REVOKE
+        reason:
+          type: string
+        method:
+          type: string
+          description: Required for VERIFY.
+        expiresAt:
+          type: string
+          format: date-time
+    AdminClaim:
+      type: object
+      required:
+      - id
+      - organizationId
+      - organizationName
+      - claimantId
+      - status
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        organizationId:
+          type: string
+          format: uuid
+        organizationName:
+          type: string
+        claimantId:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/ReviewStatus'
+        createdAt:
+          type: string
+          format: date-time
+        claimantName:
+          type: string
+        decisionNote:
+          type: string
+    ClaimDecision:
+      type: object
+      required:
+      - decision
+      - reason
+      properties:
+        decision:
+          type: string
+          enum:
+          - APPROVE
+          - REJECT
+        reason:
+          type: string
+    AdminPrivacyRequest:
+      type: object
+      required:
+      - id
+      - type
+      - status
+      - createdAt
+      - dueAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/PrivacyRequestType'
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        dueAt:
+          type: string
+          format: date-time
+        details:
+          type: string
+        userId:
+          type: string
+          format: uuid
+        userName:
+          type: string
+        assignee:
+          type: string
+        assigneeId:
+          type: string
+          format: uuid
+        resolution:
+          type: string
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoryEntry'
+    AdminPrivacyCreate:
+      type: object
+      required:
+      - type
+      - details
+      properties:
+        type:
+          $ref: '#/components/schemas/PrivacyRequestType'
+        details:
+          type: string
+        userId:
+          type: string
+          format: uuid
+    PrivacyDecision:
+      type: object
+      required:
+      - decision
+      - reason
+      properties:
+        decision:
+          type: string
+          enum:
+          - TAKE
+          - IDENTITY_CONFIRMED
+          - COMPLETE
+          - REJECT
+        reason:
+          type: string
+    AdminPage:
+      type: object
+      required:
+      - slug
+      - locale
+      - title
+      - body
+      - isPublished
+      - updatedAt
+      properties:
+        slug:
+          type: string
+        locale:
+          type: string
+          enum:
+          - en
+          - hi
+        title:
+          type: string
+        body:
+          type: string
+        isPublished:
+          type: boolean
+        updatedAt:
+          type: string
+          format: date-time
+    AdminPageWrite:
+      type: object
+      required:
+      - locale
+      - title
+      - body
+      - isPublished
+      properties:
+        locale:
+          type: string
+          enum:
+          - en
+          - hi
+        title:
+          type: string
+        body:
+          type: string
+        isPublished:
+          type: boolean
+    AdminPolicy:
+      type: object
+      required:
+      - id
+      - key
+      - version
+      - locale
+      - body
+      - effectiveAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        key:
+          type: string
+        version:
+          type: string
+        locale:
+          type: string
+        body:
+          type: string
+        effectiveAt:
+          type: string
+          format: date-time
+    PolicyWrite:
+      type: object
+      required:
+      - key
+      - version
+      - locale
+      - body
+      - effectiveAt
+      properties:
+        key:
+          type: string
+          enum:
+          - privacy-notice
+          - terms
+        version:
+          type: string
+        locale:
+          type: string
+          enum:
+          - en
+          - hi
+        body:
+          type: string
+        effectiveAt:
+          type: string
+          format: date-time
+    AdminCommunity:
+      type: object
+      required:
+      - id
+      - name
+      - kind
+      - ownerId
+      - ownerName
+      - status
+      - memberCount
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        kind:
+          type: string
+        ownerId:
+          type: string
+          format: uuid
+        ownerName:
+          type: string
+        status:
+          $ref: '#/components/schemas/EntityStatus'
+        memberCount:
+          type: integer
+        description:
+          type: string
+        locationId:
+          type: string
+          format: uuid
+        locationName:
+          type: string
+    AdminCommunityDetail:
+      type: object
+      required:
+      - id
+      - name
+      - kind
+      - ownerId
+      - ownerName
+      - status
+      - memberCount
+      - members
+      - history
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        kind:
+          type: string
+        ownerId:
+          type: string
+          format: uuid
+        ownerName:
+          type: string
+        status:
+          $ref: '#/components/schemas/EntityStatus'
+        memberCount:
+          type: integer
+        description:
+          type: string
+        locationId:
+          type: string
+          format: uuid
+        locationName:
+          type: string
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/CommunityMember'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoryEntry'
+    CommunityWrite:
+      type: object
+      required:
+      - name
+      - kind
+      - ownerId
+      - status
+      properties:
+        name:
+          type: string
+        kind:
+          type: string
+          enum:
+          - HOUSING_SOCIETY
+          - ASSOCIATION
+          - ALUMNI
+          - VILLAGE
+          - ORGANIZATION
+          - OTHER
+        ownerId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - DRAFT
+          - PUBLISHED
+          - SUSPENDED
+          - REMOVED
+        description:
+          type: string
+        locationId:
+          type: string
+          format: uuid
+    CommunityMemberChange:
+      type: object
+      required:
+      - role
+      - status
+      properties:
+        role:
+          type: string
+          enum:
+          - member
+          - administrator
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - REMOVED
+    PlanChange:
+      type: object
+      required:
+      - name
+      - pricePaise
+      - interval
+      - features
+      - isActive
+      properties:
+        name:
+          type: string
+        pricePaise:
+          type: integer
+        interval:
+          type: string
+          enum:
+          - MONTH
+          - YEAR
+        features:
+          type: array
+          items:
+            type: string
+        isActive:
+          type: boolean
+    PlanWrite:
+      type: object
+      required:
+      - key
+      - name
+      - pricePaise
+      - interval
+      - features
+      - isActive
+      properties:
+        key:
+          type: string
+        name:
+          type: string
+        pricePaise:
+          type: integer
+        interval:
+          type: string
+          enum:
+          - MONTH
+          - YEAR
+        features:
+          type: array
+          items:
+            type: string
+        isActive:
+          type: boolean
+    AdminPlan:
+      type: object
+      required:
+      - id
+      - key
+      - name
+      - pricePaise
+      - interval
+      - features
+      - isActive
+      properties:
+        id:
+          type: string
+          format: uuid
+        key:
+          type: string
+        name:
+          type: string
+        pricePaise:
+          type: integer
+        interval:
+          type: string
+        features:
+          type: array
+          items:
+            type: string
+        isActive:
+          type: boolean
+        subscriptions:
+          type: integer
+    AdminSubscription:
+      type: object
+      required:
+      - id
+      - plan
+      - holder
+      - status
+      - currentPeriodEnd
+      - payments
+      properties:
+        id:
+          type: string
+          format: uuid
+        plan:
+          $ref: '#/components/schemas/AdminPlan'
+        holder:
+          type: string
+        status:
+          type: string
+        currentPeriodEnd:
+          type: string
+          format: date-time
+        payments:
+          type: array
+          items:
+            type: object
+            required:
+            - id
+            - amountPaise
+            - status
+            properties:
+              id:
+                type: string
+                format: uuid
+              amountPaise:
+                type: integer
+              status:
+                type: string
+              invoiceNumber:
+                type: string
+              paidAt:
+                type: string
+                format: date-time

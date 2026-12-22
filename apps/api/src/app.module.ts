@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { AccessController } from './admin/access.controller.js';
+import { AccessService } from './admin/access.service.js';
 import { AdminAuthService } from './admin/admin-auth.service.js';
 import { AdminListingService } from './admin/admin-listing.service.js';
 import {
@@ -8,9 +10,18 @@ import {
   AdminController,
 } from './admin/admin.controller.js';
 import { AdminResponsibilityService } from './admin/admin-responsibility.service.js';
+import { AdminTaxonomyService } from './admin/admin-taxonomy.service.js';
+import { CatalogController } from './admin/catalog.controller.js';
+import { ContentService } from './admin/content.service.js';
 import { DataSourceService } from './admin/data-source.service.js';
 import { ImportService } from './admin/import.service.js';
+import { GrowthService } from './admin/growth.service.js';
+import { ModerationService } from './admin/moderation.service.js';
 import { OverviewService } from './admin/overview.service.js';
+import { PeopleController } from './admin/people.controller.js';
+import { PeopleService } from './admin/people.service.js';
+import { PrivacyService } from './admin/privacy.service.js';
+import { VerificationService } from './admin/verification.service.js';
 import { CursorService } from './common/cursor.js';
 import { ProblemFilter } from './common/problem.filter.js';
 import { ClientThrottlerGuard } from './common/client-throttler.guard.js';
@@ -47,6 +58,9 @@ class ConfigModule {}
     PublicController,
     AdminAuthController,
     AdminController,
+    AccessController,
+    CatalogController,
+    PeopleController,
     HealthController,
   ],
   providers: [
@@ -64,6 +78,14 @@ class ConfigModule {}
     DataSourceService,
     ImportService,
     OverviewService,
+    AccessService,
+    AdminTaxonomyService,
+    ContentService,
+    GrowthService,
+    ModerationService,
+    PeopleService,
+    PrivacyService,
+    VerificationService,
     { provide: APP_GUARD, useClass: ClientThrottlerGuard },
     { provide: APP_FILTER, useClass: ProblemFilter },
   ],
