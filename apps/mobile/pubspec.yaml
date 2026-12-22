@@ -34,3 +34,16 @@ flutter:
   uses-material-design: true
   generate: true
 
+  assets:
+    - assets/fonts/OFL.txt
+
+  # Mukta covers Latin and Devanagari, so both languages look the same on every phone.
+  fonts:
+    - family: Mukta
+      fonts:
+        - asset: assets/fonts/Mukta-Regular.ttf
+        - asset: assets/fonts/Mukta-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Mukta-Bold.ttf
+          weight: 700
+

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:digitaldirectory/core/config.dart';
 import 'package:digitaldirectory/core/emergency_bundle.dart';
 import 'package:digitaldirectory/core/models.dart';
+import 'package:digitaldirectory/core/suggestions.dart';
 import 'package:digitaldirectory/core/version.dart';
 import 'package:digitaldirectory/widgets/listing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,6 +40,21 @@ void main() {
         }
       },
     );
+  });
+
+  test('matches typed text with the start of a word in either language', () {
+    final categories = [
+      for (final c in recorded['/categories?BUSINESS']['items'] as List)
+        Category.fromJson(c as Json),
+    ];
+    List<String> match(String typed) => [
+      for (final c in matchCategories(categories, typed)) c.slug,
+    ];
+    expect(match(' plumb'), ['plumber']);
+    expect(match('tuition'), ['education']);
+    expect(match('प्लम्ब'), ['plumber']);
+    expect(match('lumber'), isEmpty);
+    expect(match('  '), isEmpty);
   });
 
   test('compares versions as numbers', () {

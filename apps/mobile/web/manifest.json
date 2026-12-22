@@ -1,11 +1,11 @@
 {
-    "name": "digitaldirectory",
-    "short_name": "digitaldirectory",
+    "name": "Digital Directory",
+    "short_name": "Directory",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#142D38",
+    "theme_color": "#142D38",
+    "description": "Public services, offices and businesses near you",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -82,6 +82,12 @@ cd ../mobile && flutter analyze && flutter test
 5. Set `FIELD_ENCRYPTION_KEY` (`openssl rand -base64 32`; losing it means inviting every administrator again), `CURSOR_SECRET`, `CHANNEL_HASH_KEY`, `GRIEVANCE_CONTACT` and `TRUST_PROXY_HOPS` on the server.
 6. Serve the admin portal over HTTPS only, with `API_BASE_URL` pointing at the API.
 
+## Change the look of the app
+
+- **Colours, type and corner radius:** `apps/mobile/lib/app/theme.dart`. Shared pieces such as tiles, rows and headers are in `apps/mobile/lib/widgets/layout.dart`. Green marks public offices and duties, blue marks businesses, and amber marks emergencies and warnings.
+- **Font:** Mukta, for English and Hindi, in `apps/mobile/assets/fonts` under the SIL Open Font License.
+- **App icon:** edit `apps/mobile/tool/icons/mark.svg` and run `node tool/icons/render.js` (needs Playwright). Repeat a change of shape in `AppMark` (`layout.dart`) and in Android's `ic_launcher_foreground.xml`.
+
 ## Change the pilot district or application ID
 
 - **District:** edit `data/official/locations.json` and run the seed. The app reads the live districts from the server.
