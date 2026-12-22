@@ -1,0 +1,27 @@
+{
+  "name": "public-data-scraper",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Collects public directory data from official websites and open datasets into review-ready import files.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "collect": "node src/cli.ts",
+    "businesses": "node src/businesses-cli.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test 'test/*.test.ts'"
+  },
+  "dependencies": {
+    "@duckdb/node-api": "^2.0.1-r.2",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "cheerio": "^1.2.0",
+    "robots-parser": "^3.1.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "note": "Overture basic_category to the app's business category. A type that is in neither list is left out and counted, so new types are noticed.",
+  "categories": {
+    "health": ["hospital", "health_care", "dental_clinic", "outpatient_care_facility", "specialized_health_care", "physical_medicine_and_rehabilitation", "surgery", "primary_care_or_general_clinic", "vision_or_eye_care_clinic", "medical_service", "behavioral_or_mental_health_clinic", "reproductive_perinatal_and_womens_care", "senior_living_facility", "wellness_service", "complementary_and_alternative_medicine", "pediatric_clinic", "specialized_medical_facility"],
+    "pharmacy": ["pharmacy_and_drug_store"],
+    "diagnostics": ["diagnostics_imaging_or_lab_service"],
+    "school-college": ["place_of_learning", "college_university", "high_school", "middle_school", "elementary_school", "preschool", "research_institute", "education"],
+    "education": ["specialty_school", "tutoring_service", "educational_service"],
+    "food": ["restaurant", "casual_eatery", "fast_food_restaurant", "cafe", "food_and_drink", "bar", "coffee_shop", "bakery", "food_service", "juice_bar", "beverage_shop", "non_alcoholic_beverage_venue", "smoothie_juice_bar", "food_truck_stand", "brewery", "lounge"],
+    "grocery": ["food_and_beverage_store", "convenience_store", "farmers_market", "grocery_store"],
+    "stay": ["hotel", "lodging", "resort", "inn", "bed_and_breakfast"],
+    "travel": ["travel_service", "travel_and_transportation", "taxi_or_ride_share_service", "shipping_or_delivery_service", "ground_transport_facility_or_service"],
+    "banking": ["bank_or_credit_union", "financial_service", "insurance_agency"],
+    "events": ["event_or_party_service", "event_venue", "event_space"],
+    "vehicle-repair": ["automotive_service", "vehicle_service", "vehicle_parts_store"],
+    "vehicle-sales": ["auto_dealer", "vehicle_dealer"],
+    "fuel": ["gas_station", "natural_gas_utility_provider", "ev_charging_station", "fueling_station"],
+    "shops": ["shopping", "fashion_and_apparel_store", "electronics_store", "hardware_home_and_garden_store", "specialty_store", "sporting_goods_store", "shopping_mall", "books_music_and_video_store", "flowers_and_gifts_store", "warehouse_club_store", "animal_and_pet_store", "department_store", "wholesaler", "second_hand_store", "discount_store", "office_supply_store", "toys_and_games_store", "supplier_or_distributor", "arts_crafts_and_hobby_store", "musical_instrument_and_pro_audio_store", "personal_care_and_beauty_store"],
+    "beauty-fitness": ["personal_or_beauty_service", "gym", "fitness_studio", "sport_or_fitness_facility", "hair_salon", "beauty_salon", "spa", "martial_arts_club", "yoga_studio", "sport_or_recreation_club", "sports_and_recreation"],
+    "repair-services": ["home_service", "laundry_service"],
+    "": ["professional_service", "technical_service", "corporate_or_business_office", "manufacturer", "printing_service", "media_service", "design_service", "building_or_construction_service", "real_estate_service", "b2b_service", "b2b_industrial_and_machine_service", "b2b_office_and_professional_service", "b2b_energy_and_utility_service", "telecommunications_service", "attorney_or_law_firm", "legal_service", "movie_theater", "animal_or_pet_service", "environmental_or_ecological_service", "farm", "b2b_agricultural_service", "arts_and_entertainment", "software_development", "employment_agency", "veterinarian", "accountant_or_bookkeeper", "photography_service", "storage_facility", "industrial_company", "community_center", "art_gallery", "performing_arts_venue", "entertainment_venue", "gaming_venue", "nightlife_venue", "music_venue", "b2b_transportation_and_storage_service", "agricultural_service", "rental_service", "security_service", "b2b_science_and_technology_service", "recreational_equipment_rental", "dance_club", "comedy_club", "sport_court", "air_transport_facility_or_service", "family_service"]
+  },
+  "leftOut": {
+    "Government offices, police and fire stations, which must come from official sources": ["government_office", "police_station", "fire_station", "courthouse", "community_and_government", "post_office", "embassy", "military_site", "jail_or_prison", "water_utility_provider", "electric_utility_provider", "public_utility_provider"],
+    "Places of worship, sights, transport and other places that are not businesses": ["hindu_place_of_worship", "muslim_place_of_worship", "christian_place_of_worship", "buddhist_place_of_worship", "jain_place_of_worship", "sikh_place_of_worship", "place_of_worship", "religious_organization", "historic_site", "monument", "fort", "castle", "museum", "park", "nature_reserve", "waterfall", "bridge", "campus_building", "library", "train_station", "bus_station", "airport", "public_transit_facility_or_service", "atm", "civic_organization", "political_organization", "social_or_community_service", "social_club", "recreational_trail_or_path", "body_of_water", "geographic_entities", "public_plaza", "cemetery", "sport_stadium", "stadium_arena", "parking", "river", "lake", "beach", "mountain", "island", "cultural_and_historic", "memorial_site", "zoo", "aquarium", "garden", "playground", "sport_league", "sport_team", "public_fountain", "canal", "labor_union", "astrological_advising"],
+    "Homes": ["private_lodging", "apartment_building", "housing", "residential_building", "home"]
+  }
+}
