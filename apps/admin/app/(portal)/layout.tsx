@@ -22,6 +22,11 @@ const GROUPS = [
         permission: 'verification.review',
       },
       {
+        href: '/business-changes',
+        label: 'Changes by owners',
+        permission: 'listing.publish',
+      },
+      {
         href: '/privacy',
         label: 'Privacy requests',
         permission: 'privacy.manage',

@@ -964,7 +964,7 @@ paths:
       summary: Create a business listing
       operationId: postBusinesses
       description: Signed-in account with a verified phone and adult declaration (trust tier NEWLY_VERIFIED or ESTABLISHED).
-        Starts as PENDING_REVIEW.
+        Starts as PENDING_REVIEW. The sender becomes its owner.
       x-phase: P0
       security:
       - userAuth: []
@@ -980,7 +980,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/EntityDetail'
+                $ref: '#/components/schemas/OwnBusiness'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -1209,6 +1209,7 @@ paths:
       summary: Claim business listing
       operationId: postBusinessesClaim
       description: Signed-in account with a verified phone and adult declaration (trust tier NEWLY_VERIFIED or ESTABLISHED).
+        Gives no access before an officer decides.
       x-phase: P0
       security:
       - userAuth: []
@@ -1235,6 +1236,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /businesses/mine:
     get:
       tags:
@@ -1258,7 +1261,7 @@ paths:
                   items:
                     type: array
                     items:
-                      $ref: '#/components/schemas/EntitySummary'
+                      $ref: '#/components/schemas/MyBusiness'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '429':
@@ -1291,13 +1294,171 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /businesses/claims/{id}/withdraw:
+    post:
+      tags:
+      - Businesses
+      summary: Withdraw my claim
+      operationId: postBusinessesClaimsByIdWithdraw
+      description: Any signed-in account.
+      x-phase: P0
+      security:
+      - userAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClaimStatus'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /businesses/invites:
+    get:
+      tags:
+      - Businesses
+      summary: Invitations to help run a business
+      operationId: getBusinessesInvites
+      description: Any signed-in account.
+      x-phase: P0
+      security:
+      - userAuth: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/BusinessInvite'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /businesses/invites/{id}/accept:
+    post:
+      tags:
+      - Businesses
+      summary: Accept an invitation
+      operationId: postBusinessesInvitesByIdAccept
+      description: Signed-in account with a verified phone and adult declaration (trust tier NEWLY_VERIFIED or ESTABLISHED).
+      x-phase: P0
+      security:
+      - userAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Done
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /businesses/invites/{id}/decline:
+    post:
+      tags:
+      - Businesses
+      summary: Decline an invitation
+      operationId: postBusinessesInvitesByIdDecline
+      description: Any signed-in account.
+      x-phase: P0
+      security:
+      - userAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Done
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /businesses/{id}:
+    get:
+      tags:
+      - Businesses
+      summary: My business, as its people see it
+      operationId: getBusinessesById
+      description: Active representative of this business.
+      x-phase: P0
+      security:
+      - userAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnBusiness'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
     patch:
       tags:
       - Businesses
       summary: Update own business
       operationId: patchBusinessesById
-      description: Active representative of this business. Name, category and phone changes go back to review.
+      description: Owner or manager. On a public listing, a new name, category, website, phone or email waits for
+        a check while the old one stays public. The rest changes at once.
       x-phase: P0
       security:
       - userAuth: []
@@ -1320,7 +1481,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/EntityDetail'
+                $ref: '#/components/schemas/OwnBusiness'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -1339,7 +1500,7 @@ paths:
       - Businesses
       summary: Add a branch
       operationId: postBusinessesByIdBranches
-      description: Active representative of this business.
+      description: Owner or manager.
       x-phase: P0
       security:
       - userAuth: []
@@ -1355,7 +1516,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Branch'
+              $ref: '#/components/schemas/BranchWrite'
       responses:
         '201':
           description: OK
@@ -1381,7 +1542,7 @@ paths:
       - Businesses
       summary: Update a branch
       operationId: patchBusinessesByIdBranchesByBranchId
-      description: Active representative of this business.
+      description: Owner or manager.
       x-phase: P0
       security:
       - userAuth: []
@@ -1403,7 +1564,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Branch'
+              $ref: '#/components/schemas/BranchWrite'
       responses:
         '200':
           description: OK
@@ -1428,7 +1589,7 @@ paths:
       - Businesses
       summary: Remove a branch
       operationId: deleteBusinessesByIdBranchesByBranchId
-      description: Active representative of this business.
+      description: Owner or manager.
       x-phase: P0
       security:
       - userAuth: []
@@ -1458,13 +1619,15 @@ paths:
           $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /businesses/{id}/members:
     get:
       tags:
       - Businesses
       summary: List representatives
       operationId: getBusinessesByIdMembers
-      description: Active representative of this business.
+      description: Active representative of this business. Open invitations are in the list, with status INVITED.
       x-phase: P0
       security:
       - userAuth: []
@@ -1475,8 +1638,6 @@ paths:
         schema:
           type: string
           format: uuid
-      - $ref: '#/components/parameters/Cursor'
-      - $ref: '#/components/parameters/Limit'
       responses:
         '200':
           description: OK
@@ -1491,8 +1652,6 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/Member'
-                  nextCursor:
-                    type: string
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -1508,7 +1667,7 @@ paths:
       - Businesses
       summary: Invite a representative
       operationId: postBusinessesByIdMembers
-      description: Active representative of this business. Owner only.
+      description: Owner only. The answer never says whether the number has an account.
       x-phase: P0
       security:
       - userAuth: []
@@ -1550,7 +1709,7 @@ paths:
       - Businesses
       summary: Remove a representative
       operationId: deleteBusinessesByIdMembersByMemberId
-      description: Active representative of this business. The last owner cannot be removed.
+      description: Owner, or the person themselves. Also takes back an invitation. The last owner cannot be removed.
       x-phase: P0
       security:
       - userAuth: []
@@ -1580,13 +1739,15 @@ paths:
           $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /businesses/{id}/enquiries:
     get:
       tags:
       - Businesses
       summary: Customer enquiries
       operationId: getBusinessesByIdEnquiries
-      description: Active representative of this business.
+      description: Active representative of this business. Last written first.
       x-phase: P0
       security:
       - userAuth: []
@@ -1625,13 +1786,135 @@ paths:
           $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /businesses/{id}/enquiries/{enquiryId}:
+    get:
+      tags:
+      - Businesses
+      summary: One enquiry
+      operationId: getBusinessesByIdEnquiriesByEnquiryId
+      description: Active representative of this business.
+      x-phase: P0
+      security:
+      - userAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: enquiryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactRequest'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /businesses/{id}/enquiries/{enquiryId}/close:
+    post:
+      tags:
+      - Businesses
+      summary: Close the conversation
+      operationId: postBusinessesByIdEnquiriesByEnquiryIdClose
+      description: Active representative of this business. The customer waits 30 days before writing again.
+      x-phase: P0
+      security:
+      - userAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: enquiryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactRequest'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /businesses/{id}/enquiries/{enquiryId}/reveal-phone:
+    post:
+      tags:
+      - Businesses
+      summary: See the customer's number
+      operationId: postBusinessesByIdEnquiriesByEnquiryIdRevealPhone
+      description: Active representative of this business. Only while the customer shares it. Each look is recorded.
+      x-phase: P0
+      security:
+      - userAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: enquiryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevealedChannel'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /businesses/{id}/stats:
     get:
       tags:
       - Businesses
       summary: Aggregated views and enquiries
       operationId: getBusinessesByIdStats
-      description: Active representative of this business. Counts below 5 are hidden.
+      description: Owner or manager. The last 30 days unless named. A count below 5 is left out.
       x-phase: P0
       security:
       - userAuth: []
@@ -1929,6 +2212,83 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /contact-requests/{id}/phone:
+    put:
+      tags:
+      - Contact requests and connections
+      summary: Share my number with this business
+      operationId: putContactRequestsByIdPhone
+      description: The customer who wrote. Shares the sign-in number until the customer stops or the conversation
+        ends.
+      x-phase: P0
+      security:
+      - userAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - policyVersion
+              properties:
+                policyVersion:
+                  type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactRequest'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    delete:
+      tags:
+      - Contact requests and connections
+      summary: Stop sharing my number
+      operationId: deleteContactRequestsByIdPhone
+      description: The customer who wrote.
+      x-phase: P0
+      security:
+      - userAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Done
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/TooManyRequests'
   /contacts:
@@ -2446,7 +2806,8 @@ paths:
       - Consent, verification and safety
       summary: Submit verification
       operationId: postVerificationSubmit
-      description: Any signed-in account.
+      description: Signed-in account with a verified phone and adult declaration (trust tier NEWLY_VERIFIED or ESTABLISHED).
+        For the own profile, or a business this person owns.
       x-phase: P0
       security:
       - userAuth: []
@@ -2473,6 +2834,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /verification:
     get:
       tags:
@@ -4322,6 +4685,43 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /admin/business-claims/{id}/evidence:
+    get:
+      tags:
+      - 'Admin: people, trust and privacy'
+      summary: What the claimant sent
+      operationId: getAdminBusinessClaimsByIdEvidence
+      description: Admin session with permission verification.review. Only while the claim is open. Each view is logged.
+      x-phase: P0
+      x-permission: verification.review
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evidence'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /admin/business-claims/{id}/decision:
     post:
       tags:
@@ -4353,6 +4753,83 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AdminClaim'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /admin/business-changes:
+    get:
+      tags:
+      - 'Admin: people, trust and privacy'
+      summary: Changes by owners that wait for a check
+      operationId: getAdminBusinessChanges
+      description: Admin session with permission listing.publish.
+      x-phase: P0
+      x-permission: listing.publish
+      security:
+      - adminAuth: []
+      parameters:
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/BusinessChange'
+                  nextCursor:
+                    type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /admin/business-changes/{id}/decision:
+    post:
+      tags:
+      - 'Admin: people, trust and privacy'
+      summary: Decide a change
+      operationId: postAdminBusinessChangesByIdDecision
+      description: Admin session with permission listing.publish.
+      x-phase: P0
+      x-permission: listing.publish
+      security:
+      - adminAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BusinessChangeDecision'
+      responses:
+        '204':
+          description: Done
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -5731,7 +6208,8 @@ paths:
       - 'Admin: people, trust and privacy'
       summary: View evidence
       operationId: getAdminVerificationsByIdEvidence
-      description: Admin session with permission verification.review. Links last 5 minutes. Each view is logged.
+      description: Admin session with permission verification.review. Only for the officer who took the record, while
+        it is open. Each view is logged.
       x-phase: P0
       x-permission: verification.review
       security:
@@ -5749,14 +6227,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                required:
-                - items
-                properties:
-                  items:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/EvidenceUrl'
+                $ref: '#/components/schemas/Evidence'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -5767,6 +6238,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /admin/verifications/{id}/decision:
     post:
       tags:
@@ -8412,6 +8885,8 @@ components:
           type: number
         isPrimary:
           type: boolean
+        locationName:
+          type: string
     SearchResult:
       type: object
       required:
@@ -8810,14 +9285,15 @@ components:
           description: E.164 format
         publicEmail:
           type: string
+        addressLine:
+          type: string
     BusinessUpdate:
       type: object
+      description: A field left out stays as it is. An empty text clears it.
       properties:
         name:
           type: string
         nameHi:
-          type: string
-        summary:
           type: string
         categoryIds:
           type: array
@@ -8826,23 +9302,218 @@ components:
             format: uuid
         website:
           type: string
-          format: uri
-        isAppointmentOnly:
-          type: boolean
         publicPhone:
           type: string
-          pattern: ^\+[1-9]\d{7,14}$
-          description: E.164 format
         publicEmail:
           type: string
+        summary:
+          type: string
+        isAppointmentOnly:
+          type: boolean
         services:
           type: array
           items:
-            $ref: '#/components/schemas/Service'
+            type: object
+            required:
+            - name
+            properties:
+              name:
+                type: string
+              id:
+                type: string
+                format: uuid
+              nameHi:
+                type: string
+              priceMinPaise:
+                type: integer
+              priceMaxPaise:
+                type: integer
+              isActive:
+                type: boolean
+        hours:
+          type: array
+          items:
+            type: object
+            required:
+            - dayOfWeek
+            - opensMinute
+            - closesMinute
+            properties:
+              dayOfWeek:
+                type: integer
+                description: 0 is Sunday.
+              opensMinute:
+                type: integer
+              closesMinute:
+                type: integer
+                description: More than 1440 when it closes after midnight.
+    BranchWrite:
+      type: object
+      required:
+      - name
+      - locationId
+      properties:
+        name:
+          type: string
+        locationId:
+          type: string
+          format: uuid
+        addressLine:
+          type: string
+        isPrimary:
+          type: boolean
+    OwnBusiness:
+      type: object
+      required:
+      - id
+      - status
+      - role
+      - name
+      - nameHi
+      - categoryIds
+      - website
+      - publicPhone
+      - publicEmail
+      - summary
+      - isAppointmentOnly
+      - services
+      - hours
+      - branches
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/EntityStatus'
+        role:
+          $ref: '#/components/schemas/BusinessRole'
+        name:
+          type: string
+        nameHi:
+          type: string
+        categoryIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        website:
+          type: string
+        publicPhone:
+          type: string
+        publicEmail:
+          type: string
+        summary:
+          type: string
+        location:
+          $ref: '#/components/schemas/LocationRef'
+        isAppointmentOnly:
+          type: boolean
+        services:
+          type: array
+          items:
+            type: object
+            required:
+            - name
+            properties:
+              name:
+                type: string
+              id:
+                type: string
+                format: uuid
+              nameHi:
+                type: string
+              priceMinPaise:
+                type: integer
+              priceMaxPaise:
+                type: integer
+              isActive:
+                type: boolean
         hours:
           type: array
           items:
             $ref: '#/components/schemas/Hours'
+        branches:
+          type: array
+          items:
+            $ref: '#/components/schemas/Branch'
+        pendingChange:
+          $ref: '#/components/schemas/ReviewedFields'
+        returnedBecause:
+          type: string
+          description: Why our team sent a new listing back.
+    MyBusiness:
+      type: object
+      required:
+      - id
+      - displayName
+      - status
+      - role
+      - hasPendingChange
+      - newEnquiries
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        displayNameHi:
+          type: string
+        status:
+          $ref: '#/components/schemas/EntityStatus'
+        role:
+          $ref: '#/components/schemas/BusinessRole'
+        hasPendingChange:
+          type: boolean
+        newEnquiries:
+          type: integer
+    BusinessRole:
+      type: string
+      enum:
+      - OWNER
+      - MANAGER
+      - STAFF
+      description: Staff only answer customers. Managers also change the listing. Owners also choose the team.
+    BusinessInvite:
+      type: object
+      required:
+      - id
+      - organizationId
+      - businessName
+      - role
+      - expiresAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        organizationId:
+          type: string
+          format: uuid
+        businessName:
+          type: string
+        role:
+          $ref: '#/components/schemas/BusinessRole'
+        expiresAt:
+          type: string
+          format: date-time
+    ReviewedFields:
+      type: object
+      description: What customers trust a listing for. An empty text means none.
+      properties:
+        name:
+          type: string
+        nameHi:
+          type: string
+        categoryIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        website:
+          type: string
+        publicPhone:
+          type: string
+        publicEmail:
+          type: string
     BusinessClaim:
       type: object
       required:
@@ -8854,13 +9525,18 @@ components:
           format: uuid
         method:
           type: string
-        evidenceAssetIds:
-          type: array
-          items:
-            type: string
-            format: uuid
+          enum:
+          - PUBLIC_PHONE
+          - REGISTRATION
+          - OTHER
+          description: 'PUBLIC_PHONE: call the number on the listing. REGISTRATION: look up the number in reference.
+            OTHER: see note.'
+        reference:
+          type: string
+          maxLength: 100
         note:
           type: string
+          maxLength: 1000
     ClaimStatus:
       type: object
       required:
@@ -8868,6 +9544,7 @@ components:
       - organizationId
       - status
       - createdAt
+      - businessName
       properties:
         id:
           type: string
@@ -8882,6 +9559,8 @@ components:
         createdAt:
           type: string
           format: date-time
+        businessName:
+          type: string
     Member:
       type: object
       required:
@@ -8889,16 +9568,23 @@ components:
       - displayName
       - role
       - status
+      - isMe
       properties:
         id:
           type: string
           format: uuid
         displayName:
           type: string
+          description: The end of the phone number when the person has no profile.
         role:
-          type: string
+          $ref: '#/components/schemas/BusinessRole'
         status:
           type: string
+          enum:
+          - ACTIVE
+          - INVITED
+        isMe:
+          type: boolean
     MemberInvite:
       type: object
       required:
@@ -8910,14 +9596,12 @@ components:
           pattern: ^\+[1-9]\d{7,14}$
           description: E.164 format
         role:
-          type: string
+          $ref: '#/components/schemas/BusinessRole'
     BusinessStats:
       type: object
       required:
       - from
       - to
-      - views
-      - enquiries
       properties:
         from:
           type: string
@@ -8929,8 +9613,7 @@ components:
           type: integer
         enquiries:
           type: integer
-        note:
-          type: string
+      description: A count below 5 is left out.
     ContactRequestCreate:
       type: object
       required:
@@ -8978,6 +9661,15 @@ components:
         respondedAt:
           type: string
           format: date-time
+        conversationId:
+          type: string
+          format: uuid
+          description: Only for a message to a business.
+        phoneShared:
+          type: boolean
+          description: Only for a message to a business.
+        unreadCount:
+          type: integer
     EntityRef:
       type: object
       required:
@@ -8994,6 +9686,9 @@ components:
             $ref: '#/components/schemas/Badge'
         isNewAccount:
           type: boolean
+        isBusiness:
+          type: boolean
+          description: True for a business. A business can be reported but not blocked.
     AcceptRequest:
       type: object
       required:
@@ -9188,20 +9883,32 @@ components:
       required:
       - type
       - scope
-      - evidenceAssetIds
+      - entityId
+      - issuer
+      - reference
       properties:
         type:
-          $ref: '#/components/schemas/VerificationType'
+          type: string
+          enum:
+          - BUSINESS
+          - CREDENTIAL
         scope:
           type: string
+          maxLength: 120
+          description: What the badge will say.
         entityId:
           type: string
           format: uuid
-        evidenceAssetIds:
-          type: array
-          items:
-            type: string
-            format: uuid
+        issuer:
+          type: string
+          maxLength: 200
+        reference:
+          type: string
+          maxLength: 100
+          description: The number to look up with the issuer.
+        note:
+          type: string
+          maxLength: 1000
     Verification:
       type: object
       required:
@@ -9227,6 +9934,14 @@ components:
           type: string
           format: date-time
         expiresAt:
+          type: string
+          format: date-time
+        entityId:
+          type: string
+          format: uuid
+        entityName:
+          type: string
+        submittedAt:
           type: string
           format: date-time
     UploadRequest:
@@ -9455,6 +10170,9 @@ components:
           additionalProperties: true
         grievanceContact:
           type: string
+        webUrl:
+          type: string
+          description: The public website, for links and QR codes. Left out when there is none.
     Phonebook:
       type: object
       required:
@@ -10323,18 +11041,17 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/HistoryEntry'
-    EvidenceUrl:
+    Evidence:
       type: object
-      required:
-      - url
-      - expiresAt
       properties:
-        url:
+        method:
           type: string
-          format: uri
-        expiresAt:
+        issuer:
           type: string
-          format: date-time
+        reference:
+          type: string
+        note:
+          type: string
     ModerationCase:
       type: object
       required:
@@ -11763,6 +12480,7 @@ components:
       - claimantId
       - status
       - createdAt
+      - hasEvidence
       properties:
         id:
           type: string
@@ -11784,6 +12502,8 @@ components:
           type: string
         decisionNote:
           type: string
+        hasEvidence:
+          type: boolean
     ClaimDecision:
       type: object
       required:
@@ -11797,6 +12517,45 @@ components:
           - REJECT
         reason:
           type: string
+    BusinessChange:
+      type: object
+      required:
+      - id
+      - displayName
+      - current
+      - change
+      - changedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+        current:
+          $ref: '#/components/schemas/ReviewedFields'
+        change:
+          $ref: '#/components/schemas/ReviewedFields'
+        changedAt:
+          type: string
+          format: date-time
+    BusinessChangeDecision:
+      type: object
+      required:
+      - decision
+      - reason
+      - changedAt
+      properties:
+        decision:
+          type: string
+          enum:
+          - APPROVE
+          - REJECT
+        reason:
+          type: string
+        changedAt:
+          type: string
+          format: date-time
+          description: As read, so nobody approves something they did not see.
     AdminPrivacyRequest:
       type: object
       required:

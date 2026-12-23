@@ -280,6 +280,28 @@ export interface Claim {
   status: string;
   decisionNote?: string;
   createdAt: string;
+  hasEvidence: boolean;
+}
+export interface Evidence {
+  method?: string;
+  issuer?: string;
+  reference?: string;
+  note?: string;
+}
+export interface ReviewedFields {
+  name?: string;
+  nameHi?: string;
+  categoryIds?: string[];
+  website?: string;
+  publicPhone?: string;
+  publicEmail?: string;
+}
+export interface BusinessChange {
+  id: string;
+  displayName: string;
+  current: ReviewedFields;
+  change: ReviewedFields;
+  changedAt: string;
 }
 export interface PrivacyRequest {
   id: string;

@@ -1,3 +1,4 @@
+import { atWork } from '../business/access.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { Locale } from '../common/locale.js';
 
@@ -24,6 +25,11 @@ export const publicChannels = {
   orderBy: [{ kind: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
 } satisfies Prisma.DirectoryEntity$contactChannelsArgs;
 
+/** One person of the business whose account works, if there is any. */
+export const someoneAnswers = {
+  organizationMembers: { where: atWork, take: 1 },
+} satisfies Prisma.OrganizationInclude;
+
 export const summaryInclude = {
   location: true,
   source: true,
@@ -33,6 +39,7 @@ export const summaryInclude = {
   },
   emergencyListing: { include: { category: true } },
   verificationRecords: { where: { status: 'VERIFIED' } },
+  organization: { select: { claimState: true, ...someoneAnswers } },
 } satisfies Prisma.DirectoryEntityInclude;
 
 export const designationInclude = {
@@ -151,8 +158,10 @@ export function summaryView(
     badges: recordBadges(row.verificationRecords, now),
     freshness: freshness(row, now),
     openNow,
-    // Requests to a business need someone who answers for it. That comes with claims.
-    canRequestContact: false,
+    // A message to a business needs someone who answers for it.
+    canRequestContact:
+      row.organization?.claimState === 'CLAIMED' &&
+      row.organization.organizationMembers.length > 0,
   });
 }
 

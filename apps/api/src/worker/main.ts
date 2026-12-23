@@ -2,8 +2,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { Logger } from '@nestjs/common';
 import { loadConfig } from '../config.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { tidyAccounts } from './housekeeping.js';
-import { enqueueExpiredBadges, processOutbox } from './outbox.js';
+import { tidyAccounts, tidyBusinesses } from './housekeeping.js';
+import { processOutbox } from './outbox.js';
 
 const IDLE_MS = 2000;
 const REGULAR_MS = 10 * 60 * 1000;
@@ -19,7 +19,7 @@ while (!stop.signal.aborted) {
   let handled = 0;
   try {
     if (Date.now() - regularAt > REGULAR_MS) {
-      await enqueueExpiredBadges(prisma);
+      await tidyBusinesses(prisma);
       await tidyAccounts(prisma);
       regularAt = Date.now();
     }

@@ -10,6 +10,7 @@ import {
   saveAndOpen,
   text,
 } from './form';
+import type { Evidence } from './types';
 
 const post = <T = unknown>(path: string, body: unknown) =>
   api<T>(path, { method: 'POST', body });
@@ -76,6 +77,36 @@ export async function decideClaim(_: FormState, form: FormData) {
       post(`/admin/business-claims/${id(form)}/decision`, {
         decision: text(form, 'decision'),
         reason: text(form, 'reason'),
+      }),
+    'Done.',
+  );
+}
+
+export interface EvidenceState extends FormState {
+  shown?: Evidence;
+}
+
+/** Goes straight to the open page, like a revealed detail. */
+export async function showEvidence(
+  _: EvidenceState,
+  form: FormData,
+): Promise<EvidenceState> {
+  const kind =
+    text(form, 'kind') === 'verifications'
+      ? 'verifications'
+      : 'business-claims';
+  return attempt<EvidenceState>(async () => ({
+    shown: await api<Evidence>(`/admin/${kind}/${id(form)}/evidence`),
+  }));
+}
+
+export async function decideBusinessChange(_: FormState, form: FormData) {
+  return save(
+    () =>
+      post(`/admin/business-changes/${id(form)}/decision`, {
+        decision: text(form, 'decision'),
+        reason: text(form, 'reason'),
+        changedAt: text(form, 'changedAt'),
       }),
     'Done.',
   );

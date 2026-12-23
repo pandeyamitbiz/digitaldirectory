@@ -9,9 +9,15 @@ import 'layout.dart';
 import 'listing.dart';
 
 /// Why something did not work, in words that say what to do next.
-String problemText(BuildContext context, Object error) {
+/// [say] replaces the words for a code that means something else on one screen.
+String problemText(
+  BuildContext context,
+  Object error, {
+  Map<String, String> say = const {},
+}) {
   final l = L10n.of(context);
   if (error is! ApiException) return l.errorBody;
+  if (say[error.code] case final words?) return words;
   final wait = error.retryAfter;
   return switch (error.code) {
     'OTP_INVALID' => l.problemCodeWrong,
@@ -36,6 +42,12 @@ String problemText(BuildContext context, Object error) {
     'CONVERSATION_CLOSED' => l.conversationClosed,
     'PEOPLE_LIMIT_REACHED' => l.problemPeopleLimit,
     'TOO_MANY' => l.problemTooManyMethods,
+    'WAIT_FOR_REPLY' => l.problemWaitForReply,
+    'ROLE_NOT_ALLOWED' => l.problemRole,
+    'LISTING_SUSPENDED' => l.problemListingSuspended,
+    'OFFICIAL_LISTING' => l.problemOfficial,
+    'ALREADY_CLAIMED' => l.problemClaimed,
+    'LAST_OWNER' => l.problemLastOwner,
     'DUPLICATE' => l.problemDuplicate,
     'VALIDATION_FAILED' => l.problemCheckForm,
     _ => switch (error.failure) {
@@ -58,13 +70,14 @@ void showNote(BuildContext context, String text) =>
 /// Runs [action] and explains a failure at the foot of the screen.
 Future<bool> tryAction(
   BuildContext context,
-  Future<void> Function() action,
-) async {
+  Future<void> Function() action, {
+  Map<String, String> say = const {},
+}) async {
   try {
     await action();
     return true;
   } on ApiException catch (e) {
-    if (context.mounted) showNote(context, problemText(context, e));
+    if (context.mounted) showNote(context, problemText(context, e, say: say));
     return false;
   }
 }

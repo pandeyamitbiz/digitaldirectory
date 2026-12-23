@@ -25,12 +25,17 @@ import {
   VerificationType,
 } from '../generated/prisma/enums.js';
 import type { AdminContext } from './admin-context.js';
+import {
+  BusinessChangeService,
+  changeDecision,
+} from './business-change.service.js';
 import { AdminGuard, CurrentAdmin, Permit } from './admin.guard.js';
 import {
   caseAction,
   caseInput,
   ModerationService,
 } from './moderation.service.js';
+import type { Paging } from './paging.js';
 import {
   limitsInput,
   PeopleService,
@@ -94,6 +99,7 @@ export class PeopleController {
     private readonly moderation: ModerationService,
     private readonly verifications: VerificationService,
     private readonly privacy: PrivacyService,
+    private readonly changes: BusinessChangeService,
   ) {}
 
   @Get('users')
@@ -245,6 +251,15 @@ export class PeopleController {
     return this.verifications.get(admin, id);
   }
 
+  @Get('verifications/:id/evidence')
+  @Permit('verification.review')
+  evidence(
+    @CurrentAdmin() admin: AdminContext,
+    @Param('id', uuidPipe) id: string,
+  ) {
+    return this.verifications.evidence(admin, id);
+  }
+
   @Post('verifications/:id/decision')
   @HttpCode(200)
   @Permit('verification.review')
@@ -264,6 +279,35 @@ export class PeopleController {
     { cursor, limit, ...filter }: z.infer<typeof claimQuery>,
   ) {
     return this.verifications.claims(filter, { cursor, limit });
+  }
+
+  @Get('business-claims/:id/evidence')
+  @Permit('verification.review')
+  claimEvidence(
+    @CurrentAdmin() admin: AdminContext,
+    @Param('id', uuidPipe) id: string,
+  ) {
+    return this.verifications.claimEvidence(admin, id);
+  }
+
+  @Get('business-changes')
+  @Permit('listing.publish')
+  businessChanges(
+    @CurrentAdmin() admin: AdminContext,
+    @Query(new ZodPipe(z.object(paging))) window: Paging,
+  ) {
+    return this.changes.list(admin, window);
+  }
+
+  @Post('business-changes/:id/decision')
+  @HttpCode(204)
+  @Permit('listing.publish')
+  decideChange(
+    @CurrentAdmin() admin: AdminContext,
+    @Param('id', uuidPipe) id: string,
+    @Body(new ZodPipe(changeDecision)) body: z.infer<typeof changeDecision>,
+  ) {
+    return this.changes.decide(admin, id, body);
   }
 
   @Post('business-claims/:id/decision')

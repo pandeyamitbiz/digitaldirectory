@@ -1320,4 +1320,481 @@ class L10nHi extends L10n {
   @override
   String get askExplainedNoName =>
       'उन्हें आपका नाम और संदेश दिखेगा। आपका नंबर नहीं दिखेगा।';
+
+  @override
+  String get messageBusiness => 'संदेश भेजें';
+
+  @override
+  String messageBusinessTitle(String name) {
+    return '$name को लिखें';
+  }
+
+  @override
+  String messageBusinessExplained(String name) {
+    return 'उन्हें \"$name\" नाम और आपका संदेश दिखेगा। आपका नंबर तभी दिखेगा जब आप नीचे उसे साझा करेंगे।';
+  }
+
+  @override
+  String get messageBusinessNoName =>
+      'उन्हें आपका नाम और संदेश दिखेगा। आपका नंबर तभी दिखेगा जब आप नीचे उसे साझा करेंगे।';
+
+  @override
+  String get messageNeeded => 'आपको क्या चाहिए?';
+
+  @override
+  String sharePhone(String phone) {
+    return 'मेरा नंबर $phone भी साझा करें';
+  }
+
+  @override
+  String get sharePhoneBody =>
+      'यह सिर्फ़ इस व्यवसाय को दिखेगा। आप कभी भी रोक सकते हैं।';
+
+  @override
+  String get phoneIsShared => 'यह व्यवसाय आपका नंबर देख सकता है।';
+
+  @override
+  String get phoneNotShared => 'यह व्यवसाय आपका नंबर नहीं देख सकता।';
+
+  @override
+  String get shareNumber => 'मेरा नंबर साझा करें';
+
+  @override
+  String get messageSent => 'संदेश भेजा गया';
+
+  @override
+  String get youWrote => 'आपने इस व्यवसाय को लिखा';
+
+  @override
+  String get closeEnquiryAsk => 'यह बातचीत समाप्त करें?';
+
+  @override
+  String get closeEnquiry => 'बातचीत समाप्त करें';
+
+  @override
+  String get closeEnquiryBody =>
+      'अब आप उनका नंबर नहीं देख सकेंगे। वे 30 दिन बाद फिर लिख सकते हैं।';
+
+  @override
+  String get endMyEnquiry => 'यह बातचीत समाप्त करें';
+
+  @override
+  String get customerNumber => 'ग्राहक ने नंबर साझा किया है';
+
+  @override
+  String get problemWaitForReply => 'व्यवसाय के जवाब का इंतज़ार करें।';
+
+  @override
+  String get problemRole => 'इस व्यवसाय में आपकी भूमिका से यह नहीं हो सकता।';
+
+  @override
+  String get problemListingSuspended =>
+      'यह जानकारी हटा दी गई है। सहायता टीम को लिखें।';
+
+  @override
+  String get problemOfficial =>
+      'यह जानकारी हमारी टीम सँभालती है, इसलिए इसे यहाँ नहीं बदला जा सकता।';
+
+  @override
+  String get problemClaimed => 'इस व्यवसाय का मालिक ऐप में पहले से दर्ज है।';
+
+  @override
+  String get problemLastOwner =>
+      'हर व्यवसाय का एक मालिक ज़रूरी है। पहले दूसरा मालिक जोड़ें।';
+
+  @override
+  String get problemAlreadyChecking => 'हम इसकी जाँच पहले से कर रहे हैं।';
+
+  @override
+  String get problemTooManyWaiting =>
+      'सीमा पूरी हो गई है। हमारी जाँच का इंतज़ार करें या पहले कुछ हटाएँ।';
+
+  @override
+  String get problemOpenEnquiry =>
+      'इस व्यवसाय से आपकी बातचीत पहले से चल रही है।';
+
+  @override
+  String get problemBusinessNotAccepting => 'यह व्यवसाय यहाँ संदेश नहीं लेता।';
+
+  @override
+  String get myBusinesses => 'आपके व्यवसाय';
+
+  @override
+  String get myBusinessesBody => 'आपकी जानकारी, ग्राहक और टीम';
+
+  @override
+  String get noBusinessTitle => 'अभी कोई व्यवसाय नहीं';
+
+  @override
+  String get noBusinessBody =>
+      'अगर आपका व्यवसाय डायरेक्टरी में है, तो उसका पेज खोलें और \"क्या यह आपका व्यवसाय है?\" चुनें। नहीं तो यहाँ जोड़ें।';
+
+  @override
+  String get addBusiness => 'व्यवसाय जोड़ें';
+
+  @override
+  String get findBusiness => 'डायरेक्टरी में खोजें';
+
+  @override
+  String invitedAs(String role, String date) {
+    return '$role के रूप में बुलाया गया है। $date तक जवाब दें।';
+  }
+
+  @override
+  String get invitations => 'निमंत्रण';
+
+  @override
+  String get join => 'शामिल हों';
+
+  @override
+  String get decline => 'मना करें';
+
+  @override
+  String get claimsTitle => 'आपके दावे';
+
+  @override
+  String get claimChecking => 'हम आपके दावे की जाँच कर रहे हैं।';
+
+  @override
+  String get claimApproved => 'मंज़ूर';
+
+  @override
+  String get claimRejected => 'मंज़ूर नहीं';
+
+  @override
+  String get isThisYours => 'क्या यह आपका व्यवसाय है?';
+
+  @override
+  String get isThisYoursBody =>
+      'जानकारी ठीक करने और ग्राहकों को जवाब देने के लिए दावा करें।';
+
+  @override
+  String claimTitle(String name) {
+    return '$name पर दावा करें';
+  }
+
+  @override
+  String get claimBody =>
+      'कुछ भी बदलने से पहले हमारी टीम हर दावे की जाँच करती है।';
+
+  @override
+  String get claimHow => 'हम इसकी जाँच कैसे करें?';
+
+  @override
+  String get claimByPhone => 'जानकारी में दिए नंबर पर कॉल करें';
+
+  @override
+  String get claimByPhoneBody => 'आप या वहाँ का कोई व्यक्ति फ़ोन उठाए।';
+
+  @override
+  String get claimByNumber => 'पंजीकरण नंबर देखें';
+
+  @override
+  String get claimByNumberBody => 'जीएसटी, उद्यम या दुकान का लाइसेंस';
+
+  @override
+  String get claimOther => 'दूसरा तरीका';
+
+  @override
+  String get registrationNumber => 'पंजीकरण नंबर';
+
+  @override
+  String get claimNote => 'और बताएँ';
+
+  @override
+  String get claimNoteHelp =>
+      'यह सिर्फ़ हमारी टीम देखती है। फ़ैसले के 90 दिन बाद हम इसे मिटा देते हैं।';
+
+  @override
+  String get claimSend => 'दावा भेजें';
+
+  @override
+  String get claimSent => 'दावा भेजा गया। हम यहीं बताएँगे।';
+
+  @override
+  String get adultAsk => 'क्या आपकी उम्र 18 साल या ज़्यादा है?';
+
+  @override
+  String get adultAskBody =>
+      'सिर्फ़ वयस्क ही किसी व्यवसाय की ओर से बोल सकते हैं।';
+
+  @override
+  String get roleOwner => 'मालिक';
+
+  @override
+  String get roleManager => 'मैनेजर';
+
+  @override
+  String get roleStaff => 'कर्मचारी';
+
+  @override
+  String get roleOwnerBody => 'सब कुछ, टीम भी';
+
+  @override
+  String get roleManagerBody => 'जानकारी बदलना और ग्राहकों को जवाब देना';
+
+  @override
+  String get roleStaffBody => 'सिर्फ़ ग्राहकों को जवाब देना';
+
+  @override
+  String get listingPublic => 'सार्वजनिक';
+
+  @override
+  String get listingChecking => 'जाँच जारी है';
+
+  @override
+  String get listingCheckingBody =>
+      'नया व्यवसाय दूसरों को दिखने से पहले हमारी टीम उसकी जाँच करती है।';
+
+  @override
+  String get listingReturned => 'बदलाव चाहिए';
+
+  @override
+  String listingReturnedBody(String reason) {
+    return 'हमारी टीम ने इसे वापस भेजा: $reason';
+  }
+
+  @override
+  String get listingFixAndSave => 'इसे ठीक करके सहेजें। हम फिर जाँच करेंगे।';
+
+  @override
+  String get listingDown => 'हटाया गया';
+
+  @override
+  String get changeWaiting =>
+      'आपके पिछले बदलाव की जाँच हो रही है। तब तक लोगों को पुरानी जानकारी दिखेगी।';
+
+  @override
+  String get enquiries => 'ग्राहकों के संदेश';
+
+  @override
+  String newCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count नए',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noEnquiriesTitle => 'अभी कोई संदेश नहीं';
+
+  @override
+  String get noEnquiriesBody => 'ग्राहक आपके सार्वजनिक पेज से लिख सकते हैं।';
+
+  @override
+  String get enquiryNew => 'नया';
+
+  @override
+  String get enquiryAnswered => 'जवाब दिया';
+
+  @override
+  String get enquiryClosed => 'बंद';
+
+  @override
+  String get enquiriesAnswerNote =>
+      'आप व्यवसाय की ओर से जवाब देते हैं। ग्राहकों को आपका नाम नहीं दिखता।';
+
+  @override
+  String get businessDetails => 'जानकारी, सेवाएँ और समय';
+
+  @override
+  String get branches => 'शाखाएँ';
+
+  @override
+  String get team => 'टीम';
+
+  @override
+  String get statistics => 'विज़िट और संदेश';
+
+  @override
+  String get qrCode => 'क्यूआर कोड';
+
+  @override
+  String get publicPage => 'सार्वजनिक पेज';
+
+  @override
+  String get badges => 'सत्यापन के निशान';
+
+  @override
+  String get badgesBody => 'दिखाएँ कि हमने पंजीकरण या लाइसेंस जाँचा है';
+
+  @override
+  String get fieldNameHi => 'हिन्दी में नाम (ज़रूरी नहीं)';
+
+  @override
+  String get businessKind => 'व्यवसाय क्या करता है';
+
+  @override
+  String get addCategory => 'श्रेणी चुनें';
+
+  @override
+  String get publicContact => 'सबको दिखता है';
+
+  @override
+  String get businessPhone => 'व्यवसाय का फ़ोन (ज़रूरी नहीं)';
+
+  @override
+  String get businessPhoneInvalid =>
+      'पूरा नंबर लिखें। लैंडलाइन हो तो एसटीडी कोड के साथ।';
+
+  @override
+  String get businessEmail => 'व्यवसाय का ईमेल (ज़रूरी नहीं)';
+
+  @override
+  String get website => 'वेबसाइट (ज़रूरी नहीं)';
+
+  @override
+  String get businessAbout => 'व्यवसाय के बारे में';
+
+  @override
+  String get appointmentOnly => 'सिर्फ़ पहले से समय लेकर';
+
+  @override
+  String get reviewedNote =>
+      'नाम, श्रेणी, फ़ोन, ईमेल या वेबसाइट का बदलाव जाँच के बाद दिखता है। बाकी तुरंत बदल जाता है।';
+
+  @override
+  String get savedWaiting =>
+      'सहेजा गया। लोगों को दिखने से पहले हम बदलाव की जाँच करेंगे।';
+
+  @override
+  String get businessPlace => 'शहर, वार्ड या गाँव';
+
+  @override
+  String get addressLine => 'दुकान नंबर और सड़क (ज़रूरी नहीं)';
+
+  @override
+  String get mainBranch => 'मुख्य शाखा';
+
+  @override
+  String get makeMain => 'इसे मुख्य शाखा बनाएँ';
+
+  @override
+  String get addBranch => 'शाखा जोड़ें';
+
+  @override
+  String get noBranches =>
+      'अभी कोई शाखा नहीं है। एक जोड़ें ताकि लोग आप तक पहुँच सकें।';
+
+  @override
+  String get removeBranchTitle => 'यह शाखा हटाएँ?';
+
+  @override
+  String get removeBranchBody => 'इसका पता आपके सार्वजनिक पेज से हट जाएगा।';
+
+  @override
+  String get inviteMember => 'किसी को बुलाएँ';
+
+  @override
+  String get inviteExplained =>
+      'इस नंबर से साइन इन करने पर उन्हें निमंत्रण दिखेगा। यह 14 दिन बाद ख़त्म हो जाता है।';
+
+  @override
+  String get inviteSend => 'निमंत्रण भेजें';
+
+  @override
+  String get inviteSaved => 'निमंत्रण सहेजा गया। उन्हें ऐप खोलने को कहें।';
+
+  @override
+  String get invited => 'बुलाया गया';
+
+  @override
+  String get itsYou => 'आप';
+
+  @override
+  String get leaveTeam => 'छोड़ें';
+
+  @override
+  String get leaveTeamTitle => 'यह व्यवसाय छोड़ें?';
+
+  @override
+  String removeMemberTitle(String name) {
+    return '$name को हटाएँ?';
+  }
+
+  @override
+  String get removeMemberBody => 'पहुँच तुरंत बंद हो जाएगी।';
+
+  @override
+  String statsPeriod(String from, String to) {
+    return '$from से $to';
+  }
+
+  @override
+  String get statsViews => 'आपके पेज पर विज़िट';
+
+  @override
+  String get statsEnquiries => 'ग्राहकों के संदेश';
+
+  @override
+  String get fewerThanFive => '5 से कम';
+
+  @override
+  String get statsNote =>
+      'हम यह नहीं दिखाते कि कौन आया। 5 से कम की सही गिनती नहीं दी जाती।';
+
+  @override
+  String get qrBody =>
+      'इसे स्कैन करने पर आपका सार्वजनिक पेज खुलता है। प्रिंट करने के लिए स्क्रीनशॉट लें।';
+
+  @override
+  String qrLabel(String name) {
+    return '$name का क्यूआर कोड';
+  }
+
+  @override
+  String get badgeAsk => 'निशान के लिए अनुरोध करें';
+
+  @override
+  String get badgeFor => 'किसके लिए?';
+
+  @override
+  String get badgeNeedsSubject => 'पहले प्रोफ़ाइल या व्यवसाय बनाएँ।';
+
+  @override
+  String get badgeKind => 'हम क्या जाँचें?';
+
+  @override
+  String get badgeRegistration => 'व्यवसाय का पंजीकरण';
+
+  @override
+  String get badgeLicence => 'लाइसेंस या योग्यता';
+
+  @override
+  String get badgeScope => 'निशान पर क्या लिखा हो, जैसे \"नर्सिंग पंजीकरण\"';
+
+  @override
+  String get badgeIssuer => 'किसने जारी किया';
+
+  @override
+  String get badgeReference => 'उसका नंबर';
+
+  @override
+  String get badgeNote => 'और कुछ जो हमें जानना चाहिए (ज़रूरी नहीं)';
+
+  @override
+  String get badgePrivate =>
+      'नंबर सिर्फ़ जाँच करने वाला अधिकारी देखता है। फ़ैसले के 90 दिन बाद हम इसे मिटा देते हैं।';
+
+  @override
+  String get badgeSend => 'जाँच के लिए भेजें';
+
+  @override
+  String get badgeSent => 'भेजा गया। हम यहीं बताएँगे।';
+
+  @override
+  String get badgeEmpty => 'आपने अभी किसी निशान के लिए अनुरोध नहीं किया है।';
+
+  @override
+  String badgeEnds(String date) {
+    return '$date तक मान्य';
+  }
+
+  @override
+  String get badgeExpired => 'समय पूरा';
+
+  @override
+  String get badgeRevoked => 'हमारी टीम ने वापस लिया';
 }

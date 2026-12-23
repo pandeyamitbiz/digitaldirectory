@@ -19,6 +19,13 @@ export const STATUSES: Record<string, string> = {
   APPROVED: 'Applied',
   REJECTED: 'Not used',
 };
+/** How someone said their claim to a business can be checked. */
+export const CLAIM_METHODS = {
+  PUBLIC_PHONE: 'Call the number on the listing',
+  REGISTRATION: 'Look up the registration number',
+  OTHER: 'See the note',
+};
+
 /** Cases, verifications, claims and privacy requests. */
 export const CASE_STATUSES: Record<string, string> = {
   OPEN: 'New',

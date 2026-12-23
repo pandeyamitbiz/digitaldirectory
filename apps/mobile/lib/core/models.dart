@@ -145,11 +145,15 @@ class ServiceItem {
   ServiceItem.fromJson(Json j)
     : name = LocalName(j['name'] as String, j['nameHi'] as String?),
       minPaise = j['priceMinPaise'] as int?,
-      maxPaise = j['priceMaxPaise'] as int?;
+      maxPaise = j['priceMaxPaise'] as int?,
+      isActive = j['isActive'] as bool? ?? true;
 
   final LocalName name;
   final int? minPaise;
   final int? maxPaise;
+
+  /// False for a service the business has switched off for now.
+  final bool isActive;
 }
 
 class Hours {
@@ -207,6 +211,7 @@ class EntityDetail {
         Designation.fromJson,
       ),
       facts = maybe(j['profile'], ProfileFacts.fromJson),
+      isUnclaimed = (j['organization'] as Json?)?['isClaimed'] == false,
       canAsk = j['canRequestContact'] == true,
       acceptedPurposes = textsOf(j['acceptedPurposes']);
 
@@ -221,6 +226,9 @@ class EntityDetail {
 
   /// Set for a person only.
   final ProfileFacts? facts;
+
+  /// A business that nobody speaks for yet.
+  final bool isUnclaimed;
   final bool canAsk;
   final List<String> acceptedPurposes;
 }
@@ -308,11 +316,15 @@ class RemoteConfig {
   RemoteConfig.fromJson(Json j)
     : minimumVersion = j['minimumVersion'] as String,
       sampleData = (j['features'] as Json)['sampleData'] == true,
-      hasAccounts = (j['features'] as Json)['accounts'] == true;
+      hasAccounts = (j['features'] as Json)['accounts'] == true,
+      webUrl = j['webUrl'] as String?;
 
   final String minimumVersion;
   final bool sampleData;
 
   /// False until the service can send codes and has a privacy notice in force.
   final bool hasAccounts;
+
+  /// The public website, when there is one.
+  final String? webUrl;
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ActionForm } from '@/components/action-form';
+import { EvidenceForm } from '@/components/evidence-form';
 import { one, Pager, pick, type SearchParams } from '@/components/table';
 import { Choice, Status, Table } from '@/components/ui';
 import { decideClaim } from '@/lib/people-actions';
@@ -75,6 +76,10 @@ export default async function Claims({
               </td>
               <td>
                 {c.decisionNote}
+                {c.hasEvidence &&
+                ['SUBMITTED', 'IN_REVIEW'].includes(c.status) ? (
+                  <EvidenceForm kind="business-claims" id={c.id} />
+                ) : null}
                 {['SUBMITTED', 'IN_REVIEW'].includes(c.status) ? (
                   <details>
                     <summary>Decide</summary>

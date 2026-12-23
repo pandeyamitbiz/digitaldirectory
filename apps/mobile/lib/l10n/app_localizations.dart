@@ -2403,6 +2403,858 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'They will see your name and your message. Your number is not shown.'**
   String get askExplainedNoName;
+
+  /// No description provided for @messageBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a message'**
+  String get messageBusiness;
+
+  /// No description provided for @messageBusinessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Write to {name}'**
+  String messageBusinessTitle(String name);
+
+  /// No description provided for @messageBusinessExplained.
+  ///
+  /// In en, this message translates to:
+  /// **'They will see the name \"{name}\" and your message. Your number is not shown unless you share it below.'**
+  String messageBusinessExplained(String name);
+
+  /// No description provided for @messageBusinessNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'They will see your name and your message. Your number is not shown unless you share it below.'**
+  String get messageBusinessNoName;
+
+  /// No description provided for @messageNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you need?'**
+  String get messageNeeded;
+
+  /// No description provided for @sharePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Also share my number, {phone}'**
+  String sharePhone(String phone);
+
+  /// No description provided for @sharePhoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this business can see it. You can stop at any time.'**
+  String get sharePhoneBody;
+
+  /// No description provided for @phoneIsShared.
+  ///
+  /// In en, this message translates to:
+  /// **'This business can see your number.'**
+  String get phoneIsShared;
+
+  /// No description provided for @phoneNotShared.
+  ///
+  /// In en, this message translates to:
+  /// **'This business cannot see your number.'**
+  String get phoneNotShared;
+
+  /// No description provided for @shareNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Share my number'**
+  String get shareNumber;
+
+  /// No description provided for @messageSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Message sent'**
+  String get messageSent;
+
+  /// No description provided for @youWrote.
+  ///
+  /// In en, this message translates to:
+  /// **'You wrote to this business'**
+  String get youWrote;
+
+  /// No description provided for @closeEnquiryAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'End this conversation?'**
+  String get closeEnquiryAsk;
+
+  /// No description provided for @closeEnquiry.
+  ///
+  /// In en, this message translates to:
+  /// **'End conversation'**
+  String get closeEnquiry;
+
+  /// No description provided for @closeEnquiryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can no longer see their number. They can write to you again after 30 days.'**
+  String get closeEnquiryBody;
+
+  /// No description provided for @endMyEnquiry.
+  ///
+  /// In en, this message translates to:
+  /// **'End this conversation'**
+  String get endMyEnquiry;
+
+  /// No description provided for @customerNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer shared a number'**
+  String get customerNumber;
+
+  /// No description provided for @problemWaitForReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait until the business answers.'**
+  String get problemWaitForReply;
+
+  /// No description provided for @problemRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Your role in this business does not allow this.'**
+  String get problemRole;
+
+  /// No description provided for @problemListingSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'This listing was taken down. Write to support.'**
+  String get problemListingSuspended;
+
+  /// No description provided for @problemOfficial.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team keeps this listing, so it cannot be changed here.'**
+  String get problemOfficial;
+
+  /// No description provided for @problemClaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'This business already has an owner in the app.'**
+  String get problemClaimed;
+
+  /// No description provided for @problemLastOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'A business needs an owner. Add another owner first.'**
+  String get problemLastOwner;
+
+  /// No description provided for @problemAlreadyChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'We are already checking this.'**
+  String get problemAlreadyChecking;
+
+  /// No description provided for @problemTooManyWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the limit. Wait for our check, or remove something first.'**
+  String get problemTooManyWaiting;
+
+  /// No description provided for @problemOpenEnquiry.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have an open conversation with this business.'**
+  String get problemOpenEnquiry;
+
+  /// No description provided for @problemBusinessNotAccepting.
+  ///
+  /// In en, this message translates to:
+  /// **'This business does not take messages here.'**
+  String get problemBusinessNotAccepting;
+
+  /// No description provided for @myBusinesses.
+  ///
+  /// In en, this message translates to:
+  /// **'Your businesses'**
+  String get myBusinesses;
+
+  /// No description provided for @myBusinessesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your listing, customers and team'**
+  String get myBusinessesBody;
+
+  /// No description provided for @noBusinessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No business yet'**
+  String get noBusinessTitle;
+
+  /// No description provided for @noBusinessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If your business is already in the directory, open its page and choose \"Is this your business?\". If not, add it here.'**
+  String get noBusinessBody;
+
+  /// No description provided for @addBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a business'**
+  String get addBusiness;
+
+  /// No description provided for @findBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Find it in the directory'**
+  String get findBusiness;
+
+  /// No description provided for @invitedAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited as {role}. Answer by {date}.'**
+  String invitedAs(String role, String date);
+
+  /// No description provided for @invitations.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations'**
+  String get invitations;
+
+  /// No description provided for @join.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get join;
+
+  /// No description provided for @decline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get decline;
+
+  /// No description provided for @claimsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Businesses you claimed'**
+  String get claimsTitle;
+
+  /// No description provided for @claimChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'We are checking your claim.'**
+  String get claimChecking;
+
+  /// No description provided for @claimApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get claimApproved;
+
+  /// No description provided for @claimRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not approved'**
+  String get claimRejected;
+
+  /// No description provided for @isThisYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Is this your business?'**
+  String get isThisYours;
+
+  /// No description provided for @isThisYoursBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Claim it to correct the details and answer customers.'**
+  String get isThisYoursBody;
+
+  /// No description provided for @claimTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Claim {name}'**
+  String claimTitle(String name);
+
+  /// No description provided for @claimBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team checks every claim before you can change anything.'**
+  String get claimBody;
+
+  /// No description provided for @claimHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How can we check it?'**
+  String get claimHow;
+
+  /// No description provided for @claimByPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Call the number on the listing'**
+  String get claimByPhone;
+
+  /// No description provided for @claimByPhoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You or someone there must answer.'**
+  String get claimByPhoneBody;
+
+  /// No description provided for @claimByNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Look up a registration number'**
+  String get claimByNumber;
+
+  /// No description provided for @claimByNumberBody.
+  ///
+  /// In en, this message translates to:
+  /// **'GST, Udyam or shop licence'**
+  String get claimByNumberBody;
+
+  /// No description provided for @claimOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Another way'**
+  String get claimOther;
+
+  /// No description provided for @registrationNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration number'**
+  String get registrationNumber;
+
+  /// No description provided for @claimNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us more'**
+  String get claimNote;
+
+  /// No description provided for @claimNoteHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only our team sees this. We remove it 90 days after the decision.'**
+  String get claimNoteHelp;
+
+  /// No description provided for @claimSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send claim'**
+  String get claimSend;
+
+  /// No description provided for @claimSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Claim sent. We will tell you here.'**
+  String get claimSent;
+
+  /// No description provided for @adultAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you 18 or older?'**
+  String get adultAsk;
+
+  /// No description provided for @adultAskBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only adults can speak for a business.'**
+  String get adultAskBody;
+
+  /// No description provided for @roleOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get roleOwner;
+
+  /// No description provided for @roleManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager'**
+  String get roleManager;
+
+  /// No description provided for @roleStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff'**
+  String get roleStaff;
+
+  /// No description provided for @roleOwnerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything, also the team'**
+  String get roleOwnerBody;
+
+  /// No description provided for @roleManagerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes the listing and answers customers'**
+  String get roleManagerBody;
+
+  /// No description provided for @roleStaffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers customers only'**
+  String get roleStaffBody;
+
+  /// No description provided for @listingPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Public'**
+  String get listingPublic;
+
+  /// No description provided for @listingChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Being checked'**
+  String get listingChecking;
+
+  /// No description provided for @listingCheckingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team checks a new business before others can see it.'**
+  String get listingCheckingBody;
+
+  /// No description provided for @listingReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a change'**
+  String get listingReturned;
+
+  /// No description provided for @listingReturnedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team sent it back: {reason}'**
+  String listingReturnedBody(String reason);
+
+  /// No description provided for @listingFixAndSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct it and save. We will check it again.'**
+  String get listingFixAndSave;
+
+  /// No description provided for @listingDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken down'**
+  String get listingDown;
+
+  /// No description provided for @changeWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Your last change is being checked. Until then people see the old version.'**
+  String get changeWaiting;
+
+  /// No description provided for @enquiries.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer messages'**
+  String get enquiries;
+
+  /// No description provided for @newCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 new} other{{count} new}}'**
+  String newCount(int count);
+
+  /// No description provided for @noEnquiriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet'**
+  String get noEnquiriesTitle;
+
+  /// No description provided for @noEnquiriesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers can write from your public page.'**
+  String get noEnquiriesBody;
+
+  /// No description provided for @enquiryNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get enquiryNew;
+
+  /// No description provided for @enquiryAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered'**
+  String get enquiryAnswered;
+
+  /// No description provided for @enquiryClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get enquiryClosed;
+
+  /// No description provided for @enquiriesAnswerNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You answer as the business. Customers do not see your name.'**
+  String get enquiriesAnswerNote;
+
+  /// No description provided for @businessDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details, services and hours'**
+  String get businessDetails;
+
+  /// No description provided for @branches.
+  ///
+  /// In en, this message translates to:
+  /// **'Branches'**
+  String get branches;
+
+  /// No description provided for @team.
+  ///
+  /// In en, this message translates to:
+  /// **'Team'**
+  String get team;
+
+  /// No description provided for @statistics.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits and messages'**
+  String get statistics;
+
+  /// No description provided for @qrCode.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code'**
+  String get qrCode;
+
+  /// No description provided for @publicPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Public page'**
+  String get publicPage;
+
+  /// No description provided for @badges.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified badges'**
+  String get badges;
+
+  /// No description provided for @badgesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Show that we checked a registration or licence'**
+  String get badgesBody;
+
+  /// No description provided for @fieldNameHi.
+  ///
+  /// In en, this message translates to:
+  /// **'Name in Hindi (optional)'**
+  String get fieldNameHi;
+
+  /// No description provided for @businessKind.
+  ///
+  /// In en, this message translates to:
+  /// **'What the business does'**
+  String get businessKind;
+
+  /// No description provided for @addCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a category'**
+  String get addCategory;
+
+  /// No description provided for @publicContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown to everyone'**
+  String get publicContact;
+
+  /// No description provided for @businessPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Business phone (optional)'**
+  String get businessPhone;
+
+  /// No description provided for @businessPhoneInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the full number, with the area code for a landline.'**
+  String get businessPhoneInvalid;
+
+  /// No description provided for @businessEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Business email (optional)'**
+  String get businessEmail;
+
+  /// No description provided for @website.
+  ///
+  /// In en, this message translates to:
+  /// **'Website (optional)'**
+  String get website;
+
+  /// No description provided for @businessAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About the business'**
+  String get businessAbout;
+
+  /// No description provided for @appointmentOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'By appointment only'**
+  String get appointmentOnly;
+
+  /// No description provided for @reviewedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A change of name, category, phone, email or website is checked before people see it. The rest changes at once.'**
+  String get reviewedNote;
+
+  /// No description provided for @savedWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. We check the change before people see it.'**
+  String get savedWaiting;
+
+  /// No description provided for @businessPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Town, ward or village'**
+  String get businessPlace;
+
+  /// No description provided for @addressLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop number and street (optional)'**
+  String get addressLine;
+
+  /// No description provided for @mainBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Main branch'**
+  String get mainBranch;
+
+  /// No description provided for @makeMain.
+  ///
+  /// In en, this message translates to:
+  /// **'Make this the main branch'**
+  String get makeMain;
+
+  /// No description provided for @addBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a branch'**
+  String get addBranch;
+
+  /// No description provided for @noBranches.
+  ///
+  /// In en, this message translates to:
+  /// **'No branch yet. Add one so people can find you.'**
+  String get noBranches;
+
+  /// No description provided for @removeBranchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this branch?'**
+  String get removeBranchTitle;
+
+  /// No description provided for @removeBranchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its address disappears from your public page.'**
+  String get removeBranchBody;
+
+  /// No description provided for @inviteMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite someone'**
+  String get inviteMember;
+
+  /// No description provided for @inviteExplained.
+  ///
+  /// In en, this message translates to:
+  /// **'They see the invitation when they sign in with this number. It ends after 14 days.'**
+  String get inviteExplained;
+
+  /// No description provided for @inviteSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send invitation'**
+  String get inviteSend;
+
+  /// No description provided for @inviteSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation saved. Tell them to open the app.'**
+  String get inviteSaved;
+
+  /// No description provided for @invited.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited'**
+  String get invited;
+
+  /// No description provided for @itsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get itsYou;
+
+  /// No description provided for @leaveTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get leaveTeam;
+
+  /// No description provided for @leaveTeamTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this business?'**
+  String get leaveTeamTitle;
+
+  /// No description provided for @removeMemberTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String removeMemberTitle(String name);
+
+  /// No description provided for @removeMemberBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Access ends at once.'**
+  String get removeMemberBody;
+
+  /// No description provided for @statsPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String statsPeriod(String from, String to);
+
+  /// No description provided for @statsViews.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits to your page'**
+  String get statsViews;
+
+  /// No description provided for @statsEnquiries.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages from customers'**
+  String get statsEnquiries;
+
+  /// No description provided for @fewerThanFive.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer than 5'**
+  String get fewerThanFive;
+
+  /// No description provided for @statsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'We do not show who visited. Counts below 5 are not given exactly.'**
+  String get statsNote;
+
+  /// No description provided for @qrBody.
+  ///
+  /// In en, this message translates to:
+  /// **'People who scan this open your public page. Take a screenshot to print it.'**
+  String get qrBody;
+
+  /// No description provided for @qrLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code for {name}'**
+  String qrLabel(String name);
+
+  /// No description provided for @badgeAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for a badge'**
+  String get badgeAsk;
+
+  /// No description provided for @badgeFor.
+  ///
+  /// In en, this message translates to:
+  /// **'For whom?'**
+  String get badgeFor;
+
+  /// No description provided for @badgeNeedsSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a profile or a business first.'**
+  String get badgeNeedsSubject;
+
+  /// No description provided for @badgeKind.
+  ///
+  /// In en, this message translates to:
+  /// **'What should we check?'**
+  String get badgeKind;
+
+  /// No description provided for @badgeRegistration.
+  ///
+  /// In en, this message translates to:
+  /// **'Business registration'**
+  String get badgeRegistration;
+
+  /// No description provided for @badgeLicence.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence or qualification'**
+  String get badgeLicence;
+
+  /// No description provided for @badgeScope.
+  ///
+  /// In en, this message translates to:
+  /// **'What the badge says, such as \"Nursing registration\"'**
+  String get badgeScope;
+
+  /// No description provided for @badgeIssuer.
+  ///
+  /// In en, this message translates to:
+  /// **'Who issued it'**
+  String get badgeIssuer;
+
+  /// No description provided for @badgeReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Its number'**
+  String get badgeReference;
+
+  /// No description provided for @badgeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything else we need to know (optional)'**
+  String get badgeNote;
+
+  /// No description provided for @badgePrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the officer who checks it sees the number. We remove it 90 days after the decision.'**
+  String get badgePrivate;
+
+  /// No description provided for @badgeSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send for checking'**
+  String get badgeSend;
+
+  /// No description provided for @badgeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. We will tell you here.'**
+  String get badgeSent;
+
+  /// No description provided for @badgeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not asked for a badge yet.'**
+  String get badgeEmpty;
+
+  /// No description provided for @badgeEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {date}'**
+  String badgeEnds(String date);
+
+  /// No description provided for @badgeExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get badgeExpired;
+
+  /// No description provided for @badgeRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken back by our team'**
+  String get badgeRevoked;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
 import '../../core/account_models.dart';
+import '../../core/account_providers.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../l10n/app_localizations.dart';
@@ -39,7 +40,7 @@ class EntityScreen extends ConsumerWidget {
   );
 }
 
-class EntityDetails extends StatelessWidget {
+class EntityDetails extends ConsumerWidget {
   const EntityDetails(this.entity, {super.key, this.isPreview = false});
 
   final EntityDetail entity;
@@ -48,7 +49,7 @@ class EntityDetails extends StatelessWidget {
   final bool isPreview;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = L10n.of(context);
     final summary = entity.summary;
     final name = context.local(summary.name);
@@ -193,6 +194,23 @@ class EntityDetails extends StatelessWidget {
                   ],
                 ),
               ],
+              if (entity.isUnclaimed && ref.watch(hasAccountsProvider)) ...[
+                const SizedBox(height: 20),
+                RowsCard(
+                  children: [
+                    ListTile(
+                      leading: const IconTile(
+                        Icons.storefront_outlined,
+                        size: 40,
+                      ),
+                      title: Text(l.isThisYours),
+                      subtitle: Text(l.isThisYoursBody),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push('/listing/${summary.id}/claim'),
+                    ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
@@ -206,8 +224,14 @@ class EntityDetails extends StatelessWidget {
           BottomBar(
             child: FilledButton.icon(
               onPressed: () => context.push('/listing/${summary.id}/ask'),
-              icon: const Icon(Icons.waving_hand_outlined),
-              label: Text(l.askToContact),
+              icon: Icon(
+                entity.facts == null
+                    ? Icons.forum_outlined
+                    : Icons.waving_hand_outlined,
+              ),
+              label: Text(
+                entity.facts == null ? l.messageBusiness : l.askToContact,
+              ),
             ),
           ),
       ],

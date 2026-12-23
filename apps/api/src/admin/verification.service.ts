@@ -1,8 +1,14 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { z } from 'zod';
+import { settleClaimState } from '../business/claim-state.js';
 import { CursorService } from '../common/cursor.js';
 import { notFound, Problem } from '../common/problem.js';
 import { uuid } from '../common/validation.js';
+import { CONFIG, type AppEnv } from '../config.js';
+import {
+  notify,
+  notifyListingOwners,
+} from '../contact/notification.service.js';
 import { compact } from '../discovery/entity-view.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import type {
@@ -19,6 +25,7 @@ import { OPEN_CLAIM, OPEN_VERIFICATION } from './case-state.js';
 import { wrongState } from './moderation.service.js';
 import { type Paging, pageOf } from './paging.js';
 import { historyOf } from './review.js';
+import { decryptField } from './secrets.js';
 
 type Db = Prisma.TransactionClient;
 
@@ -67,6 +74,7 @@ export class VerificationService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cursors: CursorService,
+    @Inject(CONFIG) private readonly config: AppEnv,
   ) {}
 
   list(
@@ -165,7 +173,11 @@ export class VerificationService {
         reason: input.reason,
       });
       // The badge is part of the search copy.
-      if (row.entityId) await enqueueEntityChanged(db, row.entityId);
+      if (row.entityId) {
+        await enqueueEntityChanged(db, row.entityId);
+        if (input.decision !== 'TAKE')
+          await notifyListingOwners(db, row.entityId, 'verification_decided');
+      }
     });
     return this.get(admin, id);
   }
@@ -231,21 +243,15 @@ export class VerificationService {
           decidedAt: new Date(),
         },
       });
-      if (approved || claim.organization.claimState !== 'CLAIMED') {
-        const waiting = await db.businessClaim.count({
-          where: { organizationId, status: OPEN_CLAIM },
-        });
+      if (approved) {
         await db.organization.update({
           where: { entityId: organizationId },
-          data: {
-            claimState: approved
-              ? 'CLAIMED'
-              : waiting
-                ? 'CLAIM_PENDING'
-                : 'UNCLAIMED',
-          },
+          data: { claimState: 'CLAIMED' },
         });
-      }
+        // Search shows whether customers can write to a business.
+        await enqueueEntityChanged(db, organizationId);
+      } else await settleClaimState(db, organizationId);
+      await notify(db, claimantId, 'claim_decided', '/account/businesses');
       await audit(db, admin, approved ? 'claim.approved' : 'claim.rejected', {
         objectType: 'business_claim',
         objectId: id,
@@ -259,6 +265,40 @@ export class VerificationService {
         }),
       );
     });
+  }
+
+  // ---------- What people sent ----------
+
+  /** Only for the officer who took the record, and only while it is open. Each look is logged. */
+  async evidence(admin: AdminContext, id: string) {
+    const row = await this.load(this.prisma, admin, id);
+    if (row.reviewerId !== admin.id || row.status !== 'IN_REVIEW')
+      throw wrongState('Take this verification first');
+    return this.read(admin, 'verification_record', id, row.proofCiphertext);
+  }
+
+  async claimEvidence(admin: AdminContext, id: string) {
+    const claim = await this.prisma.businessClaim.findUnique({ where: { id } });
+    if (!claim) throw notFound();
+    if (!OPEN_CLAIM.in.some((s) => s === claim.status))
+      throw wrongState('This claim is already decided');
+    return this.read(admin, 'business_claim', id, claim.proofCiphertext);
+  }
+
+  private async read(
+    admin: AdminContext,
+    objectType: string,
+    objectId: string,
+    data: Uint8Array | null,
+  ) {
+    if (!data) throw notFound();
+    await audit(this.prisma, admin, 'evidence.viewed', {
+      objectType,
+      objectId,
+    });
+    return JSON.parse(
+      decryptField(data, this.config.FIELD_ENCRYPTION_KEY),
+    ) as Record<string, string>;
   }
 
   private async load(db: Db, admin: AdminContext, id: string) {
@@ -292,7 +332,7 @@ const view = (v: Row) =>
     verifiedAt: v.verifiedAt?.toISOString(),
     expiresAt: v.expiresAt?.toISOString(),
     submittedAt: v.createdAt.toISOString(),
-    evidenceCount: v.evidenceAssetId ? 1 : 0,
+    evidenceCount: v.proofCiphertext ? 1 : 0,
     subject: compact({
       id: v.entityId ?? v.userId,
       displayName:
@@ -308,6 +348,7 @@ const claimView = (c: ClaimRow) =>
     organizationId: c.organizationId,
     organizationName: c.organization.entity.displayName,
     claimantId: c.claimantId,
+    hasEvidence: c.proofCiphertext !== null,
     claimantName: c.claimant.profiles[0]?.entity.displayName,
     status: c.status,
     decisionNote: c.decisionNote,

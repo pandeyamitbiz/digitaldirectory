@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ActionForm } from '@/components/action-form';
+import { EvidenceForm } from '@/components/evidence-form';
 import { FactRow, History } from '@/components/review';
 import { Status } from '@/components/ui';
 import { decideVerification } from '@/lib/people-actions';
@@ -48,11 +49,16 @@ export default async function VerificationPage({
               </FactRow>
             ) : null}
             <FactRow name="Asked on">{dateTime(record.submittedAt)}</FactRow>
-            <FactRow name="Files sent">
-              {record.evidenceCount || 'None'}
-              {record.evidenceCount ? (
-                <small>The portal cannot open files yet.</small>
-              ) : null}
+            <FactRow name="What they sent">
+              {!record.evidenceCount ? (
+                'Nothing'
+              ) : !isOpen ? (
+                'No longer shown after the decision.'
+              ) : isMine ? (
+                <EvidenceForm kind="verifications" id={record.id} />
+              ) : (
+                'Take the verification to see it.'
+              )}
             </FactRow>
             <FactRow name="Handled by">
               {record.reviewer ?? 'Nobody yet'}

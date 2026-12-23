@@ -66,5 +66,11 @@ class NotificationsScreen extends ConsumerWidget {
   }
 
   /// Only the app's own screens.
-  static bool _opens(String? link) => link?.startsWith('/inbox/') ?? false;
+  static bool _opens(String? link) =>
+      link != null &&
+      const [
+        '/inbox/',
+        '/account/businesses',
+        '/account/verification',
+      ].any(link.startsWith);
 }

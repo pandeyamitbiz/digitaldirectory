@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import 'account_models.dart';
+import 'business_models.dart';
 import 'models.dart';
 import 'session.dart';
 
@@ -239,22 +240,34 @@ class Api {
   // ---------- Requests, contacts and messages ----------
 
   /// [key] stays the same when one request is sent again after a lost answer.
-  Future<void> askToContact(
+  Future<ContactRequest> askToContact(
     String entityId, {
     required String purpose,
     required String message,
     required String key,
-  }) => _send(
-    'POST',
-    '/contact-requests',
-    {
-      'targetEntityId': entityId,
-      'purpose': purpose,
-      if (message.isNotEmpty) 'message': message,
-    },
-    const {},
-    {'Idempotency-Key': key},
+  }) async => ContactRequest.fromJson(
+    await _send(
+      'POST',
+      '/contact-requests',
+      {
+        'targetEntityId': entityId,
+        'purpose': purpose,
+        if (message.isNotEmpty) 'message': message,
+      },
+      const {},
+      {'Idempotency-Key': key},
+    ),
   );
+
+  /// Lets one business see the number this person signs in with.
+  Future<void> sharePhone(String requestId, String policyVersion) => _send(
+    'PUT',
+    '/contact-requests/$requestId/phone',
+    {'policyVersion': policyVersion},
+  );
+
+  Future<void> hidePhone(String requestId) =>
+      _send('DELETE', '/contact-requests/$requestId/phone');
 
   Future<Paged<ContactRequest>> requests({
     required bool incoming,
@@ -322,6 +335,102 @@ class Api {
       _page('/notifications', Notice.fromJson, cursor);
 
   Future<void> markNoticesRead() => _send('POST', '/notifications/read');
+
+  // ---------- Businesses ----------
+
+  Future<List<MyBusiness>> businesses() =>
+      _items('/businesses/mine', MyBusiness.fromJson);
+
+  Future<OwnBusiness> business(String id) async =>
+      OwnBusiness.fromJson(await _get('/businesses/$id'));
+
+  Future<OwnBusiness> addBusiness(Json values) async =>
+      OwnBusiness.fromJson(await _send('POST', '/businesses', values));
+
+  Future<OwnBusiness> saveBusiness(String id, Json changes) async =>
+      OwnBusiness.fromJson(await _send('PATCH', '/businesses/$id', changes));
+
+  Future<void> saveBranch(String businessId, String? branchId, Json values) =>
+      branchId == null
+      ? _send('POST', '/businesses/$businessId/branches', values)
+      : _send('PATCH', '/businesses/$businessId/branches/$branchId', values);
+
+  Future<void> removeBranch(String businessId, String branchId) =>
+      _send('DELETE', '/businesses/$businessId/branches/$branchId');
+
+  Future<BusinessStats> businessStats(String id) async =>
+      BusinessStats.fromJson(await _get('/businesses/$id/stats'));
+
+  Future<void> claimBusiness(
+    String id, {
+    required String method,
+    required String reference,
+    required String note,
+  }) => _send('POST', '/businesses/claim', {
+    'organizationId': id,
+    'method': method,
+    if (reference.isNotEmpty) 'reference': reference,
+    if (note.isNotEmpty) 'note': note,
+  });
+
+  Future<List<BusinessClaim>> claims() =>
+      _items('/businesses/claims', BusinessClaim.fromJson);
+
+  Future<void> withdrawClaim(String id) =>
+      _send('POST', '/businesses/claims/$id/withdraw');
+
+  Future<List<BusinessInvite>> businessInvites() =>
+      _items('/businesses/invites', BusinessInvite.fromJson);
+
+  Future<void> answerInvite(String id, {required bool accept}) =>
+      _send('POST', '/businesses/invites/$id/${accept ? 'accept' : 'decline'}');
+
+  Future<List<TeamMember>> team(String businessId) =>
+      _items('/businesses/$businessId/members', TeamMember.fromJson);
+
+  Future<void> inviteMember(
+    String businessId,
+    String phone,
+    BusinessRole role,
+  ) => _send('POST', '/businesses/$businessId/members', {
+    'phone': phone,
+    'role': role.code,
+  });
+
+  Future<void> removeMember(String businessId, String memberId) =>
+      _send('DELETE', '/businesses/$businessId/members/$memberId');
+
+  Future<Paged<ContactRequest>> enquiries(
+    String businessId, {
+    String? cursor,
+  }) => _page(
+    '/businesses/$businessId/enquiries',
+    ContactRequest.fromJson,
+    cursor,
+  );
+
+  Future<ContactRequest> enquiry(String businessId, String id) async =>
+      ContactRequest.fromJson(
+        await _get('/businesses/$businessId/enquiries/$id'),
+      );
+
+  Future<void> closeEnquiry(String businessId, String id) =>
+      _send('POST', '/businesses/$businessId/enquiries/$id/close');
+
+  /// The customer's number. The server keeps a record of each time.
+  Future<String> revealCustomer(String businessId, String id) async {
+    final body = await _send(
+      'POST',
+      '/businesses/$businessId/enquiries/$id/reveal-phone',
+    );
+    return body['value'] as String;
+  }
+
+  Future<List<Verification>> verifications() =>
+      _items('/verification', Verification.fromJson);
+
+  Future<void> askVerification(Json values) =>
+      _send('POST', '/verification/submit', values);
 
   // ---------- Safety ----------
 

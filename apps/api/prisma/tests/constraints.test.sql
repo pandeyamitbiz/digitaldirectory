@@ -58,6 +58,12 @@ select must_pass('publish duty with permission',$$insert into responsibilities(i
 select must_fail('alias without target',$$insert into term_aliases(id,term,normalized_term,locale) values(u(71),'x','x','en')$$);
 select must_fail('availability without day',$$insert into availability(id,entity_id,opens_minute,closes_minute) values(u(72),u(11),540,1080)$$);
 insert into audit_logs(id,actor_type,action,object_type) values(u(80),'SYSTEM','a','b');
+insert into organizations(entity_id,kind,updated_at) values(u(11),'BUSINESS',now());
+select must_pass('open claim',$$insert into business_claims(id,organization_id,claimant_id,updated_at) values(u(110),u(11),u(3),now())$$);
+select must_fail('second open claim by one person',$$insert into business_claims(id,organization_id,claimant_id,updated_at) values(u(111),u(11),u(3),now())$$);
+select must_pass('claim by someone else',$$insert into business_claims(id,organization_id,claimant_id,updated_at) values(u(112),u(11),u(2),now())$$);
+select must_fail('waiting change without time',$$update organizations set pending_change='{}' where entity_id=u(11)$$);
+select must_fail('phone consent on a request to a person',$$update contact_requests set phone_consent_id=u(31) where id=u(40)$$);
 select must_fail('audit update',$$update audit_logs set action='c'$$);
 select must_fail('audit delete',$$delete from audit_logs$$);
 select must_fail('audit truncate',$$truncate audit_logs$$);

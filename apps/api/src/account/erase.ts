@@ -1,8 +1,51 @@
 import { OPEN_CASE } from '../admin/case-state.js';
 import { Problem } from '../common/problem.js';
-import type { Prisma } from '../generated/prisma/client.js';
+import { settleClaimState } from '../business/claim-state.js';
+import { enqueueEntityChanged } from '../search/indexer.js';
+import { Prisma } from '../generated/prisma/client.js';
 
 type Db = Prisma.TransactionClient;
+
+/** A business whose last owner goes can be claimed again. One that was never public goes too. */
+async function leaveBusinesses(
+  db: Db,
+  userId: string,
+  phoneHash: string | null,
+) {
+  if (phoneHash)
+    await db.organizationInvite.deleteMany({ where: { phoneHash } });
+  const claims = await db.businessClaim.findMany({
+    where: { claimantId: userId },
+  });
+  await db.businessClaim.deleteMany({ where: { claimantId: userId } });
+  const owned = await db.organizationMember.findMany({
+    where: { userId, role: 'OWNER', status: 'ACTIVE' },
+  });
+  await db.organizationMember.deleteMany({ where: { userId } });
+  for (const { organizationId } of owned) {
+    const owners = await db.organizationMember.count({
+      where: { organizationId, role: 'OWNER', status: 'ACTIVE' },
+    });
+    if (owners) continue;
+    const { count } = await db.directoryEntity.deleteMany({
+      where: { id: organizationId, publishedAt: null },
+    });
+    if (count) continue;
+    await db.organizationMember.deleteMany({ where: { organizationId } });
+    await db.organizationInvite.deleteMany({ where: { organizationId } });
+    await db.organization.update({
+      where: { entityId: organizationId },
+      data: {
+        claimState: 'UNCLAIMED',
+        pendingChange: Prisma.DbNull,
+        pendingChangeAt: null,
+      },
+    });
+    await enqueueEntityChanged(db, organizationId);
+  }
+  for (const { organizationId } of claims)
+    await settleClaimState(db, organizationId);
+}
 
 /**
  * Removes what identifies a person and cannot be undone. The empty account row
@@ -55,6 +98,7 @@ export async function eraseAccount(
     data: { message: null },
   });
   await db.verificationRecord.deleteMany({ where: { userId } });
+  await leaveBusinesses(db, userId, phoneHash);
   // Takes the profile, its fields and its contact channels along.
   await db.directoryEntity.deleteMany({ where: { profile: { userId } } });
   const now = new Date();

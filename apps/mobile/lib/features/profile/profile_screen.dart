@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +8,7 @@ import '../../core/api.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/form_parts.dart';
 import '../../widgets/layout.dart';
 import '../../widgets/listing.dart';
 import '../../widgets/messages.dart';
@@ -39,9 +39,6 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
-/// The hours of one weekday, in minutes after midnight.
-typedef _Day = ({int opens, int closes});
-
 class _Form extends ConsumerStatefulWidget {
   const _Form(this.type, this.old);
 
@@ -67,10 +64,10 @@ class _FormState extends ConsumerState<_Form> {
     text: _facts?.experienceYears?.toString(),
   );
   late final _minPrice = TextEditingController(
-    text: _rupees(_facts?.priceMinPaise),
+    text: rupeesText(_facts?.priceMinPaise),
   );
   late final _maxPrice = TextEditingController(
-    text: _rupees(_facts?.priceMaxPaise),
+    text: rupeesText(_facts?.priceMaxPaise),
   );
   late final _unit = TextEditingController(text: _facts?.priceUnit);
   late var _skills = [...?_facts?.skills];
@@ -79,33 +76,14 @@ class _FormState extends ConsumerState<_Form> {
   late var _areas = [...?_old?.areas];
   late var _mode = _facts?.serviceMode;
   late final _services = [
-    for (final s in _old?.services ?? const <ServiceItem>[])
-      _ServiceFields(
-        s.name,
-        TextEditingController(text: s.name.en),
-        TextEditingController(text: _rupees(s.minPaise)),
-        s.maxPaise,
-      ),
+    for (final s in _old?.services ?? const <ServiceItem>[]) ServiceFields(s),
   ];
-  late final _days = <int, _Day>{
-    for (final h in _old?.hours ?? const <Hours>[])
-      if (h.dayOfWeek != null && h.opens != null && h.closes != null)
-        h.dayOfWeek!: (opens: h.opens!, closes: h.closes!),
-  };
+  late final _days = weekOf(_old?.hours ?? const []);
 
   /// Set when the server refused one part of the form.
   ApiException? _refused;
 
   bool get _isWork => widget.type == 'PROFESSIONAL';
-
-  static String? _rupees(int? paise) => paise == null
-      ? null
-      : (paise / 100).toString().replaceFirst(RegExp(r'\.0$'), '');
-
-  static int? _paise(TextEditingController field) {
-    final value = double.tryParse(field.text.trim());
-    return value == null ? null : (value * 100).round();
-  }
 
   @override
   void dispose() {
@@ -119,9 +97,11 @@ class _FormState extends ConsumerState<_Form> {
       _minPrice,
       _maxPrice,
       _unit,
-      for (final s in _services) ...[s.nameField, s.price],
     ]) {
       field.dispose();
+    }
+    for (final s in _services) {
+      s.dispose();
     }
     super.dispose();
   }
@@ -144,18 +124,11 @@ class _FormState extends ConsumerState<_Form> {
       if (_isWork) ...{
         'serviceAreaIds': [for (final a in _areas) a.id],
         'serviceMode': _mode,
-        'priceMinPaise': _paise(_minPrice),
-        'priceMaxPaise': _paise(_maxPrice),
+        'priceMinPaise': paiseOf(_minPrice),
+        'priceMaxPaise': paiseOf(_maxPrice),
         'priceUnit': _unit.text.trim(),
         'services': [for (final s in _services) ?s.toJson()],
-        'hours': [
-          for (final MapEntry(key: day, value: time) in _days.entries)
-            {
-              'dayOfWeek': day,
-              'opensMinute': time.opens,
-              'closesMinute': time.closes,
-            },
-        ],
+        'hours': weekJson(_days),
       },
     };
   }
@@ -201,16 +174,6 @@ class _FormState extends ConsumerState<_Form> {
         _ => null,
       };
 
-  /// The message under the field the server refused.
-  String? _errorFor(String field) {
-    final refused = _refused;
-    final path = refused?.field;
-    if (path != field && !(path?.startsWith('$field.') ?? false)) return null;
-    return refused!.code == 'VALIDATION_FAILED'
-        ? L10n.of(context).fieldInvalid
-        : problemText(context, refused);
-  }
-
   Widget _text(
     TextEditingController controller,
     String label,
@@ -220,29 +183,16 @@ class _FormState extends ConsumerState<_Form> {
     String? help,
     String? prefix,
     bool isNumber = false,
-  }) => TextField(
-    controller: controller,
-    maxLength: max,
-    minLines: lines > 1 ? 2 : 1,
-    maxLines: lines,
-    keyboardType: isNumber
-        ? TextInputType.number
-        : lines > 1
-        ? TextInputType.multiline
-        : TextInputType.text,
-    inputFormatters: [
-      if (isNumber) FilteringTextInputFormatter.allow(RegExp('[0-9.]')),
-    ],
-    decoration: InputDecoration(
-      labelText: label,
-      helperText: help,
-      helperMaxLines: 3,
-      errorText: _errorFor(field),
-      errorMaxLines: 3,
-      prefixText: prefix,
-      counterText: max > 200 ? null : '',
-    ),
-    onChanged: (_) => setState(() {}),
+  }) => FormText(
+    controller,
+    label,
+    error: fieldError(context, _refused, field),
+    max: max,
+    lines: lines,
+    help: help,
+    prefix: prefix,
+    isNumber: isNumber,
+    onChanged: () => setState(() {}),
   );
 
   @override
@@ -272,7 +222,7 @@ class _FormState extends ConsumerState<_Form> {
           ],
         ),
         SectionTitle(l.fieldSkills),
-        _Chips(
+        PickedChips(
           items: [
             for (final s in _skills)
               (
@@ -336,7 +286,7 @@ class _FormState extends ConsumerState<_Form> {
         SectionTitle(l.fieldPlace),
         Text(l.placeHelp, style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: 8),
-        _Chips(
+        PickedChips(
           items: [
             if (_place case final p?)
               (
@@ -362,7 +312,7 @@ class _FormState extends ConsumerState<_Form> {
 
   List<Widget> _workParts(L10n l) => [
     SectionTitle(l.serviceAreas),
-    _Chips(
+    PickedChips(
       items: [
         for (final a in _areas)
           (
@@ -430,155 +380,13 @@ class _FormState extends ConsumerState<_Form> {
       ],
     ),
     SectionTitle(l.services),
-    for (final service in _services)
-      Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
-          children: [
-            Expanded(
-              flex: 3,
-              child: _text(service.nameField, l.serviceName, 'services'),
-            ),
-            Expanded(
-              flex: 2,
-              child: _text(
-                service.price,
-                l.priceLowest,
-                'services.price',
-                max: 9,
-                prefix: '₹ ',
-                isNumber: true,
-              ),
-            ),
-            IconButton(
-              tooltip: l.remove,
-              icon: const Icon(Icons.close),
-              onPressed: () => setState(() => _services.remove(service)),
-            ),
-          ],
-        ),
-      ),
-    if (_services.length < 20)
-      Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: OutlinedButton.icon(
-          onPressed: () => setState(
-            () => _services.add(
-              _ServiceFields(
-                null,
-                TextEditingController(),
-                TextEditingController(),
-                null,
-              ),
-            ),
-          ),
-          icon: const Icon(Icons.add),
-          label: Text(l.addService),
-        ),
-      ),
+    ServicesEditor(
+      _services,
+      max: 20,
+      error: fieldError(context, _refused, 'services'),
+      onChanged: () => setState(() {}),
+    ),
     SectionTitle(l.workingHours),
-    RowsCard(children: [for (var i = 1; i <= 7; i++) _dayRow(l, i % 7)]),
+    WeekEditor(_days, onChanged: () => setState(() {})),
   ];
-
-  Widget _dayRow(L10n l, int day) {
-    final time = _days[day];
-    Future<void> change({required bool isStart}) async {
-      final now = isStart ? time!.opens : time!.closes;
-      final picked = await showTimePicker(
-        context: context,
-        initialTime: TimeOfDay(hour: now ~/ 60 % 24, minute: now % 60),
-      );
-      if (picked == null || !mounted) return;
-      final minute = picked.hour * 60 + picked.minute;
-      final opens = isStart ? minute : time.opens;
-      final closes = (isStart ? time.closes : minute) % 1440;
-      setState(
-        () => _days[day] = (
-          opens: opens,
-          // Closing at or before the opening time means the next day.
-          closes: closes <= opens ? closes + 1440 : closes,
-        ),
-      );
-    }
-
-    return SwitchListTile(
-      title: Text(dayName(context, day)),
-      subtitle: time == null
-          ? Text(l.closed)
-          : Wrap(
-              children: [
-                for (final isStart in const [true, false])
-                  TextButton(
-                    onPressed: () => change(isStart: isStart),
-                    child: Text(
-                      isStart
-                          ? l.fromTime(clockText(context, time.opens))
-                          : l.toTime(clockText(context, time.closes)),
-                    ),
-                  ),
-              ],
-            ),
-      value: time != null,
-      onChanged: (on) => setState(() {
-        if (!on) {
-          _days.remove(day);
-        } else {
-          _days[day] =
-              _days.values.lastOrNull ?? (opens: 9 * 60, closes: 18 * 60);
-        }
-      }),
-    );
-  }
-}
-
-class _ServiceFields {
-  _ServiceFields(this.old, this.nameField, this.price, this.maxPaise);
-
-  /// The name as saved, which may have a Hindi form this screen does not show.
-  final LocalName? old;
-  final TextEditingController nameField;
-  final TextEditingController price;
-  final int? maxPaise;
-
-  Json? toJson() {
-    final name = nameField.text.trim();
-    if (name.isEmpty) return null;
-    final min = _FormState._paise(price);
-    return {
-      'name': name,
-      if (old?.en == name) 'nameHi': ?old?.hi,
-      'priceMinPaise': ?min,
-      if (maxPaise case final max? when max >= (min ?? 0)) 'priceMaxPaise': max,
-    };
-  }
-}
-
-/// Chosen things that can be taken away, and a button for one more.
-class _Chips extends StatelessWidget {
-  const _Chips({
-    required this.items,
-    required this.addLabel,
-    required this.onAdd,
-  });
-
-  final List<({String label, VoidCallback onRemove})> items;
-  final String addLabel;
-  final VoidCallback? onAdd;
-
-  @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: 8,
-    runSpacing: 4,
-    children: [
-      for (final item in items)
-        InputChip(label: Text(item.label), onDeleted: item.onRemove),
-      ActionChip(
-        avatar: const Icon(Icons.add, size: 20),
-        label: Text(addLabel),
-        onPressed: onAdd,
-      ),
-    ],
-  );
 }

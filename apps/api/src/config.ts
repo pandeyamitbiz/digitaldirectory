@@ -35,6 +35,10 @@ const schema = z.object({
   SMS_PROVIDER: z.enum(['none', 'dev']).default('none'),
   MINIMUM_APP_VERSION: z.string().default('1.0.0'),
   GRIEVANCE_CONTACT: z.string().default(''),
+  /** Where the website is, for the QR codes of businesses. Without it the app shows none. */
+  PUBLIC_WEB_URL: z
+    .union([z.literal(''), z.url({ protocol: /^https?$/ })])
+    .default(''),
 });
 
 export type AppEnv = z.infer<typeof schema>;

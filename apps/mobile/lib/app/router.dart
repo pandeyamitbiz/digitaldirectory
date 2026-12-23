@@ -11,6 +11,15 @@ import '../features/account/notice_screen.dart';
 import '../features/account/notifications_screen.dart';
 import '../features/account/privacy_screen.dart';
 import '../features/account/sign_in_screen.dart';
+import '../features/business/branches_screen.dart';
+import '../features/business/business_form.dart';
+import '../features/business/business_screen.dart';
+import '../features/business/businesses_screen.dart';
+import '../features/business/claim_screen.dart';
+import '../features/business/enquiries_screen.dart';
+import '../features/business/insight_screens.dart';
+import '../features/business/team_screen.dart';
+import '../features/business/verification_screen.dart';
 import '../features/contact/ask_screen.dart';
 import '../features/contact/chat_screen.dart';
 import '../features/contact/inbox_screen.dart';
@@ -47,7 +56,8 @@ final routerProvider = Provider((ref) {
       final isPrivate =
           path.startsWith('/account') ||
           path.startsWith('/inbox') ||
-          path.endsWith('/ask');
+          path.endsWith('/ask') ||
+          path.endsWith('/claim');
       return isPrivate && !ref.read(signedInProvider)
           ? Uri(
               path: '/sign-in',
@@ -101,7 +111,12 @@ final routerProvider = Provider((ref) {
         path: '/listing/:id/ask',
         builder: (_, state) => AskScreen(state.pathParameters['id']!),
       ),
+      GoRoute(
+        path: '/listing/:id/claim',
+        builder: (_, state) => ClaimScreen(state.pathParameters['id']!),
+      ),
       ..._accountRoutes,
+      ..._businessRoutes,
       GoRoute(
         path: '/government/responsibility/:id',
         builder: (_, state) =>
@@ -157,6 +172,41 @@ final _accountRoutes = [
   GoRoute(
     path: '/inbox/messages/:id',
     builder: (_, state) => ChatScreen(state.pathParameters['id']!),
+  ),
+];
+
+final _businessRoutes = [
+  GoRoute(
+    path: '/account/verification',
+    builder: (_, _) => const VerificationScreen(),
+  ),
+  GoRoute(
+    path: '/account/businesses',
+    builder: (_, _) => const BusinessesScreen(),
+  ),
+  GoRoute(
+    path: '/account/businesses/new',
+    builder: (_, _) => const NewBusinessScreen(),
+  ),
+  for (final (path, screen) in <(String, Widget Function(String))>[
+    ('', BusinessScreen.new),
+    ('/edit', EditBusinessScreen.new),
+    ('/branches', BranchesScreen.new),
+    ('/team', TeamScreen.new),
+    ('/stats', StatsScreen.new),
+    ('/qr', QrScreen.new),
+    ('/enquiries', EnquiriesScreen.new),
+  ])
+    GoRoute(
+      path: '/account/businesses/:id$path',
+      builder: (_, state) => screen(state.pathParameters['id']!),
+    ),
+  GoRoute(
+    path: '/account/businesses/:id/enquiries/:enquiryId',
+    builder: (_, state) => EnquiryScreen(
+      state.pathParameters['id']!,
+      state.pathParameters['enquiryId']!,
+    ),
   ),
 ];
 

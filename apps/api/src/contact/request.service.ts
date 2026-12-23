@@ -8,11 +8,11 @@ import {
   type UserContext,
 } from '../account/user-context.js';
 import { type Paging, pageOf } from '../admin/paging.js';
+import { EnquiryService } from '../business/enquiry.service.js';
 import { CursorService } from '../common/cursor.js';
 import type { Locale } from '../common/locale.js';
 import { badField, notFound, Problem, tryAfter } from '../common/problem.js';
 import { uuid } from '../common/validation.js';
-import { compact } from '../discovery/entity-view.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { ReportReason, RequestStatus } from '../generated/prisma/enums.js';
 import { pair, PeopleViewService } from '../people/people.service.js';
@@ -25,14 +25,8 @@ import { listedPerson } from '../people/visible.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ConnectionService } from './connection.service.js';
 import { notify } from './notification.service.js';
-import {
-  isBlocked,
-  lockPair,
-  personInclude,
-  personRef,
-  requesterInclude,
-  requesterRef,
-} from './relations.js';
+import { isBlocked, lockPair } from './relations.js';
+import { requestInclude, requestView } from './request-view.js';
 import { blockUser, report } from './safety.service.js';
 
 type Db = Prisma.TransactionClient;
@@ -59,12 +53,6 @@ export const rejectInput = z.object({
 });
 export const statusFilter = z.enum(RequestStatus);
 
-const include = {
-  requester: { include: requesterInclude },
-  targetEntity: { include: personInclude },
-} satisfies Prisma.ContactRequestInclude;
-type Row = Prisma.ContactRequestGetPayload<{ include: typeof include }>;
-
 /**
  * One answer for someone who is hidden, blocked, gone or not taking requests, so
  * a sender cannot learn which it is.
@@ -84,6 +72,7 @@ export class RequestService {
     private readonly people: PeopleViewService,
     private readonly consents: ConsentService,
     private readonly connections: ConnectionService,
+    private readonly enquiries: EnquiryService,
   ) {}
 
   async send(
@@ -93,6 +82,10 @@ export class RequestService {
   ) {
     requireAdult(user);
     refuseContactDetails({ message: input.message });
+    const isBusiness = await this.prisma.directoryEntity.count({
+      where: { id: input.targetEntityId, type: 'ORGANIZATION' },
+    });
+    if (isBusiness) return this.enquiries.send(user, idempotencyKey, input);
     const id = await this.prisma.$transaction(async (db) => {
       const target = await db.directoryEntity.findFirst({
         where: {
@@ -179,10 +172,10 @@ export class RequestService {
         id,
         OR: [{ requesterId: user.id }, { recipientUserId: user.id }],
       },
-      include,
+      include: requestInclude,
     });
     if (!row) throw notFound();
-    return view(row);
+    return requestView(row);
   }
 
   /** Releases the picked channels and nothing else. */
@@ -295,13 +288,16 @@ export class RequestService {
     return this.get(user, id);
   }
 
+  /** Also ends a conversation with a business, at any time. */
   async withdraw(user: UserContext, id: string) {
     const { count } = await this.prisma.contactRequest.updateMany({
       where: {
         id,
         requesterId: user.id,
-        status: 'PENDING',
-        expiresAt: { gt: new Date() },
+        OR: [
+          { status: 'PENDING', expiresAt: { gt: new Date() } },
+          { status: 'ACCEPTED', recipientUserId: null },
+        ],
       },
       data: { status: 'WITHDRAWN', respondedAt: new Date() },
     });
@@ -411,11 +407,11 @@ export class RequestService {
       (window) =>
         this.prisma.contactRequest.findMany({
           where,
-          include,
+          include: requestInclude,
           orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
           ...window,
         }),
-      view,
+      requestView,
     );
   }
 }
@@ -434,19 +430,3 @@ function withStatus(
     };
   return { status };
 }
-
-const view = (r: Row) =>
-  compact({
-    id: r.id,
-    status:
-      r.status === 'PENDING' && r.expiresAt <= new Date()
-        ? ('EXPIRED' as const)
-        : r.status,
-    purpose: r.purpose,
-    message: r.message,
-    requester: requesterRef(r.requester),
-    target: personRef(r.targetEntity),
-    createdAt: r.createdAt.toISOString(),
-    expiresAt: r.expiresAt.toISOString(),
-    respondedAt: r.respondedAt?.toISOString(),
-  });

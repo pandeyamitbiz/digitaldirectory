@@ -3,6 +3,7 @@ import { endConsents } from '../account/consent.service.js';
 import { requireActive, type UserContext } from '../account/user-context.js';
 import { type Paging, pageOf } from '../admin/paging.js';
 import { decryptField } from '../admin/secrets.js';
+import { answersCustomers, ANYONE, enquiriesPath } from '../business/access.js';
 import { CursorService } from '../common/cursor.js';
 import { notFound, Problem } from '../common/problem.js';
 import { hasLink } from '../common/text.js';
@@ -11,32 +12,21 @@ import { compact } from '../discovery/entity-view.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { maskValue } from '../people/profile.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { notify } from './notification.service.js';
-import {
-  disconnect,
-  lockPair,
-  personInclude,
-  personRef,
-  requesterInclude,
-  requesterRef,
-} from './relations.js';
-
-const requestInclude = {
-  requester: { include: requesterInclude },
-  targetEntity: { include: personInclude },
-} satisfies Prisma.ContactRequestInclude;
-type RequestRow = Prisma.ContactRequestGetPayload<{
-  include: typeof requestInclude;
-}>;
+import { ConversationReader, mayRead } from './conversation-access.js';
+import { notifyBusiness, notifyOnce } from './notification.service.js';
+import { disconnect, lockPair, personRef, requesterRef } from './relations.js';
+import { isEnquiry, requestInclude } from './request-view.js';
 
 const connectionInclude = {
   contactPermissions: { include: { channel: true } },
-  contactRequest: {
-    include: { ...requestInclude, conversation: true },
-  },
+  contactRequest: { include: requestInclude },
 } satisfies Prisma.ConnectionInclude;
 type ConnectionRow = Prisma.ConnectionGetPayload<{
   include: typeof connectionInclude;
+}>;
+
+type RequestRow = Prisma.ContactRequestGetPayload<{
+  include: typeof requestInclude;
 }>;
 
 const messageInclude = {
@@ -58,6 +48,7 @@ export class ConnectionService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cursors: CursorService,
+    private readonly reader: ConversationReader,
     @Inject(CONFIG) private readonly config: AppEnv,
   ) {}
 
@@ -147,6 +138,7 @@ export class ConnectionService {
 
   // ---------- Messages ----------
 
+  /** Enquiries to a business are listed with that business, not here. */
   conversations(user: UserContext, paging: Paging) {
     return pageOf(
       this.cursors,
@@ -154,36 +146,62 @@ export class ConnectionService {
       paging,
       async (window) => {
         const rows = await this.prisma.conversation.findMany({
-          where: { conversationParticipants: { some: { userId: user.id } } },
+          where: {
+            OR: [
+              { contactRequest: { requesterId: user.id } },
+              { contactRequest: { recipientUserId: user.id } },
+            ],
+          },
           include: messageInclude,
           orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
           ...window,
         });
-        const unread = await this.unread(
+        const unread = await this.reader.unread(
           user,
           rows.map((r) => r.id),
         );
-        return rows.map((row) => ({ row, unread: unread.get(row.id) ?? 0 }));
+        return Promise.all(
+          rows.map(async (row) => ({
+            row,
+            unread: unread.get(row.id) ?? 0,
+            isClosed: await this.isClosed(this.prisma, row),
+          })),
+        );
       },
-      ({ row, unread }) =>
+      ({ row, unread, isClosed }) =>
         compact({
           id: row.id,
           with: counterpart(user, row.contactRequest),
           purpose: row.contactRequest.purpose,
           lastMessageAt: row.messages[0]?.createdAt.toISOString(),
           unreadCount: unread,
-          isClosed: isClosed(row),
+          isClosed,
         }),
     );
   }
 
   /** Newest first. Opening the first page marks the conversation as read. */
   async messages(user: UserContext, id: string, paging: Paging) {
-    const { count } = await this.prisma.conversationParticipant.updateMany({
-      where: { conversationId: id, userId: user.id },
-      data: paging.cursor ? {} : { lastReadAt: new Date() },
+    const conversation = await this.prisma.conversation.findFirst({
+      where: { AND: [mayRead(user.id), { id }] },
+      include: { contactRequest: true },
     });
-    if (!count) throw notFound();
+    if (!conversation) throw notFound();
+    const { contactRequest: request } = conversation;
+    // People of one business speak with one voice.
+    const isMine =
+      isEnquiry(request) && request.requesterId !== user.id
+        ? (senderId: string) => senderId !== request.requesterId
+        : (senderId: string) => senderId === user.id;
+    if (!paging.cursor) {
+      const key = { conversationId: id, userId: user.id };
+      const lastReadAt = new Date();
+      await this.prisma.conversationParticipant.upsert({
+        where: { conversationId_userId: key },
+        create: { ...key, lastReadAt },
+        update: { lastReadAt },
+      });
+    }
     return pageOf(
       this.cursors,
       { messages: id },
@@ -194,7 +212,7 @@ export class ConnectionService {
           orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
           ...window,
         }),
-      (m) => messageView(user, m),
+      (m) => messageView(m, isMine(m.senderId)),
     );
   }
 
@@ -206,25 +224,40 @@ export class ConnectionService {
         { path: 'body', message: 'Holds a web address' },
       ]);
     return this.prisma.$transaction(async (db) => {
-      const found = await db.conversationParticipant.findFirst({
-        where: { conversationId: id, userId: { not: user.id } },
+      const access = { AND: [mayRead(user.id), { id }] };
+      const found = await db.conversation.findFirst({
+        where: access,
+        include: { contactRequest: true },
       });
       if (!found) throw notFound();
-      await lockPair(db, user.id, found.userId);
+      const { requesterId, recipientUserId, targetEntityId } =
+        found.contactRequest;
+      const isCustomer = requesterId === user.id;
+      await lockPair(db, requesterId, recipientUserId ?? user.id);
       const conversation = await db.conversation.findFirst({
-        where: {
-          id,
-          conversationParticipants: { some: { userId: user.id } },
-        },
+        where: access,
         include: messageInclude,
       });
       if (!conversation) throw notFound();
-      if (isClosed(conversation))
+      if (await this.isClosed(db, conversation))
         throw new Problem(
           409,
           'CONVERSATION_CLOSED',
           'This conversation is closed',
         );
+      const request = conversation.contactRequest;
+      if (isEnquiry(request) && request.status === 'PENDING') {
+        if (isCustomer)
+          throw new Problem(
+            409,
+            'WAIT_FOR_REPLY',
+            'Wait until the business answers',
+          );
+        await db.contactRequest.updateMany({
+          where: { id: request.id, status: 'PENDING' },
+          data: { status: 'ACCEPTED', respondedAt: new Date() },
+        });
+      }
       const message = await db.message.create({
         data: { conversationId: id, senderId: user.id, body },
       });
@@ -232,31 +265,41 @@ export class ConnectionService {
         where: { id },
         data: { updatedAt: message.createdAt },
       });
-      // One notice until the person looks, not one for each message.
       const link = `/inbox/messages/${id}`;
-      const waiting = await db.notification.count({
-        where: {
-          userId: found.userId,
-          templateKey: 'message_received',
-          readAt: null,
-          data: { path: ['link'], equals: link },
-        },
-      });
-      if (!waiting) await notify(db, found.userId, 'message_received', link);
-      return messageView(user, message);
+      if (!isEnquiry(request))
+        await notifyOnce(
+          db,
+          isCustomer ? recipientUserId! : requesterId,
+          'message_received',
+          link,
+        );
+      else if (isCustomer)
+        await notifyBusiness(
+          db,
+          targetEntityId,
+          ANYONE,
+          'enquiry_received',
+          enquiriesPath(targetEntityId),
+        );
+      else await notifyOnce(db, requesterId, 'message_received', link);
+      return messageView(message, true);
     });
   }
 
-  private async unread(user: UserContext, ids: string[]) {
-    if (!ids.length) return new Map<string, number>();
-    const rows = await this.prisma.$queryRaw<{ id: string; n: number }[]>`
-      SELECT m.conversation_id AS id, count(*)::int AS n
-      FROM messages m
-      JOIN conversation_participants p ON p.conversation_id = m.conversation_id AND p.user_id = ${user.id}::uuid
-      WHERE m.conversation_id = ANY(${ids}::uuid[]) AND m.sender_id <> ${user.id}::uuid
-        AND m.removed_at IS NULL AND (p.last_read_at IS NULL OR m.created_at > p.last_read_at)
-      GROUP BY m.conversation_id`;
-    return new Map(rows.map((r) => [r.id, r.n]));
+  private async isClosed(db: Prisma.TransactionClient, c: ConversationRow) {
+    const r = c.contactRequest;
+    if (!isEnquiry(r))
+      return (
+        c.closedAt !== null ||
+        c.conversationParticipants.some((p) => p.user.status !== 'ACTIVE')
+      );
+    const isOpen =
+      r.status === 'ACCEPTED' ||
+      (r.status === 'PENDING' && r.expiresAt > new Date());
+    if (!isOpen || r.requester.status !== 'ACTIVE') return true;
+    return !(await db.directoryEntity.count({
+      where: { AND: [answersCustomers, { id: r.targetEntityId }] },
+    }));
   }
 
   private mine(user: UserContext): Prisma.ConnectionWhereInput {
@@ -316,16 +359,12 @@ const otherId = (
   c: { userLowId: string; userHighId: string },
 ) => (c.userLowId === user.id ? c.userHighId : c.userLowId);
 
-const isClosed = (c: ConversationRow) =>
-  c.closedAt !== null ||
-  c.conversationParticipants.some((p) => p.user.status !== 'ACTIVE');
-
 const messageView = (
-  user: UserContext,
   m: Prisma.MessageGetPayload<object>,
+  senderIsMe: boolean,
 ) => ({
   id: m.id,
-  senderIsMe: m.senderId === user.id,
+  senderIsMe,
   body: m.removedAt ? '' : m.body,
   createdAt: m.createdAt.toISOString(),
   removed: m.removedAt !== null,

@@ -652,5 +652,230 @@
   "yourName": "Your name",
   "yourNameHelp": "This creates a personal profile that nobody can find.",
   "badgePhone": "Phone number",
-  "askExplainedNoName": "They will see your name and your message. Your number is not shown."
+  "askExplainedNoName": "They will see your name and your message. Your number is not shown.",
+  "messageBusiness": "Send a message",
+  "messageBusinessTitle": "Write to {name}",
+  "@messageBusinessTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "messageBusinessExplained": "They will see the name \"{name}\" and your message. Your number is not shown unless you share it below.",
+  "@messageBusinessExplained": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "messageBusinessNoName": "They will see your name and your message. Your number is not shown unless you share it below.",
+  "messageNeeded": "What do you need?",
+  "sharePhone": "Also share my number, {phone}",
+  "@sharePhone": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePhoneBody": "Only this business can see it. You can stop at any time.",
+  "phoneIsShared": "This business can see your number.",
+  "phoneNotShared": "This business cannot see your number.",
+  "shareNumber": "Share my number",
+  "messageSent": "Message sent",
+  "youWrote": "You wrote to this business",
+  "closeEnquiryAsk": "End this conversation?",
+  "closeEnquiry": "End conversation",
+  "closeEnquiryBody": "You can no longer see their number. They can write to you again after 30 days.",
+  "endMyEnquiry": "End this conversation",
+  "customerNumber": "The customer shared a number",
+  "problemWaitForReply": "Wait until the business answers.",
+  "problemRole": "Your role in this business does not allow this.",
+  "problemListingSuspended": "This listing was taken down. Write to support.",
+  "problemOfficial": "Our team keeps this listing, so it cannot be changed here.",
+  "problemClaimed": "This business already has an owner in the app.",
+  "problemLastOwner": "A business needs an owner. Add another owner first.",
+  "problemAlreadyChecking": "We are already checking this.",
+  "problemTooManyWaiting": "You have reached the limit. Wait for our check, or remove something first.",
+  "problemOpenEnquiry": "You already have an open conversation with this business.",
+  "problemBusinessNotAccepting": "This business does not take messages here.",
+  "myBusinesses": "Your businesses",
+  "myBusinessesBody": "Your listing, customers and team",
+  "noBusinessTitle": "No business yet",
+  "noBusinessBody": "If your business is already in the directory, open its page and choose \"Is this your business?\". If not, add it here.",
+  "addBusiness": "Add a business",
+  "findBusiness": "Find it in the directory",
+  "invitedAs": "Invited as {role}. Answer by {date}.",
+  "@invitedAs": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "invitations": "Invitations",
+  "join": "Join",
+  "decline": "Decline",
+  "claimsTitle": "Businesses you claimed",
+  "claimChecking": "We are checking your claim.",
+  "claimApproved": "Approved",
+  "claimRejected": "Not approved",
+  "isThisYours": "Is this your business?",
+  "isThisYoursBody": "Claim it to correct the details and answer customers.",
+  "claimTitle": "Claim {name}",
+  "@claimTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "claimBody": "Our team checks every claim before you can change anything.",
+  "claimHow": "How can we check it?",
+  "claimByPhone": "Call the number on the listing",
+  "claimByPhoneBody": "You or someone there must answer.",
+  "claimByNumber": "Look up a registration number",
+  "claimByNumberBody": "GST, Udyam or shop licence",
+  "claimOther": "Another way",
+  "registrationNumber": "Registration number",
+  "claimNote": "Tell us more",
+  "claimNoteHelp": "Only our team sees this. We remove it 90 days after the decision.",
+  "claimSend": "Send claim",
+  "claimSent": "Claim sent. We will tell you here.",
+  "adultAsk": "Are you 18 or older?",
+  "adultAskBody": "Only adults can speak for a business.",
+  "roleOwner": "Owner",
+  "roleManager": "Manager",
+  "roleStaff": "Staff",
+  "roleOwnerBody": "Everything, also the team",
+  "roleManagerBody": "Changes the listing and answers customers",
+  "roleStaffBody": "Answers customers only",
+  "listingPublic": "Public",
+  "listingChecking": "Being checked",
+  "listingCheckingBody": "Our team checks a new business before others can see it.",
+  "listingReturned": "Needs a change",
+  "listingReturnedBody": "Our team sent it back: {reason}",
+  "@listingReturnedBody": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "listingFixAndSave": "Correct it and save. We will check it again.",
+  "listingDown": "Taken down",
+  "changeWaiting": "Your last change is being checked. Until then people see the old version.",
+  "enquiries": "Customer messages",
+  "newCount": "{count, plural, =1{1 new} other{{count} new}}",
+  "@newCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noEnquiriesTitle": "No messages yet",
+  "noEnquiriesBody": "Customers can write from your public page.",
+  "enquiryNew": "New",
+  "enquiryAnswered": "Answered",
+  "enquiryClosed": "Closed",
+  "enquiriesAnswerNote": "You answer as the business. Customers do not see your name.",
+  "businessDetails": "Details, services and hours",
+  "branches": "Branches",
+  "team": "Team",
+  "statistics": "Visits and messages",
+  "qrCode": "QR code",
+  "publicPage": "Public page",
+  "badges": "Verified badges",
+  "badgesBody": "Show that we checked a registration or licence",
+  "fieldNameHi": "Name in Hindi (optional)",
+  "businessKind": "What the business does",
+  "addCategory": "Choose a category",
+  "publicContact": "Shown to everyone",
+  "businessPhone": "Business phone (optional)",
+  "businessPhoneInvalid": "Enter the full number, with the area code for a landline.",
+  "businessEmail": "Business email (optional)",
+  "website": "Website (optional)",
+  "businessAbout": "About the business",
+  "appointmentOnly": "By appointment only",
+  "reviewedNote": "A change of name, category, phone, email or website is checked before people see it. The rest changes at once.",
+  "savedWaiting": "Saved. We check the change before people see it.",
+  "businessPlace": "Town, ward or village",
+  "addressLine": "Shop number and street (optional)",
+  "mainBranch": "Main branch",
+  "makeMain": "Make this the main branch",
+  "addBranch": "Add a branch",
+  "noBranches": "No branch yet. Add one so people can find you.",
+  "removeBranchTitle": "Remove this branch?",
+  "removeBranchBody": "Its address disappears from your public page.",
+  "inviteMember": "Invite someone",
+  "inviteExplained": "They see the invitation when they sign in with this number. It ends after 14 days.",
+  "inviteSend": "Send invitation",
+  "inviteSaved": "Invitation saved. Tell them to open the app.",
+  "invited": "Invited",
+  "itsYou": "You",
+  "leaveTeam": "Leave",
+  "leaveTeamTitle": "Leave this business?",
+  "removeMemberTitle": "Remove {name}?",
+  "@removeMemberTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeMemberBody": "Access ends at once.",
+  "statsPeriod": "{from} to {to}",
+  "@statsPeriod": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "statsViews": "Visits to your page",
+  "statsEnquiries": "Messages from customers",
+  "fewerThanFive": "Fewer than 5",
+  "statsNote": "We do not show who visited. Counts below 5 are not given exactly.",
+  "qrBody": "People who scan this open your public page. Take a screenshot to print it.",
+  "qrLabel": "QR code for {name}",
+  "@qrLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeAsk": "Ask for a badge",
+  "badgeFor": "For whom?",
+  "badgeNeedsSubject": "Create a profile or a business first.",
+  "badgeKind": "What should we check?",
+  "badgeRegistration": "Business registration",
+  "badgeLicence": "Licence or qualification",
+  "badgeScope": "What the badge says, such as \"Nursing registration\"",
+  "badgeIssuer": "Who issued it",
+  "badgeReference": "Its number",
+  "badgeNote": "Anything else we need to know (optional)",
+  "badgePrivate": "Only the officer who checks it sees the number. We remove it 90 days after the decision.",
+  "badgeSend": "Send for checking",
+  "badgeSent": "Sent. We will tell you here.",
+  "badgeEmpty": "You have not asked for a badge yet.",
+  "badgeEnds": "Valid until {date}",
+  "@badgeEnds": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeExpired": "Expired",
+  "badgeRevoked": "Taken back by our team"
 }
