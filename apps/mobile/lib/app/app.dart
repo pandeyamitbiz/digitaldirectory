@@ -61,10 +61,7 @@ class _Frame extends ConsumerWidget {
               child: Text(
                 l.sampleBanner,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: Theme.of(context).textTheme.titleSmall,
               ),
             ),
           ),

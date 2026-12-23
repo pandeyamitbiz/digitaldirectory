@@ -181,5 +181,42 @@
   "isOfficial": "In the official directory",
   "notOfficial": "Not in the official directory",
   "updateTitle": "Update needed",
-  "updateBody": "This version is no longer supported. Update the app from the store."
+  "updateBody": "This version is no longer supported. Update the app from the store.",
+  "appTagline": "Public services, offices and businesses near you",
+  "chooseLanguage": "Choose your language",
+  "languageLater": "You can change this later on the home screen.",
+  "homeTitle": "What do you need help with?",
+  "homeProblems": "Who handles this problem?",
+  "seeAll": "See all",
+  "allCategories": "All categories",
+  "trustNote": "No account needed. Listings show when they were last checked.",
+  "searchFor": "Search for \"{text}\"",
+  "@searchFor": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "suggestionProblem": "Find the responsible office",
+  "suggestionCategory": "Category",
+  "clearText": "Clear text",
+  "clearFilters": "Clear filters",
+  "loading": "Loading",
+  "copyValue": "Copy {value}",
+  "@copyValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "copied": "Copied",
+  "paste": "Paste",
+  "today": "Today",
+  "openMap": "Open in maps",
+  "savedOffline": "Official contacts are saved on this phone and work without internet.",
+  "findPlace": "Find a place",
+  "noPlaceMatch": "No place with this name here",
+  "responsibleOffice": "Responsible office"
 }

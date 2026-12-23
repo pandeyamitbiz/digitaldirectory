@@ -305,4 +305,79 @@ class L10nHi extends L10n {
   @override
   String get updateBody =>
       'यह संस्करण अब समर्थित नहीं है। स्टोर से ऐप अपडेट करें।';
+
+  @override
+  String get appTagline => 'आपके आस-पास की सरकारी सेवाएँ, कार्यालय और व्यवसाय';
+
+  @override
+  String get chooseLanguage => 'अपनी भाषा चुनें';
+
+  @override
+  String get languageLater => 'इसे बाद में होम स्क्रीन पर बदल सकते हैं।';
+
+  @override
+  String get homeTitle => 'आपको किस काम में मदद चाहिए?';
+
+  @override
+  String get homeProblems => 'यह समस्या कौन सुलझाएगा?';
+
+  @override
+  String get seeAll => 'सभी देखें';
+
+  @override
+  String get allCategories => 'सभी श्रेणियाँ';
+
+  @override
+  String get trustNote =>
+      'खाता बनाने की ज़रूरत नहीं। जानकारी के साथ पिछली जाँच की तारीख दिखती है।';
+
+  @override
+  String searchFor(String text) {
+    return '\"$text\" खोजें';
+  }
+
+  @override
+  String get suggestionProblem => 'ज़िम्मेदार कार्यालय खोजें';
+
+  @override
+  String get suggestionCategory => 'श्रेणी';
+
+  @override
+  String get clearText => 'लिखा हुआ मिटाएँ';
+
+  @override
+  String get clearFilters => 'फ़िल्टर हटाएँ';
+
+  @override
+  String get loading => 'लोड हो रहा है';
+
+  @override
+  String copyValue(String value) {
+    return '$value कॉपी करें';
+  }
+
+  @override
+  String get copied => 'कॉपी हो गया';
+
+  @override
+  String get paste => 'पेस्ट करें';
+
+  @override
+  String get today => 'आज';
+
+  @override
+  String get openMap => 'नक्शे में खोलें';
+
+  @override
+  String get savedOffline =>
+      'आधिकारिक संपर्क इस फ़ोन में सहेजे गए हैं और बिना इंटरनेट भी दिखेंगे।';
+
+  @override
+  String get findPlace => 'जगह खोजें';
+
+  @override
+  String get noPlaceMatch => 'यहाँ इस नाम की कोई जगह नहीं है';
+
+  @override
+  String get responsibleOffice => 'ज़िम्मेदार कार्यालय';
 }
