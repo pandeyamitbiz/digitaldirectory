@@ -93,6 +93,12 @@ cd ../mobile && flutter analyze && flutter test
 6. For the website, set `SITE_URL`, `API_BASE_URL`, `TRUST_PROXY_HOPS`, and the same new `WEB_CLIENT_KEY` on the website and the API. Without the key, all visitors share one rate limit.
 7. Serve the admin portal over HTTPS only, with `API_BASE_URL` pointing at the API.
 
+## Change the look of the app
+
+- **Colours, type and corner radius:** `apps/mobile/lib/app/theme.dart`. Shared pieces such as tiles, rows and headers are in `apps/mobile/lib/widgets/layout.dart`. Green marks public offices and duties, blue marks businesses, and amber marks emergencies and warnings.
+- **Font:** Mukta, for English and Hindi, in `apps/mobile/assets/fonts` under the SIL Open Font License.
+- **App icon:** edit `apps/mobile/tool/icons/mark.svg` and run `node tool/icons/render.js` (needs Playwright). Repeat a change of shape in `AppMark` (`layout.dart`) and in Android's `ic_launcher_foreground.xml`.
+
 ## Change the pilot district or application ID
 
 - **District:** edit `data/official/locations.json` and run the seed. The app reads the live districts from the server.

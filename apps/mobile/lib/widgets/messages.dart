@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app/theme.dart';
 import '../core/api.dart';
 import '../l10n/app_localizations.dart';
 
@@ -13,6 +15,8 @@ class MessageView extends StatelessWidget {
     required this.body,
     this.action,
     this.onAction,
+    this.secondAction,
+    this.onSecondAction,
   });
 
   final IconData icon;
@@ -20,6 +24,8 @@ class MessageView extends StatelessWidget {
   final String body;
   final String? action;
   final VoidCallback? onAction;
+  final String? secondAction;
+  final VoidCallback? onSecondAction;
 
   @override
   Widget build(BuildContext context) => Center(
@@ -28,18 +34,37 @@ class MessageView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ExcludeSemantics(child: Icon(icon, size: 48)),
-          const SizedBox(height: 12),
+          ExcludeSemantics(
+            child: Container(
+              width: 80,
+              height: 80,
+              decoration: const BoxDecoration(
+                color: AppColors.actionSoft,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, size: 40, color: AppColors.actionStrong),
+            ),
+          ),
+          const SizedBox(height: 16),
           Text(
             title,
             style: Theme.of(context).textTheme.titleLarge,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
-          Text(body, textAlign: TextAlign.center),
+          Text(
+            body,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyLarge!
+                .copyWith(color: AppColors.muted),
+          ),
           if (action != null) ...[
             const SizedBox(height: 16),
             FilledButton(onPressed: onAction, child: Text(action!)),
+          ],
+          if (secondAction != null) ...[
+            const SizedBox(height: 4),
+            TextButton(onPressed: onSecondAction, child: Text(secondAction!)),
           ],
         ],
       ),
@@ -48,7 +73,15 @@ class MessageView extends StatelessWidget {
 }
 
 class ErrorMessage extends StatelessWidget {
-  const ErrorMessage(this.error, {super.key, required this.onRetry});
+  const ErrorMessage(
+    this.error, {
+    super.key,
+    required this.onRetry,
+    this.offerEmergency = true,
+  });
+
+  /// Whether to point to the saved emergency contacts when there is no internet.
+  final bool offerEmergency;
 
   final Object error;
   final VoidCallback onRetry;
@@ -73,6 +106,10 @@ class ErrorMessage extends StatelessWidget {
       },
       action: failure == ApiFailure.notFound ? null : l.retry,
       onAction: onRetry,
+      secondAction: offerEmergency && failure == ApiFailure.offline
+          ? l.emergencyCardTitle
+          : null,
+      onSecondAction: () => context.go('/emergency'),
     );
   }
 }
@@ -84,18 +121,24 @@ class AsyncView<T> extends StatelessWidget {
     super.key,
     required this.onRetry,
     required this.builder,
+    this.loading = const Center(child: CircularProgressIndicator()),
+    this.offerEmergency = true,
   });
 
+  final Widget loading;
+  final bool offerEmergency;
   final AsyncValue<T> value;
   final VoidCallback onRetry;
   final Widget Function(T) builder;
 
   @override
   Widget build(BuildContext context) => switch (value) {
-    AsyncValue(isLoading: true, hasValue: false) => const Center(
-      child: CircularProgressIndicator(),
+    AsyncValue(isLoading: true, hasValue: false) => loading,
+    AsyncValue(:final error?) => ErrorMessage(
+      error,
+      onRetry: onRetry,
+      offerEmergency: offerEmergency,
     ),
-    AsyncValue(:final error?) => ErrorMessage(error, onRetry: onRetry),
     AsyncValue(:final value) => builder(value as T),
   };
 }

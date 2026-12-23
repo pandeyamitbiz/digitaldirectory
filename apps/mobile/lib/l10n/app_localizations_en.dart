@@ -305,4 +305,79 @@ class L10nEn extends L10n {
   @override
   String get updateBody =>
       'This version is no longer supported. Update the app from the store.';
+
+  @override
+  String get appTagline => 'Public services, offices and businesses near you';
+
+  @override
+  String get chooseLanguage => 'Choose your language';
+
+  @override
+  String get languageLater => 'You can change this later on the home screen.';
+
+  @override
+  String get homeTitle => 'What do you need help with?';
+
+  @override
+  String get homeProblems => 'Who handles this problem?';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get allCategories => 'All categories';
+
+  @override
+  String get trustNote =>
+      'No account needed. Listings show when they were last checked.';
+
+  @override
+  String searchFor(String text) {
+    return 'Search for \"$text\"';
+  }
+
+  @override
+  String get suggestionProblem => 'Find the responsible office';
+
+  @override
+  String get suggestionCategory => 'Category';
+
+  @override
+  String get clearText => 'Clear text';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String get loading => 'Loading';
+
+  @override
+  String copyValue(String value) {
+    return 'Copy $value';
+  }
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get paste => 'Paste';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get openMap => 'Open in maps';
+
+  @override
+  String get savedOffline =>
+      'Official contacts are saved on this phone and work without internet.';
+
+  @override
+  String get findPlace => 'Find a place';
+
+  @override
+  String get noPlaceMatch => 'No place with this name here';
+
+  @override
+  String get responsibleOffice => 'Responsible office';
 }

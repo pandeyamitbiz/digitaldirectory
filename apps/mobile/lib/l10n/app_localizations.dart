@@ -603,6 +603,144 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'This version is no longer supported. Update the app from the store.'**
   String get updateBody;
+
+  /// No description provided for @appTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Public services, offices and businesses near you'**
+  String get appTagline;
+
+  /// No description provided for @chooseLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your language'**
+  String get chooseLanguage;
+
+  /// No description provided for @languageLater.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change this later on the home screen.'**
+  String get languageLater;
+
+  /// No description provided for @homeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you need help with?'**
+  String get homeTitle;
+
+  /// No description provided for @homeProblems.
+  ///
+  /// In en, this message translates to:
+  /// **'Who handles this problem?'**
+  String get homeProblems;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// No description provided for @allCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get allCategories;
+
+  /// No description provided for @trustNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No account needed. Listings show when they were last checked.'**
+  String get trustNote;
+
+  /// No description provided for @searchFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for \"{text}\"'**
+  String searchFor(String text);
+
+  /// No description provided for @suggestionProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the responsible office'**
+  String get suggestionProblem;
+
+  /// No description provided for @suggestionCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get suggestionCategory;
+
+  /// No description provided for @clearText.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear text'**
+  String get clearText;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loading;
+
+  /// No description provided for @copyValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy {value}'**
+  String copyValue(String value);
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
+
+  /// No description provided for @paste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get paste;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @openMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in maps'**
+  String get openMap;
+
+  /// No description provided for @savedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Official contacts are saved on this phone and work without internet.'**
+  String get savedOffline;
+
+  /// No description provided for @findPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a place'**
+  String get findPlace;
+
+  /// No description provided for @noPlaceMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No place with this name here'**
+  String get noPlaceMatch;
+
+  /// No description provided for @responsibleOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Responsible office'**
+  String get responsibleOffice;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
