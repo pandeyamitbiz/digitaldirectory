@@ -46,7 +46,13 @@ import {
   sourceInput,
 } from './data-source.service.js';
 import { ImportService } from './import.service.js';
-import { emergencyInput, listingInput } from './listing-input.js';
+import {
+  emergencyInput,
+  listingInput,
+  officerInput,
+  responsibilityInput,
+} from './listing-input.js';
+import { AdminResponsibilityService } from './admin-responsibility.service.js';
 import { OverviewService } from './overview.service.js';
 
 const MAX_IMPORT_BYTES = 15 * 1024 * 1024;
@@ -85,6 +91,13 @@ const listingQuery = z.object({
   type: z.enum(EntityType).exclude(['PROFILE']).optional(),
   status: z.enum(EntityStatus).optional(),
   locationId: uuid.optional(),
+  dueForReview: queryBoolean.optional(),
+  q: queryText.optional(),
+  ...paging,
+});
+const dutyQuery = z.object({
+  departmentId: uuid.optional(),
+  status: z.enum(EntityStatus).optional(),
   dueForReview: queryBoolean.optional(),
   q: queryText.optional(),
   ...paging,
@@ -148,6 +161,7 @@ export class AdminController {
   constructor(
     private readonly overview: OverviewService,
     private readonly listings: AdminListingService,
+    private readonly duties: AdminResponsibilityService,
     private readonly sources: DataSourceService,
     private readonly imports: ImportService,
   ) {}
@@ -267,6 +281,86 @@ export class AdminController {
       body.decision,
       body.reason,
       'emergency.approve',
+    );
+  }
+
+  @Post('designations/:id/assignments')
+  @HttpCode(200)
+  @Permit('listing.edit')
+  assignOfficer(
+    @CurrentAdmin() admin: AdminContext,
+    @Param('id', uuidPipe) id: string,
+    @Headers('if-match') match: string | undefined,
+    @Body(new ZodPipe(officerInput)) body: z.infer<typeof officerInput>,
+  ) {
+    return this.listings.assignOfficer(admin, id, matchedVersion(match), body);
+  }
+
+  @Get('responsibilities')
+  @Permit('listing.view')
+  listDuties(
+    @CurrentAdmin() admin: AdminContext,
+    @Query(new ZodPipe(dutyQuery)) query: z.infer<typeof dutyQuery>,
+  ) {
+    return this.duties.list(admin, query);
+  }
+
+  @Post('responsibilities')
+  @Permit('listing.edit')
+  createDuty(
+    @CurrentAdmin() admin: AdminContext,
+    @Body(new ZodPipe(responsibilityInput))
+    body: z.infer<typeof responsibilityInput>,
+  ) {
+    return this.duties.create(admin, body);
+  }
+
+  @Get('responsibilities/:id')
+  @Permit('listing.view')
+  getDuty(
+    @CurrentAdmin() admin: AdminContext,
+    @Param('id', uuidPipe) id: string,
+  ) {
+    return this.duties.get(admin, id);
+  }
+
+  @Patch('responsibilities/:id')
+  @Permit('listing.edit')
+  updateDuty(
+    @CurrentAdmin() admin: AdminContext,
+    @Param('id', uuidPipe) id: string,
+    @Headers('if-match') match: string | undefined,
+    @Body(new ZodPipe(responsibilityInput))
+    body: z.infer<typeof responsibilityInput>,
+  ) {
+    return this.duties.update(admin, id, matchedVersion(match), body);
+  }
+
+  @Post('responsibilities/:id/reconfirm')
+  @HttpCode(200)
+  @Permit('listing.edit', 'listing.publish')
+  checkDuty(
+    @CurrentAdmin() admin: AdminContext,
+    @Param('id', uuidPipe) id: string,
+    @Body(new ZodPipe(checkInput)) body: z.infer<typeof checkInput>,
+  ) {
+    return this.duties.check(admin, id, body.version, body.reason);
+  }
+
+  @Post('responsibilities/:id/decision')
+  @HttpCode(200)
+  @Permit('listing.publish')
+  decideDuty(
+    @CurrentAdmin() admin: AdminContext,
+    @Param('id', uuidPipe) id: string,
+    @Body(new ZodPipe(decisionInput)) body: z.infer<typeof decisionInput>,
+  ) {
+    return this.duties.decide(
+      admin,
+      id,
+      body.version,
+      body.decision,
+      body.reason,
     );
   }
 

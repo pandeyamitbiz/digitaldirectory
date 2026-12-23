@@ -6,7 +6,9 @@ A public directory of emergency contacts, government responsibilities and busine
 |---|---|
 | `apps/api` | NestJS API and background worker, Prisma, PostgreSQL 16 with PostGIS |
 | `apps/admin` | Next.js admin portal: review, two-person approval, sources, imports, audit log |
+| `apps/web` | Next.js public website in English and Hindi, for people and search engines without the app |
 | `apps/mobile` | Flutter app for Android and iOS, `com.ameetpandye.digitaldirectory` |
+| `apps/scraper` | Collects official data and open business listings into import files for review |
 | `openapi/openapi.yaml` | The API contract. API tests fail when an answer does not match it. |
 | `data` | Categories with English and Hindi search words, places, helpline candidates, sample listings |
 
@@ -38,6 +40,12 @@ cp .env.example .env
 pnpm install && pnpm dev     # http://localhost:3100
 ```
 
+```bash
+cd apps/web
+cp .env.example .env
+pnpm install && pnpm dev     # http://localhost:3200
+```
+
 ### Administrators
 
 Every administrator is invited from the server's command line. The command prints a setup code that works once, for 48 hours. Give it to the person directly. They set a password and an authenticator app at `/setup`.
@@ -57,6 +65,7 @@ cd apps/api
 createdb -h localhost -U dd dd_test   # once
 pnpm typecheck && pnpm lint && pnpm test && pnpm test:e2e && pnpm test:db
 cd ../admin && pnpm typecheck && pnpm build
+cd ../web && pnpm test && pnpm typecheck && pnpm build && pnpm test:site
 cd ../mobile && flutter analyze && flutter test
 ```
 
@@ -64,11 +73,12 @@ cd ../mobile && flutter analyze && flutter test
 
 ## Rules the code keeps
 
+- **Responsibilities and officers' names follow the same rule.** The portal's Responsibilities page says which office answers for which problem and where. A guest sees one only while its office is public too.
 - **Official records and emergency numbers need two people.** Whoever enters or changes a record, or uploads the import it came from, cannot publish it. An emergency number also needs a check by someone other than the publisher after its last change. Any edit takes it out of the public directory and the offline copy.
 - **Nothing is public without permission from its source.** The importer never publishes, and a file cannot grant permission. A super administrator records who gave it, under Sources. The database refuses to publish without it. Withdrawing it suspends that source's public listings; places already added stay and must be removed by hand.
 - **The numbers in `data/official/emergency-candidates.json` are candidates.** They load as `PENDING_REVIEW`. Nobody has checked them yet.
 - **Admin sessions** need a password and a code from an authenticator app, end after 30 idle minutes, and lock for 15 minutes after five wrong tries. The audit log cannot be changed or deleted.
-- **Sample data is always labelled.** Names say "Sample", numbers start with 00000, the app shows a banner, and the seed refuses to load samples in production.
+- **Sample data is always labelled.** Names say "Sample", numbers start with 00000, the app and the website show a banner, the website tells search engines to stay away, and the seed refuses to load samples in production.
 - **Guests never see people.** Profile rows are excluded before any search runs.
 - **Phone numbers stay out of logs.** The request log holds the route pattern, never the address, query or body.
 - **The offline emergency copy is signed.** The app shows a saved copy only when its signature is valid.
@@ -80,7 +90,8 @@ cd ../mobile && flutter analyze && flutter test
 3. Build with `--dart-define=API_BASE_URL=https://...` and `--dart-define=BUNDLE_PUBLIC_KEY=...`.
 4. Add your own Android signing key in `apps/mobile/android/app/build.gradle.kts`. It still signs with the debug key.
 5. Set `FIELD_ENCRYPTION_KEY` (`openssl rand -base64 32`; losing it means inviting every administrator again), `CURSOR_SECRET`, `CHANNEL_HASH_KEY`, `GRIEVANCE_CONTACT` and `TRUST_PROXY_HOPS` on the server.
-6. Serve the admin portal over HTTPS only, with `API_BASE_URL` pointing at the API.
+6. For the website, set `SITE_URL`, `API_BASE_URL`, `TRUST_PROXY_HOPS`, and the same new `WEB_CLIENT_KEY` on the website and the API. Without the key, all visitors share one rate limit.
+7. Serve the admin portal over HTTPS only, with `API_BASE_URL` pointing at the API.
 
 ## Change the look of the app
 

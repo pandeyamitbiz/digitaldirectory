@@ -67,6 +67,8 @@ export class OverviewService {
       review,
       due,
       imports,
+      duties,
+      dutiesDue,
       helplines,
       offices,
       organizations,
@@ -87,6 +89,16 @@ export class OverviewService {
         _count: true,
         _min: { createdAt: true },
       }),
+      this.prisma.responsibility.count({
+        where: { status: 'PENDING_REVIEW', department: { entity: scope } },
+      }),
+      this.prisma.responsibility.count({
+        where: {
+          status: 'PUBLISHED',
+          nextReviewAt: { lte: now },
+          department: { entity: scope },
+        },
+      }),
       published({ emergencyListing: { isNot: null } }),
       published({ type: { in: ['DEPARTMENT', 'DESIGNATION'] } }),
       published({ type: 'ORGANIZATION' }),
@@ -104,6 +116,8 @@ export class OverviewService {
         emergency,
         review,
         dueForReview: due,
+        responsibilities: { count: duties },
+        responsibilitiesDue: { count: dutiesDue },
         imports: compact({
           count: imports._count,
           oldest: imports._min.createdAt?.toISOString(),

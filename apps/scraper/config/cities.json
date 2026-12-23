@@ -1,0 +1,13 @@
+{
+  "note": "Cities in the order they are collected. The circle is what counts as the city. Order after Jaunpur is a proposal: nearest first.",
+  "minConfidence": 0.5,
+  "cities": [
+    { "key": "jaunpur", "name": "Jaunpur", "district": "Jaunpur", "latitude": 25.7464, "longitude": 82.6837, "radiusKm": 7, "aliases": ["Jaunpur", "जौनपुर"] },
+    { "key": "varanasi", "name": "Varanasi", "district": "Varanasi", "latitude": 25.3176, "longitude": 82.9739, "radiusKm": 12, "aliases": ["Varanasi", "Banaras", "Benares", "Kashi", "Sarnath", "वाराणसी"] },
+    { "key": "azamgarh", "name": "Azamgarh", "district": "Azamgarh", "latitude": 26.0737, "longitude": 83.1859, "radiusKm": 6, "aliases": ["Azamgarh", "आजमगढ़"] },
+    { "key": "sultanpur", "name": "Sultanpur", "district": "Sultanpur", "latitude": 26.2648, "longitude": 82.0727, "radiusKm": 6, "aliases": ["Sultanpur", "सुल्तानपुर"] },
+    { "key": "mirzapur", "name": "Mirzapur", "district": "Mirzapur", "latitude": 25.1449, "longitude": 82.5653, "radiusKm": 7, "aliases": ["Mirzapur", "मिर्जापुर"] },
+    { "key": "ghazipur", "name": "Ghazipur", "district": "Ghazipur", "latitude": 25.5878, "longitude": 83.5783, "radiusKm": 6, "aliases": ["Ghazipur", "Gazipur", "गाजीपुर"] },
+    { "key": "prayagraj", "name": "Prayagraj", "district": "Prayagraj", "latitude": 25.4358, "longitude": 81.8463, "radiusKm": 12, "aliases": ["Prayagraj", "Allahabad", "प्रयागराज", "इलाहाबाद"] }
+  ]
+}

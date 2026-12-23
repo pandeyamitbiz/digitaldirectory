@@ -1,17 +1,19 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { AdminAuthService } from './admin/admin-auth.service.js';
 import { AdminListingService } from './admin/admin-listing.service.js';
 import {
   AdminAuthController,
   AdminController,
 } from './admin/admin.controller.js';
+import { AdminResponsibilityService } from './admin/admin-responsibility.service.js';
 import { DataSourceService } from './admin/data-source.service.js';
 import { ImportService } from './admin/import.service.js';
 import { OverviewService } from './admin/overview.service.js';
 import { CursorService } from './common/cursor.js';
 import { ProblemFilter } from './common/problem.filter.js';
+import { ClientThrottlerGuard } from './common/client-throttler.guard.js';
 import { CONFIG, loadConfig, type AppEnv } from './config.js';
 import { DirectoryService } from './discovery/directory.service.js';
 import { OfficialChannelService } from './discovery/official-channel.service.js';
@@ -58,10 +60,11 @@ class ConfigModule {}
     OfficialChannelService,
     AdminAuthService,
     AdminListingService,
+    AdminResponsibilityService,
     DataSourceService,
     ImportService,
     OverviewService,
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: ClientThrottlerGuard },
     { provide: APP_FILTER, useClass: ProblemFilter },
   ],
 })

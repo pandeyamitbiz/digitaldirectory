@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Directory import file, format version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["formatVersion", "source", "import", "rows"],
+  "properties": {
+    "formatVersion": { "const": 1 },
+    "source": {
+      "description": "Maps to data_sources.",
+      "type": "object", "additionalProperties": false,
+      "required": ["key", "name", "kind", "url", "permittedUse", "reviewIntervalDays"],
+      "properties": {
+        "key": { "type": "string", "minLength": 1 }, "name": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["OFFICIAL_WEBSITE", "OPEN_DATASET"] }, "url": { "type": "string", "format": "uri" },
+        "permittedUse": { "type": "string", "minLength": 1 }, "reviewIntervalDays": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "import": {
+      "description": "Maps to data_imports. When publishAllowed is false, no row may be published.",
+      "type": "object", "additionalProperties": false,
+      "required": ["fileName", "recordType", "rowCount", "collectedAt", "publishAllowed", "pages"],
+      "properties": {
+        "fileName": { "type": "string" }, "recordType": { "$ref": "#/$defs/recordType" },
+        "rowCount": { "type": "integer", "minimum": 1 }, "collectedAt": { "type": "string", "format": "date-time" },
+        "publishAllowed": { "type": "boolean" },
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["url", "fetchedAt", "sha256", "sourceUpdatedOn"],
+            "properties": {
+              "url": { "type": "string", "format": "uri" }, "fetchedAt": { "type": "string", "format": "date-time" },
+              "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }, "sourceUpdatedOn": { "type": ["string", "null"], "format": "date" }
+            }
+          }
+        }
+      }
+    },
+    "rows": {
+      "description": "Maps to data_import_rows. A row with errors must not be applied.",
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["rowNumber", "status", "payload", "errors"],
+        "properties": {
+          "rowNumber": { "type": "integer", "minimum": 1 }, "status": { "const": "SUBMITTED" },
+          "errors": { "type": "array", "items": { "type": "string" } },
+          "payload": { "$ref": "#/$defs/payload" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "recordType": { "enum": ["LOCATION", "DESIGNATION", "ORGANIZATION", "HELPLINE", "SERVICE"] },
+    "payload": {
+      "type": "object", "additionalProperties": false,
+      "required": ["recordType", "key", "name", "contactPoints", "flags", "details", "suggested", "provenance"],
+      "properties": {
+        "recordType": { "$ref": "#/$defs/recordType" },
+        "key": { "description": "Stable across runs. Match on this to update instead of duplicating.", "type": "string", "minLength": 1 },
+        "name": { "type": "string" },
+        "contactPoints": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["kind", "value", "label"],
+            "properties": { "kind": { "enum": ["PHONE", "EMAIL", "WEBSITE", "COMPLAINT_PORTAL"] }, "value": { "type": "string", "minLength": 3 }, "label": { "type": "string" } }
+          }
+        },
+        "flags": { "description": "Points for the reviewer. They do not block the row.", "type": "array", "items": { "type": "string" } },
+        "details": { "description": "Facts from the source page.", "type": "object" },
+        "suggested": { "description": "Guesses made by this tool. A reviewer confirms or corrects them.", "type": "object" },
+        "provenance": {
+          "type": "object", "additionalProperties": false,
+          "required": ["sourceUrl", "additionalSourceUrls", "collectedAt", "sourceUpdatedOn", "permittedUse", "lastVerifiedAt", "nextReviewAt"],
+          "properties": {
+            "sourceUrl": { "type": "string", "format": "uri" },
+            "additionalSourceUrls": { "type": "array", "items": { "type": "string", "format": "uri" } }, "collectedAt": { "type": "string", "format": "date-time" },
+            "sourceUpdatedOn": { "type": ["string", "null"], "format": "date" }, "permittedUse": { "type": "string", "minLength": 1 },
+            "lastVerifiedAt": { "description": "Always null. Collecting is not verifying.", "type": "null" }, "nextReviewAt": { "type": "string", "format": "date-time" },
+            "dataset": {
+              "type": "object", "additionalProperties": false, "required": ["release", "name", "license", "recordId"],
+              "properties": { "release": { "type": "string" }, "name": { "type": "string" }, "license": { "type": "string" }, "recordId": { "type": ["string", "null"] } }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "recordType": { "const": "LOCATION" } } },
+          "then": { "properties": { "details": {
+            "type": "object",
+            "required": ["type", "lgdCode", "parent"],
+            "properties": {
+              "type": { "enum": ["STATE", "DISTRICT", "SUBDISTRICT", "CITY", "GRAM_PANCHAYAT", "VILLAGE"] },
+              "lgdCode": { "type": ["string", "null"] },
+              "parent": { "type": ["object", "null"], "required": ["key", "type", "name", "lgdCode"], "properties": { "key": {}, "type": {}, "name": {}, "lgdCode": {} } }
+            }
+          } } }
+        }
+      ]
+    }
+  }
+}

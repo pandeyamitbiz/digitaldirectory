@@ -52,6 +52,7 @@ const responsibilityQuery = listQuery.pick({
   cursor: true,
   limit: true,
 });
+const pagesQuery = z.object({ cursor: paging.cursor });
 const placeQuery = z.object({ locationId: uuid.optional() });
 const locationsQuery = z.object({
   parentId: uuid.optional(),
@@ -108,6 +109,13 @@ export class PublicController {
   @Get('directory/entities/:id')
   entity(@Param('id', uuidPipe) id: string, @ReqLocale() locale: Locale) {
     return this.directory.entity(id, locale);
+  }
+
+  @Get('directory/public-pages')
+  publicPages(
+    @Query(new ZodPipe(pagesQuery)) { cursor }: z.infer<typeof pagesQuery>,
+  ) {
+    return this.directory.publicPages(cursor);
   }
 
   @Get('businesses')

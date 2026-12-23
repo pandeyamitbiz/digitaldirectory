@@ -1,3 +1,4 @@
+import { compact } from '../discovery/entity-view.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { EntityType } from '../generated/prisma/enums.js';
 
@@ -16,12 +17,30 @@ export const ACTION = {
   returned: 'entity.returned',
 } as const;
 
+export type Decision = 'PUBLISH' | 'SUSPEND' | 'REMOVE' | 'RETURN';
+
+/** What each decision other than publishing does. */
+export const DECISIONS = {
+  SUSPEND: ['SUSPENDED', ACTION.suspended],
+  REMOVE: ['REMOVED', ACTION.removed],
+  RETURN: ['DRAFT', ACTION.returned],
+} as const;
+
 export type PublishBlock =
   | 'SOURCE_REQUIRED'
   | 'SOURCE_NOT_PERMITTED'
   | 'CHECK_REQUIRED'
   | 'SECOND_PERSON_REQUIRED'
   | 'DETAILS_REQUIRED';
+
+export const BLOCK_TITLES: Record<PublishBlock, string> = {
+  SOURCE_REQUIRED: 'An official record needs a source',
+  SOURCE_NOT_PERMITTED: 'The source has not given permission to publish',
+  CHECK_REQUIRED: 'Another person must check this first',
+  SECOND_PERSON_REQUIRED:
+    'You changed this record, so someone else must publish it',
+  DETAILS_REQUIRED: 'Fill in the emergency details first',
+};
 
 export interface ReviewSubject {
   id: string;
@@ -112,4 +131,26 @@ export function nextReview(entity: ReviewSubject, from: Date): Date {
       ? 90
       : (entity.source?.reviewIntervalDays ?? 180);
   return new Date(from.getTime() + days * DAY_MS);
+}
+
+/** What happened to a record, newest first, with the names of the people. */
+export async function historyOf(db: Db, objectId: string) {
+  const history = await db.auditLog.findMany({
+    where: { objectId },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    take: 50,
+  });
+  const people = await db.adminUser.findMany({
+    where: { id: { in: history.flatMap((h) => h.actorId ?? []) } },
+    select: { id: true, fullName: true },
+  });
+  const names = new Map(people.map((p) => [p.id, p.fullName]));
+  return history.map((h) =>
+    compact({
+      action: h.action,
+      actorName: h.actorId ? names.get(h.actorId) : undefined,
+      reason: h.reason,
+      createdAt: h.createdAt.toISOString(),
+    }),
+  );
 }

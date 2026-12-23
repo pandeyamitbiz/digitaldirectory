@@ -1039,6 +1039,7 @@ model Responsibility {
   sourceReference String       @map("source_reference")
   lastVerifiedAt  DateTime?    @map("last_verified_at") @db.Timestamptz(3)
   nextReviewAt    DateTime?    @map("next_review_at") @db.Timestamptz(3)
+  version         Int          @default(1)
   createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
 

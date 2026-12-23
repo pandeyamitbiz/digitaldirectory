@@ -374,6 +374,92 @@
       ]
     },
     {
+      "slug": "shops",
+      "name": "Shops",
+      "nameHi": "दुकानें",
+      "icon": "storefront",
+      "aliases": [
+        "shop",
+        "store",
+        "dukan",
+        "clothes shop",
+        "kapde ki dukan",
+        "electronics shop",
+        "hardware shop",
+        "jewellery",
+        "दुकान",
+        "कपड़े",
+        "ज्वेलरी",
+        "हार्डवेयर"
+      ]
+    },
+    {
+      "slug": "school-college",
+      "name": "Schools and colleges",
+      "nameHi": "स्कूल और कॉलेज",
+      "icon": "account_balance",
+      "aliases": [
+        "college",
+        "inter college",
+        "public school",
+        "play school",
+        "polytechnic",
+        "university",
+        "कॉलेज",
+        "विद्यालय",
+        "विश्वविद्यालय"
+      ]
+    },
+    {
+      "slug": "beauty-fitness",
+      "name": "Salons and gyms",
+      "nameHi": "सैलून और जिम",
+      "icon": "content_cut",
+      "aliases": [
+        "salon",
+        "beauty parlour",
+        "parlour",
+        "gym",
+        "haircut",
+        "barber",
+        "सैलून",
+        "ब्यूटी पार्लर",
+        "जिम",
+        "नाई"
+      ]
+    },
+    {
+      "slug": "vehicle-sales",
+      "name": "Vehicle showrooms",
+      "nameHi": "वाहन शोरूम",
+      "icon": "directions_car",
+      "aliases": [
+        "car showroom",
+        "bike showroom",
+        "tractor",
+        "car dealer",
+        "bike dealer",
+        "शोरूम",
+        "ट्रैक्टर"
+      ]
+    },
+    {
+      "slug": "fuel",
+      "name": "Petrol pumps and gas",
+      "nameHi": "पेट्रोल पंप और गैस",
+      "icon": "local_gas_station",
+      "aliases": [
+        "petrol pump",
+        "diesel",
+        "cng",
+        "gas agency",
+        "lpg",
+        "पेट्रोल पंप",
+        "डीजल",
+        "गैस एजेंसी"
+      ]
+    },
+    {
       "slug": "post-office",
       "name": "Post offices",
       "nameHi": "डाकघर",

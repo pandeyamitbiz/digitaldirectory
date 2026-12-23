@@ -563,6 +563,233 @@ describe('two-person approval', () => {
   });
 });
 
+describe('responsibilities', () => {
+  const guest = (locationId: string) =>
+    api.get('/responsibilities/search', {
+      categoryId: category('RESPONSIBILITY', 'stray-animals'),
+      locationId,
+    });
+  const decideDuty = async (
+    p: Person,
+    id: string,
+    decision: string,
+    status = 200,
+  ) => {
+    const { version } = await p.call('get', '/admin/responsibilities/{id}', {
+      ids: { id },
+    });
+    return p.call('post', '/admin/responsibilities/{id}/decision', {
+      ids: { id },
+      status,
+      body: { decision, version, reason: 'Checked for the test' },
+    });
+  };
+
+  async function office(sourceId: string, name: string) {
+    const base = {
+      locationId: place('town-kerakat'),
+      categoryIds: [],
+      sourceId,
+    };
+    const { id: departmentId } = await editor.call('post', '/admin/entities', {
+      body: { ...base, type: 'DEPARTMENT', displayName: name, details: {} },
+      status: 201,
+    });
+    const posts: string[] = [];
+    for (const title of ['officer', 'chief']) {
+      const { id } = await editor.call('post', '/admin/entities', {
+        body: {
+          ...base,
+          type: 'DESIGNATION',
+          displayName: `${name} ${title}`,
+          details: { departmentId },
+        },
+        status: 201,
+      });
+      posts.push(id);
+    }
+    for (const id of [departmentId, ...posts])
+      await decide(officer, 'entities', id, 'PUBLISH');
+    return { departmentId, post: posts[0]!, chief: posts[1]! };
+  }
+
+  it('needs two people, and leaves the public answer on every edit', async () => {
+    const sourceId = await permittedSource('Test duty source');
+    const { departmentId, post, chief } = await office(
+      sourceId,
+      'Sample animal office',
+    );
+    const body = {
+      departmentId,
+      designationId: post,
+      locationId: place('town-kerakat'),
+      categoryId: category('RESPONSIBILITY', 'stray-animals'),
+      title: 'Sample stray animal complaints',
+      procedure: 'Call the office',
+      sourceId,
+      sourceReference: 'Test order 1',
+      escalation: [{ designationId: chief, afterDays: 7 }],
+    };
+    const made = await editor.call('post', '/admin/responsibilities', {
+      body,
+      status: 201,
+    });
+    expect(made).toMatchObject({
+      status: 'PENDING_REVIEW',
+      publishBlocks: ['SECOND_PERSON_REQUIRED', 'CHECK_REQUIRED'],
+    });
+    expect((await guest(place('town-kerakat'))).items).toEqual([]);
+    expect((await decideDuty(editor, made.id, 'PUBLISH', 409)).code).toBe(
+      'SECOND_PERSON_REQUIRED',
+    );
+    await decideDuty(officer, made.id, 'PUBLISH');
+    const [answer] = (await guest(place('town-kerakat'))).items;
+    expect(answer).toMatchObject({
+      title: body.title,
+      escalation: [{ level: 1, afterDays: 7 }],
+    });
+
+    const { version } = await editor.call(
+      'get',
+      '/admin/responsibilities/{id}',
+      { ids: { id: made.id } },
+    );
+    const edit = {
+      ids: { id: made.id },
+      version,
+      body: { ...body, procedure: 'Visit the office', escalation: [] },
+    };
+    await editor.call('patch', '/admin/responsibilities/{id}', edit);
+    await editor.call('patch', '/admin/responsibilities/{id}', {
+      ...edit,
+      status: 409,
+    });
+    expect((await guest(place('town-kerakat'))).items).toEqual([]);
+    await decideDuty(officer, made.id, 'PUBLISH');
+
+    const listed = await officer.call('get', '/admin/responsibilities', {
+      query: { departmentId, status: 'PUBLISHED' },
+    });
+    expect(listed.items.map((i: any) => i.id)).toEqual([made.id]);
+
+    await owner.call('post', '/admin/data-sources/{id}/permission', {
+      ids: { id: sourceId },
+      body: { publishAllowed: false, reference: 'Withdrawn by email' },
+    });
+    expect((await guest(place('town-kerakat'))).items).toEqual([]);
+    expect((await decideDuty(officer, made.id, 'PUBLISH', 409)).code).toBe(
+      'SOURCE_NOT_PERMITTED',
+    );
+    await expect(
+      api.prisma.responsibility.update({
+        where: { id: made.id },
+        data: { status: 'PUBLISHED' },
+      }),
+    ).rejects.toThrow();
+  });
+
+  it('refuses a post of another office, a wrong category and a repeated step', async () => {
+    const sourceId = await permittedSource('Test mixed source');
+    const [a, b] = [
+      await office(sourceId, 'Sample office A'),
+      await office(sourceId, 'Sample office B'),
+    ];
+    const body = {
+      departmentId: a.departmentId,
+      designationId: a.post,
+      locationId: place('town-kerakat'),
+      categoryId: category('RESPONSIBILITY', 'stray-animals'),
+      title: 'Sample duty',
+      sourceId,
+      sourceReference: 'Test order',
+      escalation: [] as object[],
+    };
+    const twice = [{ designationId: a.chief }, { designationId: a.chief }];
+    for (const wrong of [
+      { designationId: b.post },
+      { categoryId: category('BUSINESS', 'grocery') },
+      { escalation: twice },
+    ]) {
+      await editor.call('post', '/admin/responsibilities', {
+        body: { ...body, ...wrong },
+        status: 400,
+      });
+    }
+    const scoped = await person('dutyscoped', 'government_admin', {
+      scopeLocationId: place('town-shahganj'),
+    });
+    await scoped.call('post', '/admin/responsibilities', { body, status: 403 });
+    expect(
+      await api.prisma.responsibility.count({
+        where: { departmentId: a.departmentId },
+      }),
+    ).toBe(0);
+  });
+
+  it('shows a new officer only after a second person agrees', async () => {
+    const sourceId = await permittedSource('Test officer source');
+    const { departmentId, post } = await office(
+      sourceId,
+      'Sample officer office',
+    );
+    const assign = async (body: object, status = 200) =>
+      editor.call('post', '/admin/designations/{id}/assignments', {
+        ids: { id: post },
+        version: (await get(editor, post)).version,
+        body: { sourceId, ...body },
+        status,
+      });
+    await assign({ officerName: 'Sample Officer One', startsOn: '2026-01-10' });
+    expect(await guestSees(post)).toBe(false);
+    await decide(officer, 'entities', post, 'PUBLISH');
+    await assign(
+      { officerName: 'Sample Officer Two', startsOn: '2025-12-01' },
+      400,
+    );
+    const next = await assign({
+      officerName: 'Sample Officer Two',
+      startsOn: '2026-06-01',
+    });
+    expect(next.details).toMatchObject({
+      departmentId,
+      officerName: 'Sample Officer Two',
+      officerSince: '2026-06-01',
+    });
+    expect((await decide(editor, 'entities', post, 'PUBLISH', 409)).code).toBe(
+      'SECOND_PERSON_REQUIRED',
+    );
+
+    // A name from a source without permission blocks the post, although the post's own source is fine.
+    const other = await owner.call('post', '/admin/data-sources', {
+      body: {
+        name: 'Test closed source',
+        kind: 'OFFICIAL_TEST',
+        permittedUse: 'None',
+      },
+      status: 201,
+    });
+    await assign({
+      officerName: 'Sample Officer Three',
+      startsOn: '2026-07-01',
+      sourceId: other.id,
+    });
+    expect((await decide(officer, 'entities', post, 'PUBLISH', 409)).code).toBe(
+      'SOURCE_NOT_PERMITTED',
+    );
+    const vacant = await assign({ startsOn: '2026-08-01' });
+    expect(vacant.details.officerName).toBeUndefined();
+    await decide(officer, 'entities', post, 'PUBLISH');
+    await assign({ officerName: 'X Y', startsOn: '2026-08-01' });
+    const shop = listing('sample-municipal-office');
+    await editor.call('post', '/admin/designations/{id}/assignments', {
+      ids: { id: shop },
+      version: (await get(editor, shop)).version,
+      body: { sourceId, startsOn: '2026-01-01' },
+      status: 404,
+    });
+  });
+});
+
 describe('import', () => {
   const row = (
     rowNumber: number,
@@ -641,6 +868,30 @@ describe('import', () => {
       body: { publishAllowed: true, reference: 'Test permission, 2026-12-22' },
     });
   };
+
+  it('takes one of our own business categories from a file, and ignores an unknown one', async () => {
+    const made = await upload(
+      owner,
+      file('test-categories', 'ORGANIZATION', [
+        row(1, 'ORGANIZATION', 'test:cat:1', 'Sample known shop', {
+          suggested: { category: 'shops' },
+        }),
+        row(2, 'ORGANIZATION', 'test:cat:2', 'Sample odd shop', {
+          suggested: { category: 'no-such-category' },
+        }),
+      ]),
+      place('jaunpur'),
+    );
+    await apply(owner, made.id);
+    const listings = await api.prisma.directoryEntity.findMany({
+      where: { sourceKey: { in: ['test:cat:1', 'test:cat:2'] } },
+      include: { entityCategories: { include: { category: true } } },
+      orderBy: { sourceKey: 'asc' },
+    });
+    expect(
+      listings.map((l) => l.entityCategories.map((c) => c.category.slug)),
+    ).toEqual([['shops'], []]);
+  });
 
   it('puts records in the review queue and never in public', async () => {
     const content = file(

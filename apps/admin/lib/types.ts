@@ -23,6 +23,8 @@ export interface Dashboard {
     review: Queue;
     dueForReview: Queue;
     imports: Queue;
+    responsibilities: Queue;
+    responsibilitiesDue: Queue;
   };
   metrics: { helplines: number; offices: number; organizations: number };
   health: {
@@ -74,6 +76,35 @@ export interface ListingDetail extends Listing {
   }[];
   importPayload?: ImportPayload;
 }
+export interface OfficeRef {
+  id: string;
+  name: string;
+  status: string;
+}
+export interface Responsibility {
+  id: string;
+  status: string;
+  version: number;
+  title: string;
+  titleHi?: string;
+  categoryId: string;
+  categoryName: string;
+  department: OfficeRef;
+  designation?: OfficeRef;
+  locationId: string;
+  locationName: string;
+  procedure?: string;
+  procedureHi?: string;
+  complaintUrl?: string;
+  escalation: { designation: OfficeRef; afterDays?: number; note?: string }[];
+  sourceId: string;
+  sourceName: string;
+  sourceReference: string;
+  lastVerifiedAt?: string;
+  nextReviewAt?: string;
+}
+export type ResponsibilityDetail = Responsibility &
+  Pick<ListingDetail, 'publishBlocks' | 'history'>;
 export interface Category {
   id: string;
   kind: string;

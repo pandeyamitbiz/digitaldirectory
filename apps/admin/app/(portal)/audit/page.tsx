@@ -10,6 +10,7 @@ export const metadata: Metadata = { title: 'Audit log' };
 const LINKS: Record<string, string> = {
   directory_entity: '/listings',
   data_import: '/imports',
+  responsibility: '/responsibilities',
 };
 
 export default async function Audit({

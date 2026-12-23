@@ -24,6 +24,16 @@ export default async function Overview() {
       label: 'public listings to check again',
       href: '/listings?dueForReview=true',
     },
+    {
+      ...queues.responsibilities,
+      label: 'responsibilities to review',
+      href: '/responsibilities?status=PENDING_REVIEW',
+    },
+    {
+      ...queues.responsibilitiesDue,
+      label: 'public responsibilities to check again',
+      href: '/responsibilities?dueForReview=true',
+    },
     ...(me.permissions.includes('data.import')
       ? [
           {

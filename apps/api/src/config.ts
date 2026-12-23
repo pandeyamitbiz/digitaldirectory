@@ -24,6 +24,8 @@ const schema = z.object({
   /** Number of trusted proxies in front of the API, so rate limits see the real client address. */
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(120),
+  /** Shared with the website's server, so limits count its visitors one by one. */
+  WEB_CLIENT_KEY: z.union([z.literal(''), z.string().min(32)]).default(''),
   MINIMUM_APP_VERSION: z.string().default('1.0.0'),
   GRIEVANCE_CONTACT: z.string().default(''),
 });
@@ -34,7 +36,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppEnv {
   const config = schema.parse(env);
   if (config.NODE_ENV === 'production') {
     // The values in .env.example are public. They must never reach production.
-    for (const key of ['CURSOR_SECRET', 'CHANNEL_HASH_KEY'] as const) {
+    for (const key of [
+      'CURSOR_SECRET',
+      'CHANNEL_HASH_KEY',
+      'WEB_CLIENT_KEY',
+    ] as const) {
       if (config[key].startsWith('dev-only'))
         throw new Error(`${key} still has its development value`);
     }

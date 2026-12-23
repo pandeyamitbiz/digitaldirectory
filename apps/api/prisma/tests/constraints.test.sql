@@ -49,6 +49,11 @@ select must_fail('publish without permission',$$update directory_entities set st
 select must_pass('record permission',$$update data_sources set publish_allowed=true,permission_reference='email, 2026' where id=u(60)$$);
 select must_pass('publish with permission',$$update directory_entities set status='PUBLISHED',source_id=u(60) where id=u(12)$$);
 select must_pass('publish business without source',$$update directory_entities set status='PUBLISHED' where id=u(11)$$);
+insert into locations(id,type,name,path,updated_at) values(u(100),'DISTRICT','D','/d/',now());
+insert into jurisdictions(id,department_id,location_id,updated_at) values(u(101),u(12),u(100),now());
+insert into data_sources(id,name,kind,permitted_use,updated_at) values(u(102),'closed','k','p',now());
+select must_fail('publish duty without permission',$$insert into responsibilities(id,department_id,jurisdiction_id,category_id,title,status,source_id,source_reference,updated_at) values(u(103),u(12),u(101),u(70),'t','PUBLISHED',u(102),'r',now())$$);
+select must_pass('publish duty with permission',$$insert into responsibilities(id,department_id,jurisdiction_id,category_id,title,status,source_id,source_reference,updated_at) values(u(103),u(12),u(101),u(70),'t','PUBLISHED',u(60),'r',now())$$);
 select must_fail('alias without target',$$insert into term_aliases(id,term,normalized_term,locale) values(u(71),'x','x','en')$$);
 select must_fail('availability without day',$$insert into availability(id,entity_id,opens_minute,closes_minute) values(u(72),u(11),540,1080)$$);
 insert into audit_logs(id,actor_type,action,object_type) values(u(80),'SYSTEM','a','b');
