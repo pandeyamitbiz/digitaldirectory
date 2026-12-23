@@ -630,9 +630,11 @@ export class ImportService {
     const type: EntityType = p.recordType;
     const guess = suggestionsOf(p);
     const kind = type === 'HELPLINE' ? 'EMERGENCY' : 'BUSINESS';
-    const slug = (type === 'HELPLINE' ? EMERGENCY_CATEGORY : BUSINESS_CATEGORY)[
-      guess.category ?? ''
-    ];
+    // A file may name one of our own business categories; an unknown one is simply not found.
+    const slug =
+      type === 'HELPLINE'
+        ? EMERGENCY_CATEGORY[guess.category ?? '']
+        : (BUSINESS_CATEGORY[guess.category ?? ''] ?? guess.category);
     const category = chosenCategoryId
       ? await db.category.findFirst({ where: { id: chosenCategoryId, kind } })
       : slug

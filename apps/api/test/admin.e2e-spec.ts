@@ -791,6 +791,30 @@ describe('import', () => {
     });
   };
 
+  it('takes one of our own business categories from a file, and ignores an unknown one', async () => {
+    const made = await upload(
+      owner,
+      file('test-categories', 'ORGANIZATION', [
+        row(1, 'ORGANIZATION', 'test:cat:1', 'Sample known shop', {
+          suggested: { category: 'shops' },
+        }),
+        row(2, 'ORGANIZATION', 'test:cat:2', 'Sample odd shop', {
+          suggested: { category: 'no-such-category' },
+        }),
+      ]),
+      place('jaunpur'),
+    );
+    await apply(owner, made.id);
+    const listings = await api.prisma.directoryEntity.findMany({
+      where: { sourceKey: { in: ['test:cat:1', 'test:cat:2'] } },
+      include: { entityCategories: { include: { category: true } } },
+      orderBy: { sourceKey: 'asc' },
+    });
+    expect(
+      listings.map((l) => l.entityCategories.map((c) => c.category.slug)),
+    ).toEqual([['shops'], []]);
+  });
+
   it('puts records in the review queue and never in public', async () => {
     const content = file(
       'test-orgs',

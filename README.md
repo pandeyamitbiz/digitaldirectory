@@ -8,6 +8,7 @@ A public directory of emergency contacts, government responsibilities and busine
 | `apps/admin` | Next.js admin portal: directory, cases, accounts, privacy, content, plans, administrators and audit log |
 | `apps/web` | Next.js public website in English and Hindi, for people and search engines without the app |
 | `apps/mobile` | Flutter app for Android and iOS, `com.ameetpandye.digitaldirectory` |
+| `apps/scraper` | Collects official data and open business listings into import files for review |
 | `openapi/openapi.yaml` | The API contract. API tests fail when an answer does not match it. |
 | `data` | Categories with English and Hindi search words, places, helpline candidates, sample listings |
 

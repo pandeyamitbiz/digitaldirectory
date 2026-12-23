@@ -1,0 +1,119 @@
+{
+  "district": {
+    "key": "jaunpur",
+    "name": "Jaunpur",
+    "lgdCode": null,
+    "state": "Uttar Pradesh",
+    "stateLgdCode": null
+  },
+  "stdCode": "05452",
+  "site": {
+    "key": "jaunpur-nic-in",
+    "name": "District Jaunpur, Government of Uttar Pradesh",
+    "baseUrl": "https://jaunpur.nic.in",
+    "permission": {
+      "status": "PERMISSION_REQUIRED",
+      "policyUrl": "https://jaunpur.nic.in/website-policies/",
+      "terms": "Free to reproduce after permission is given by email. Must be accurate, not misleading, and name the source prominently.",
+      "reference": null
+    }
+  },
+  "pages": {
+    "helplines": "/helpline/",
+    "officeDirectory": "/directory/",
+    "whosWho": "/about-district/whos-who/",
+    "tehsils": "/tehsil/",
+    "villages": "/village-panchayats/",
+    "policeStations": "/police/",
+    "pinCodes": "/std-pin-codes/",
+    "utilities": [
+      {
+        "path": "/public-utility-category/hospitals/",
+        "category": "hospital",
+        "organizationKind": "HOSPITAL"
+      },
+      {
+        "path": "/public-utility-category/medical-college/",
+        "category": "medical-college",
+        "organizationKind": "HOSPITAL"
+      },
+      {
+        "path": "/public-utility-category/municipality/",
+        "category": "municipality",
+        "organizationKind": "INSTITUTION"
+      },
+      {
+        "path": "/public-utility-category/municipality/page/2/",
+        "category": "municipality",
+        "organizationKind": "INSTITUTION"
+      },
+      {
+        "path": "/public-utility-category/electricity/",
+        "category": "electricity",
+        "organizationKind": "UTILITY"
+      },
+      {
+        "path": "/public-utility-category/postal/",
+        "category": "post-office",
+        "organizationKind": "INSTITUTION"
+      },
+      {
+        "path": "/public-utility-category/university/",
+        "category": "university",
+        "organizationKind": "INSTITUTION"
+      }
+    ],
+    "services": [
+      {
+        "path": "/service/public-grievance/",
+        "category": "public-grievance"
+      },
+      {
+        "path": "/service/electricity-bill/",
+        "category": "electricity-bill"
+      },
+      {
+        "path": "/service/supply/",
+        "category": "food-supply"
+      },
+      {
+        "path": "/service/land-records/",
+        "category": "land-records"
+      },
+      {
+        "path": "/service/revenue-court/",
+        "category": "revenue-court"
+      },
+      {
+        "path": "/service/caste-certificate/",
+        "category": "certificates"
+      }
+    ]
+  },
+  "helplineCrossChecks": [
+    {
+      "key": "varanasi-nic-in",
+      "name": "District Varanasi, Government of Uttar Pradesh",
+      "baseUrl": "https://varanasi.nic.in",
+      "path": "/helpline/",
+      "permission": {
+        "status": "PERMISSION_REQUIRED",
+        "policyUrl": "https://varanasi.nic.in/website-policies/",
+        "terms": "Free to reproduce after permission is given by email. Must be accurate, not misleading, and name the source prominently.",
+        "reference": null
+      }
+    },
+    {
+      "key": "shamli-nic-in",
+      "name": "District Shamli, Government of Uttar Pradesh",
+      "baseUrl": "https://shamli.nic.in",
+      "path": "/helpline/",
+      "permission": {
+        "status": "PERMISSION_REQUIRED",
+        "policyUrl": "https://shamli.nic.in/website-policies/",
+        "terms": "Free to reproduce after permission is given by email. Must be accurate, not misleading, and name the source prominently.",
+        "reference": null
+      }
+    }
+  ]
+}
