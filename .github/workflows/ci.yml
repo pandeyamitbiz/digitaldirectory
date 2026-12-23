@@ -35,6 +35,21 @@ jobs:
       - run: pnpm test
       - run: pnpm test:db
       - run: pnpm test:e2e
+  scraper:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/scraper
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/scraper/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
   admin:
     runs-on: ubuntu-latest
     defaults:
