@@ -6,6 +6,7 @@ import 'package:digitaldirectory/core/emergency_bundle.dart';
 import 'package:digitaldirectory/core/models.dart';
 import 'package:digitaldirectory/core/suggestions.dart';
 import 'package:digitaldirectory/core/version.dart';
+import 'package:digitaldirectory/widgets/category_icons.dart';
 import 'package:digitaldirectory/widgets/listing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -73,6 +74,19 @@ void main() {
       'https://example.gov.in',
     );
     expect(uri('WEBSITE', 'javascript:alert(1)'), isNull);
+  });
+
+  test('has an icon for every category', () {
+    final kinds = jsonDecode(
+      File('../../data/taxonomy/categories.json').readAsStringSync(),
+    ) as Json;
+    final missing = [
+      for (final categories in kinds.values)
+        for (final c in categories as List)
+          if (categoryIcon(c['icon'] as String?) == categoryIcon(null))
+            '${c['slug']}: ${c['icon']}',
+    ];
+    expect(missing, isEmpty);
   });
 
   test('has every text in English and Hindi', () {
