@@ -15,6 +15,7 @@ signing=$(openssl genpkey -algorithm ed25519 -outform DER | openssl base64 -A)
   echo "CURSOR_SECRET=$(openssl rand -hex 32)"
   echo "CHANNEL_HASH_KEY=$(openssl rand -hex 32)"
   echo "WEB_CLIENT_KEY=$(openssl rand -hex 32)"
+  echo "ACCOUNT_SECRET=$(openssl rand -hex 32)"
   echo "FIELD_ENCRYPTION_KEY=$(openssl rand -base64 32)"
   echo "OFFLINE_SIGNING_KEY=$signing"
 } >.env

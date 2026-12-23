@@ -16,6 +16,9 @@ x-api: &api
     FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY:?}
     WEB_CLIENT_KEY: ${WEB_CLIENT_KEY:?}
     GRIEVANCE_CONTACT: ${GRIEVANCE_CONTACT:?}
+    # For sign-in, once accounts are part of the API. Without a provider they stay closed.
+    ACCOUNT_SECRET: ${ACCOUNT_SECRET:-}
+    SMS_PROVIDER: ${SMS_PROVIDER:-none}
     TRUST_PROXY_HOPS: 1
   depends_on:
     migrate:
