@@ -12,7 +12,11 @@ import '../../widgets/messages.dart';
 
 /// Walks from district to town, village or ward. Any level can be chosen.
 class PlaceScreen extends ConsumerStatefulWidget {
-  const PlaceScreen({super.key});
+  const PlaceScreen({super.key, this.isForProfile = false});
+
+  /// Hands the chosen place back and leaves the place of the directory alone.
+  /// Stops at wards: a village or a street would say too well where someone lives.
+  final bool isForProfile;
 
   @override
   ConsumerState<PlaceScreen> createState() => _PlaceScreenState();
@@ -38,6 +42,10 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
   }
 
   void _choose(Place place) {
+    if (widget.isForProfile) {
+      context.pop(place);
+      return;
+    }
     ref.read(placeProvider.notifier).choose(place);
     context.pop();
   }
@@ -51,6 +59,11 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
     _text.clear();
     setState(_trail.removeLast);
   }
+
+  static const _tooExact = {'VILLAGE', 'LOCALITY'};
+
+  bool _isOffered(Place place) =>
+      !widget.isForProfile || !_tooExact.contains(place.type);
 
   bool _matches(Place place) {
     final typed = _text.text.trim().toLowerCase();
@@ -84,8 +97,11 @@ class _PlaceScreenState extends ConsumerState<PlaceScreen> {
   }
 
   Widget _list(L10n l, Place? parent, List<Place> items) {
-    final chosen = ref.watch(placeProvider)?.id;
-    final shown = items.where(_matches).toList();
+    final chosen = widget.isForProfile ? null : ref.watch(placeProvider)?.id;
+    final shown = [
+      for (final place in items)
+        if (_matches(place) && _isOffered(place)) place,
+    ];
     return CustomScrollView(
       slivers: [
         SliverPadding(

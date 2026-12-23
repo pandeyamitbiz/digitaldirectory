@@ -218,5 +218,439 @@
   "savedOffline": "Official contacts are saved on this phone and work without internet.",
   "findPlace": "Find a place",
   "noPlaceMatch": "No place with this name here",
-  "responsibleOffice": "Responsible office"
+  "responsibleOffice": "Responsible office",
+  "aboutYou": "About you",
+  "accept": "Accept",
+  "account": "Your account",
+  "addArea": "Add an area",
+  "addContactDetail": "Add a number or email",
+  "addService": "Add a service",
+  "addSkill": "Add a skill",
+  "agreeAndSave": "Agree and save",
+  "allowMessages": "Allow messages in the app",
+  "allowMessagesBody": "You can write to each other without sharing a number.",
+  "alsoBlock": "Also block this person",
+  "answerBy": "Answer due by {date}",
+  "@answerBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "askExplained": "They will see the name \"{name}\" and your message. Your number is not shown.",
+  "@askExplained": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "askTitle": "Ask {name} for contact",
+  "@askTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "askToContact": "Ask to contact",
+  "audienceContacts": "My contacts",
+  "audienceEveryone": "Anyone signed in",
+  "audienceOnlyMe": "Only me",
+  "block": "Block",
+  "blockBody": "You will not see each other, and anything you shared stops. They are not told.",
+  "blockTitle": "Block this person?",
+  "blockedDone": "Blocked",
+  "blockedTitle": "Blocked people",
+  "browser": "Browser",
+  "cancel": "Cancel",
+  "changeNumber": "Change number",
+  "codeLabel": "6-digit code",
+  "codeSecret": "Never tell this code to anyone. Our team will not ask for it.",
+  "codeSent": "We sent a code to {phone}. It works for 5 minutes.",
+  "@codeSent": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "consentField": "{field} is visible to others",
+  "@consentField": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "consentFindable": "People can find your profile",
+  "consentLine": "By saving, you agree that the parts you opened are shown to the people you chose. You can take this back at any time.",
+  "consentOther": "Another agreement",
+  "consentSharing": "A contact detail is shared with someone",
+  "consentsBody": "Taking one back works at once.",
+  "consentsTitle": "What you agreed to",
+  "contactAndRequests": "Contact",
+  "contactDetailsPrivate": "Nobody sees these in your profile. You choose what to share each time you accept a request.",
+  "contactNeverShown": "Your phone number and email are never part of your profile.",
+  "contactRequest": "Contact request",
+  "contactSince": "Contact since {date}",
+  "@contactSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "conversationClosed": "This conversation is closed.",
+  "createProfile": "Create a profile",
+  "dataAccess": "A copy of my data",
+  "dataAnswered": "Answered",
+  "dataAsk": "Make a data request",
+  "dataBody": "Ask for a copy of your data, a correction, or make a complaint. A person will answer.",
+  "dataCorrection": "Correct something",
+  "dataDetails": "Details (optional)",
+  "dataErasure": "Erase my data",
+  "dataGrievance": "A complaint",
+  "dataNomination": "Name someone to act for me",
+  "dataTitle": "Your data",
+  "deleteAccount": "Delete account",
+  "deleteConfirm": "Confirm with a code",
+  "deleteDone": "Your account is hidden",
+  "deleteDoneBody": "It will be erased on {date}. To keep it, sign in before then.",
+  "@deleteDoneBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteKept": "We keep a record of your agreements, the security log and reported messages, as the law requires.",
+  "deleteLater": "After 7 days your profiles, contacts and messages are erased. Sign in before then to keep the account.",
+  "deleteNow": "Your profiles disappear at once and everything you shared stops.",
+  "devices": "Signed-in devices",
+  "devicesBody": "Sign out a device you do not use or do not know.",
+  "edit": "Edit",
+  "emailInvalid": "Check the email address.",
+  "endedConsents": "Taken back ({count})",
+  "@endedConsents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "endedOn": "Ended {date}",
+  "@endedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldAbout": "More about your work",
+  "fieldAvailability": "Working hours and mode",
+  "fieldExperience": "Experience",
+  "fieldHeadline": "One line about you",
+  "fieldInvalid": "Check this field.",
+  "fieldLanguages": "Languages",
+  "fieldName": "Name",
+  "fieldPlace": "Place",
+  "fieldPrices": "Prices",
+  "fieldProfession": "Your work, such as electrician",
+  "fieldQualifications": "Qualifications",
+  "fieldSkills": "Skills",
+  "fieldWork": "Work and about",
+  "filterPeople": "People",
+  "findSkill": "Find a skill",
+  "forDays": "{days, plural, other{For {days} days}}",
+  "@forDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "fromTime": "From {time}",
+  "@fromTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fromYou": "From you",
+  "givenOn": "Given {date}",
+  "@givenOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "iAmAdult": "I am 18 or older",
+  "inbox": "Requests and contacts",
+  "inboxBody": "Requests, shared details and messages",
+  "kindEmail": "Email",
+  "kindPhone": "Phone",
+  "labelOptional": "Label, such as shop (optional)",
+  "languageAwadhi": "Awadhi",
+  "languageBengali": "Bengali",
+  "languageBhojpuri": "Bhojpuri",
+  "languageEnglish": "English",
+  "languageHindi": "Hindi",
+  "languageMarathi": "Marathi",
+  "languagePunjabi": "Punjabi",
+  "languageUrdu": "Urdu",
+  "lastUsed": "Last used {date}",
+  "@lastUsed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "letPeopleFindMe": "Let people find me",
+  "letPeopleFindMeBody": "Your name and the parts you open appear in search for people who are signed in.",
+  "messageOptional": "Message (optional)",
+  "messageRemoved": "This message was removed.",
+  "messageSafety": "Never send a code, a PIN or money in advance. Hold a message to report it.",
+  "modeBoth": "Visits and remote",
+  "modeOnSite": "In person",
+  "modeRemote": "Remote",
+  "moreActions": "More",
+  "myContactDetails": "My numbers and email",
+  "myContactDetailsBody": "Private until you share them",
+  "myProfiles": "Your profiles",
+  "newAccountWarning": "This account is new. Be careful with money and personal details.",
+  "noConsents": "You have not agreed to anything yet. Everything is private.",
+  "noContactInText": "Do not write phone numbers, emails or links here.",
+  "noContactsBody": "People appear here after a request is accepted.",
+  "noContactsTitle": "No contacts yet",
+  "noIncomingBody": "When someone asks to contact you, you decide here.",
+  "noIncomingTitle": "No requests",
+  "noMessagesBody": "You can write to people after a request is accepted.",
+  "noMessagesTitle": "No messages yet",
+  "noNotificationsBody": "New requests and messages are announced here.",
+  "noNotificationsTitle": "Nothing new",
+  "noOutgoingBody": "Find a person in search and ask to contact them.",
+  "noOutgoingTitle": "You have not asked anyone",
+  "noProfileBody": "Create a profile first. It starts private.",
+  "noProfileTitle": "No profile yet",
+  "noSkill": "No skill with this name. Try another word.",
+  "nobodyBlocked": "You have not blocked anyone.",
+  "nothingShared": "No number or email is shared with you.",
+  "noticeVersion": "Version {version}, in force since {date}",
+  "@noticeVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notifications": "Notifications",
+  "offersBody": "Off means nobody may write to you to sell something.",
+  "offersSwitch": "Accept sales offers",
+  "offersTitle": "Sales offers",
+  "ok": "OK",
+  "oneForEachLine": "Write one on each line.",
+  "openContacts": "Open contacts",
+  "openMessages": "Messages",
+  "openProfile": "Open profile",
+  "personalProfile": "Personal profile",
+  "personalProfileBody": "For friends, neighbours and community",
+  "phoneInvalid": "Enter a 10-digit mobile number.",
+  "phoneLabel": "Mobile number",
+  "placeHelp": "Choose a ward, town or tehsil. Do not give your exact address.",
+  "preview": "Preview",
+  "priceHighest": "Up to",
+  "priceLowest": "From",
+  "priceUnitLabel": "For each, such as visit or month",
+  "priceUpTo": "Up to {max}",
+  "@priceUpTo": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyAndSafety": "Privacy and safety",
+  "privacyCentre": "Privacy centre",
+  "privacyCentreBody": "Agreements, blocked people and your data",
+  "privacyNotice": "Privacy notice",
+  "problemAccountsClosed": "Accounts are not open yet.",
+  "problemAdult": "Confirm first that you are 18 or older.",
+  "problemAlreadyConnected": "You are already in contact with this person.",
+  "problemAlreadyOpen": "You already have an open request of this kind.",
+  "problemAlreadyPending": "There is already an open request between you.",
+  "problemCheckForm": "Something in the form is not right. Check it and try again.",
+  "problemCodeExpired": "This code no longer works. Ask for a new one.",
+  "problemCodeWrong": "The code is wrong.",
+  "problemContactInText": "Remove phone numbers and emails from the text.",
+  "problemCooldown": "{days, plural, =1{You can ask this person again tomorrow.} other{You can ask this person again in {days} days.}}",
+  "@problemCooldown": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "problemDuplicate": "You already added this.",
+  "problemGone": "This is no longer available.",
+  "problemLinkInText": "Remove web addresses from the text.",
+  "problemNotAccepting": "This person is not taking requests.",
+  "problemNoticeChanged": "The privacy notice has changed. Read it and save again.",
+  "problemPeopleLimit": "You have looked at many people today. Try again tomorrow.",
+  "problemProfileReview": "This profile is hidden while our team checks it.",
+  "problemQuota": "You have used all your requests for now. Try again tomorrow.",
+  "problemRequestClosed": "This request is already closed.",
+  "problemRestricted": "Your account is restricted, so you cannot do this now.",
+  "problemSuspended": "This account is suspended.",
+  "problemTooManyMethods": "You can keep 5 contact details. Remove one first.",
+  "problemWaitMinutes": "{minutes, plural, other{Too many tries. Wait {minutes} minutes.}}",
+  "@problemWaitMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "profileFindable": "People can find this profile",
+  "profileHidden": "Hidden from search",
+  "profileStartsHidden": "What you write here stays private until you open it to others.",
+  "purposeCommunity": "Community or neighbourhood",
+  "purposeHire": "Hire for a service",
+  "purposeMentorship": "Advice or mentoring",
+  "purposeOffer": "Sales offer",
+  "purposeOfficial": "Official matter",
+  "purposeProfessional": "Work enquiry",
+  "purposeReconnect": "We know each other",
+  "readNotice": "Read the privacy notice",
+  "reasonChild": "A child's safety, or someone under 18",
+  "reasonFraud": "Fraud or asking for money",
+  "reasonHarassment": "Harassment or threats",
+  "reasonImpersonation": "Pretends to be someone else",
+  "reasonOther": "Something else",
+  "reasonPrivacy": "Shows private information",
+  "reasonSpam": "Spam or advertising",
+  "reasonWrong": "Wrong information",
+  "reject": "Reject",
+  "rejectBody": "Nothing is shared. They cannot ask again for 30 days.",
+  "rejectTitle": "Reject this request?",
+  "remove": "Remove",
+  "removeContact": "Remove contact",
+  "removeContactBody": "Sharing stops both ways and the conversation closes.",
+  "removeContactTitle": "Remove this contact?",
+  "removeDetailBody": "Everyone you shared it with loses access to it.",
+  "removeDetailTitle": "Remove this contact detail?",
+  "report": "Report",
+  "reportBody": "Our team will look at it. The other person is not told who reported.",
+  "reportDetails": "What happened? (optional)",
+  "reportSent": "Report sent. Thank you.",
+  "reportTitle": "What is wrong?",
+  "requestSent": "Request sent",
+  "requestsLeft": "{count, plural, =1{1 request left today} other{{count} requests left today}}",
+  "@requestsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "requestsTitle": "Contact requests",
+  "saidByPerson": "Written by this person. Only the marks above were checked.",
+  "save": "Save",
+  "saved": "Saved",
+  "savedFindable": "Saved. People can find you now.",
+  "savedHidden": "Saved. You are hidden from search.",
+  "send": "Send",
+  "sendAgain": "Send a new code",
+  "sendCode": "Send code",
+  "sendReport": "Send report",
+  "sendRequest": "Send request",
+  "serviceAreas": "Where you work",
+  "serviceName": "Service",
+  "shareHowLong": "For how long?",
+  "shareNote": "You can stop sharing at any time. A number that someone has already written down cannot be taken back.",
+  "show": "Show",
+  "signIn": "Sign in",
+  "signInBody": "We send a code to your mobile. If you are new, this creates your account.",
+  "signInNeededBody": "This part needs an account. Search, offices and emergency contacts work without one.",
+  "signInNeededTitle": "Sign in to continue",
+  "signInPrivate": "Your number stays private. Nobody can search for it.",
+  "signInTitle": "Sign in with your mobile number",
+  "signOut": "Sign out",
+  "signedInAs": "Signed in with {phone}",
+  "@signedInAs": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "statusAccepted": "Accepted",
+  "statusExpired": "Expired",
+  "statusPending": "Waiting for an answer",
+  "statusRejected": "Not accepted",
+  "statusWithdrawn": "Withdrawn",
+  "stopSharing": "Stop",
+  "tabContacts": "Contacts",
+  "tabIncoming": "Received",
+  "tabMessages": "Messages",
+  "tabOutgoing": "Sent",
+  "takeRequests": "Accept contact requests",
+  "takeRequestsBody": "People can ask. You decide each time.",
+  "thisDevice": "This device",
+  "toTime": "To {time}",
+  "@toTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trustNoteAccounts": "Public listings need no account and show when they were last checked.",
+  "unblock": "Unblock",
+  "unknownPerson": "Someone without a profile",
+  "untilDate": "until {date}",
+  "@untilDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "untilIStop": "Until I stop it",
+  "wantsToContactYou": "wants to contact you",
+  "whatToShare": "What do you want to share?",
+  "whereWorks": "How they work",
+  "whoSeesEach": "Who sees each part?",
+  "whoSeesEachBody": "Everything starts with \"Only me\".",
+  "whoSeesWhat": "Who sees what",
+  "whyContact": "Why do you want to contact them?",
+  "withdraw": "Take back",
+  "withdrawRequest": "Withdraw request",
+  "withdrawTitle": "Take back this agreement?",
+  "workProfile": "Work profile",
+  "workProfileBody": "For people who need your skill or service",
+  "workingHours": "Working hours",
+  "writeMessage": "Write a message",
+  "years": "{years, plural, =1{1 year} other{{years} years}}",
+  "@years": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "yearsLabel": "Years of experience",
+  "youAsked": "You asked to contact them",
+  "youShare": "You share with them",
+  "yourName": "Your name",
+  "yourNameHelp": "This creates a personal profile that nobody can find.",
+  "badgePhone": "Phone number",
+  "askExplainedNoName": "They will see your name and your message. Your number is not shown."
 }

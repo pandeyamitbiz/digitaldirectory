@@ -3,7 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
+import '../../core/account_providers.dart';
 import '../../core/providers.dart';
+import '../../core/session.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/category_tiles.dart';
 import '../../widgets/layout.dart';
@@ -27,7 +29,11 @@ class HomeScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l.appTitle),
-        actions: const [_LanguageButton(), SizedBox(width: 8)],
+        actions: const [
+          _LanguageButton(),
+          _AccountButton(),
+          SizedBox(width: 8),
+        ],
       ),
       body: ListView(
         padding: EdgeInsets.zero,
@@ -99,7 +105,9 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  l.trustNote,
+                  ref.watch(hasAccountsProvider)
+                      ? l.trustNoteAccounts
+                      : l.trustNote,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
@@ -163,6 +171,31 @@ class _LanguageButton extends ConsumerWidget {
         icon: const Icon(Icons.translate, size: 20),
         label: Text(name),
       ),
+    );
+  }
+}
+
+/// Opens the account, or the sign-in before it. Shows how many notices are new.
+class _AccountButton extends ConsumerWidget {
+  const _AccountButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(hasAccountsProvider)) return const SizedBox.shrink();
+    final unread = ref.watch(unreadProvider).value ?? 0;
+    return IconButton(
+      tooltip: ref.watch(signedInProvider)
+          ? L10n.of(context).account
+          : L10n.of(context).signIn,
+      icon: Badge.count(
+        count: unread,
+        isLabelVisible: unread > 0,
+        child: const Icon(Icons.account_circle_outlined),
+      ),
+      onPressed: () async {
+        await context.push('/account');
+        if (context.mounted) ref.invalidate(unreadProvider);
+      },
     );
   }
 }

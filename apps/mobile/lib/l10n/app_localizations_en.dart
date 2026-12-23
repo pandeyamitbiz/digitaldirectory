@@ -380,4 +380,954 @@ class L10nEn extends L10n {
 
   @override
   String get responsibleOffice => 'Responsible office';
+
+  @override
+  String get aboutYou => 'About you';
+
+  @override
+  String get accept => 'Accept';
+
+  @override
+  String get account => 'Your account';
+
+  @override
+  String get addArea => 'Add an area';
+
+  @override
+  String get addContactDetail => 'Add a number or email';
+
+  @override
+  String get addService => 'Add a service';
+
+  @override
+  String get addSkill => 'Add a skill';
+
+  @override
+  String get agreeAndSave => 'Agree and save';
+
+  @override
+  String get allowMessages => 'Allow messages in the app';
+
+  @override
+  String get allowMessagesBody =>
+      'You can write to each other without sharing a number.';
+
+  @override
+  String get alsoBlock => 'Also block this person';
+
+  @override
+  String answerBy(String date) {
+    return 'Answer due by $date';
+  }
+
+  @override
+  String askExplained(String name) {
+    return 'They will see the name \"$name\" and your message. Your number is not shown.';
+  }
+
+  @override
+  String askTitle(String name) {
+    return 'Ask $name for contact';
+  }
+
+  @override
+  String get askToContact => 'Ask to contact';
+
+  @override
+  String get audienceContacts => 'My contacts';
+
+  @override
+  String get audienceEveryone => 'Anyone signed in';
+
+  @override
+  String get audienceOnlyMe => 'Only me';
+
+  @override
+  String get block => 'Block';
+
+  @override
+  String get blockBody =>
+      'You will not see each other, and anything you shared stops. They are not told.';
+
+  @override
+  String get blockTitle => 'Block this person?';
+
+  @override
+  String get blockedDone => 'Blocked';
+
+  @override
+  String get blockedTitle => 'Blocked people';
+
+  @override
+  String get browser => 'Browser';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get changeNumber => 'Change number';
+
+  @override
+  String get codeLabel => '6-digit code';
+
+  @override
+  String get codeSecret =>
+      'Never tell this code to anyone. Our team will not ask for it.';
+
+  @override
+  String codeSent(String phone) {
+    return 'We sent a code to $phone. It works for 5 minutes.';
+  }
+
+  @override
+  String consentField(String field) {
+    return '$field is visible to others';
+  }
+
+  @override
+  String get consentFindable => 'People can find your profile';
+
+  @override
+  String get consentLine =>
+      'By saving, you agree that the parts you opened are shown to the people you chose. You can take this back at any time.';
+
+  @override
+  String get consentOther => 'Another agreement';
+
+  @override
+  String get consentSharing => 'A contact detail is shared with someone';
+
+  @override
+  String get consentsBody => 'Taking one back works at once.';
+
+  @override
+  String get consentsTitle => 'What you agreed to';
+
+  @override
+  String get contactAndRequests => 'Contact';
+
+  @override
+  String get contactDetailsPrivate =>
+      'Nobody sees these in your profile. You choose what to share each time you accept a request.';
+
+  @override
+  String get contactNeverShown =>
+      'Your phone number and email are never part of your profile.';
+
+  @override
+  String get contactRequest => 'Contact request';
+
+  @override
+  String contactSince(String date) {
+    return 'Contact since $date';
+  }
+
+  @override
+  String get conversationClosed => 'This conversation is closed.';
+
+  @override
+  String get createProfile => 'Create a profile';
+
+  @override
+  String get dataAccess => 'A copy of my data';
+
+  @override
+  String get dataAnswered => 'Answered';
+
+  @override
+  String get dataAsk => 'Make a data request';
+
+  @override
+  String get dataBody =>
+      'Ask for a copy of your data, a correction, or make a complaint. A person will answer.';
+
+  @override
+  String get dataCorrection => 'Correct something';
+
+  @override
+  String get dataDetails => 'Details (optional)';
+
+  @override
+  String get dataErasure => 'Erase my data';
+
+  @override
+  String get dataGrievance => 'A complaint';
+
+  @override
+  String get dataNomination => 'Name someone to act for me';
+
+  @override
+  String get dataTitle => 'Your data';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteConfirm => 'Confirm with a code';
+
+  @override
+  String get deleteDone => 'Your account is hidden';
+
+  @override
+  String deleteDoneBody(String date) {
+    return 'It will be erased on $date. To keep it, sign in before then.';
+  }
+
+  @override
+  String get deleteKept =>
+      'We keep a record of your agreements, the security log and reported messages, as the law requires.';
+
+  @override
+  String get deleteLater =>
+      'After 7 days your profiles, contacts and messages are erased. Sign in before then to keep the account.';
+
+  @override
+  String get deleteNow =>
+      'Your profiles disappear at once and everything you shared stops.';
+
+  @override
+  String get devices => 'Signed-in devices';
+
+  @override
+  String get devicesBody => 'Sign out a device you do not use or do not know.';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get emailInvalid => 'Check the email address.';
+
+  @override
+  String endedConsents(int count) {
+    return 'Taken back ($count)';
+  }
+
+  @override
+  String endedOn(String date) {
+    return 'Ended $date';
+  }
+
+  @override
+  String get fieldAbout => 'More about your work';
+
+  @override
+  String get fieldAvailability => 'Working hours and mode';
+
+  @override
+  String get fieldExperience => 'Experience';
+
+  @override
+  String get fieldHeadline => 'One line about you';
+
+  @override
+  String get fieldInvalid => 'Check this field.';
+
+  @override
+  String get fieldLanguages => 'Languages';
+
+  @override
+  String get fieldName => 'Name';
+
+  @override
+  String get fieldPlace => 'Place';
+
+  @override
+  String get fieldPrices => 'Prices';
+
+  @override
+  String get fieldProfession => 'Your work, such as electrician';
+
+  @override
+  String get fieldQualifications => 'Qualifications';
+
+  @override
+  String get fieldSkills => 'Skills';
+
+  @override
+  String get fieldWork => 'Work and about';
+
+  @override
+  String get filterPeople => 'People';
+
+  @override
+  String get findSkill => 'Find a skill';
+
+  @override
+  String forDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'For $days days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fromTime(String time) {
+    return 'From $time';
+  }
+
+  @override
+  String get fromYou => 'From you';
+
+  @override
+  String givenOn(String date) {
+    return 'Given $date';
+  }
+
+  @override
+  String get iAmAdult => 'I am 18 or older';
+
+  @override
+  String get inbox => 'Requests and contacts';
+
+  @override
+  String get inboxBody => 'Requests, shared details and messages';
+
+  @override
+  String get kindEmail => 'Email';
+
+  @override
+  String get kindPhone => 'Phone';
+
+  @override
+  String get labelOptional => 'Label, such as shop (optional)';
+
+  @override
+  String get languageAwadhi => 'Awadhi';
+
+  @override
+  String get languageBengali => 'Bengali';
+
+  @override
+  String get languageBhojpuri => 'Bhojpuri';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageHindi => 'Hindi';
+
+  @override
+  String get languageMarathi => 'Marathi';
+
+  @override
+  String get languagePunjabi => 'Punjabi';
+
+  @override
+  String get languageUrdu => 'Urdu';
+
+  @override
+  String lastUsed(String date) {
+    return 'Last used $date';
+  }
+
+  @override
+  String get letPeopleFindMe => 'Let people find me';
+
+  @override
+  String get letPeopleFindMeBody =>
+      'Your name and the parts you open appear in search for people who are signed in.';
+
+  @override
+  String get messageOptional => 'Message (optional)';
+
+  @override
+  String get messageRemoved => 'This message was removed.';
+
+  @override
+  String get messageSafety =>
+      'Never send a code, a PIN or money in advance. Hold a message to report it.';
+
+  @override
+  String get modeBoth => 'Visits and remote';
+
+  @override
+  String get modeOnSite => 'In person';
+
+  @override
+  String get modeRemote => 'Remote';
+
+  @override
+  String get moreActions => 'More';
+
+  @override
+  String get myContactDetails => 'My numbers and email';
+
+  @override
+  String get myContactDetailsBody => 'Private until you share them';
+
+  @override
+  String get myProfiles => 'Your profiles';
+
+  @override
+  String get newAccountWarning =>
+      'This account is new. Be careful with money and personal details.';
+
+  @override
+  String get noConsents =>
+      'You have not agreed to anything yet. Everything is private.';
+
+  @override
+  String get noContactInText =>
+      'Do not write phone numbers, emails or links here.';
+
+  @override
+  String get noContactsBody =>
+      'People appear here after a request is accepted.';
+
+  @override
+  String get noContactsTitle => 'No contacts yet';
+
+  @override
+  String get noIncomingBody =>
+      'When someone asks to contact you, you decide here.';
+
+  @override
+  String get noIncomingTitle => 'No requests';
+
+  @override
+  String get noMessagesBody =>
+      'You can write to people after a request is accepted.';
+
+  @override
+  String get noMessagesTitle => 'No messages yet';
+
+  @override
+  String get noNotificationsBody =>
+      'New requests and messages are announced here.';
+
+  @override
+  String get noNotificationsTitle => 'Nothing new';
+
+  @override
+  String get noOutgoingBody =>
+      'Find a person in search and ask to contact them.';
+
+  @override
+  String get noOutgoingTitle => 'You have not asked anyone';
+
+  @override
+  String get noProfileBody => 'Create a profile first. It starts private.';
+
+  @override
+  String get noProfileTitle => 'No profile yet';
+
+  @override
+  String get noSkill => 'No skill with this name. Try another word.';
+
+  @override
+  String get nobodyBlocked => 'You have not blocked anyone.';
+
+  @override
+  String get nothingShared => 'No number or email is shared with you.';
+
+  @override
+  String noticeVersion(String version, String date) {
+    return 'Version $version, in force since $date';
+  }
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get offersBody =>
+      'Off means nobody may write to you to sell something.';
+
+  @override
+  String get offersSwitch => 'Accept sales offers';
+
+  @override
+  String get offersTitle => 'Sales offers';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get oneForEachLine => 'Write one on each line.';
+
+  @override
+  String get openContacts => 'Open contacts';
+
+  @override
+  String get openMessages => 'Messages';
+
+  @override
+  String get openProfile => 'Open profile';
+
+  @override
+  String get personalProfile => 'Personal profile';
+
+  @override
+  String get personalProfileBody => 'For friends, neighbours and community';
+
+  @override
+  String get phoneInvalid => 'Enter a 10-digit mobile number.';
+
+  @override
+  String get phoneLabel => 'Mobile number';
+
+  @override
+  String get placeHelp =>
+      'Choose a ward, town or tehsil. Do not give your exact address.';
+
+  @override
+  String get preview => 'Preview';
+
+  @override
+  String get priceHighest => 'Up to';
+
+  @override
+  String get priceLowest => 'From';
+
+  @override
+  String get priceUnitLabel => 'For each, such as visit or month';
+
+  @override
+  String priceUpTo(String max) {
+    return 'Up to $max';
+  }
+
+  @override
+  String get privacyAndSafety => 'Privacy and safety';
+
+  @override
+  String get privacyCentre => 'Privacy centre';
+
+  @override
+  String get privacyCentreBody => 'Agreements, blocked people and your data';
+
+  @override
+  String get privacyNotice => 'Privacy notice';
+
+  @override
+  String get problemAccountsClosed => 'Accounts are not open yet.';
+
+  @override
+  String get problemAdult => 'Confirm first that you are 18 or older.';
+
+  @override
+  String get problemAlreadyConnected =>
+      'You are already in contact with this person.';
+
+  @override
+  String get problemAlreadyOpen =>
+      'You already have an open request of this kind.';
+
+  @override
+  String get problemAlreadyPending =>
+      'There is already an open request between you.';
+
+  @override
+  String get problemCheckForm =>
+      'Something in the form is not right. Check it and try again.';
+
+  @override
+  String get problemCodeExpired =>
+      'This code no longer works. Ask for a new one.';
+
+  @override
+  String get problemCodeWrong => 'The code is wrong.';
+
+  @override
+  String get problemContactInText =>
+      'Remove phone numbers and emails from the text.';
+
+  @override
+  String problemCooldown(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'You can ask this person again in $days days.',
+      one: 'You can ask this person again tomorrow.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get problemDuplicate => 'You already added this.';
+
+  @override
+  String get problemGone => 'This is no longer available.';
+
+  @override
+  String get problemLinkInText => 'Remove web addresses from the text.';
+
+  @override
+  String get problemNotAccepting => 'This person is not taking requests.';
+
+  @override
+  String get problemNoticeChanged =>
+      'The privacy notice has changed. Read it and save again.';
+
+  @override
+  String get problemPeopleLimit =>
+      'You have looked at many people today. Try again tomorrow.';
+
+  @override
+  String get problemProfileReview =>
+      'This profile is hidden while our team checks it.';
+
+  @override
+  String get problemQuota =>
+      'You have used all your requests for now. Try again tomorrow.';
+
+  @override
+  String get problemRequestClosed => 'This request is already closed.';
+
+  @override
+  String get problemRestricted =>
+      'Your account is restricted, so you cannot do this now.';
+
+  @override
+  String get problemSuspended => 'This account is suspended.';
+
+  @override
+  String get problemTooManyMethods =>
+      'You can keep 5 contact details. Remove one first.';
+
+  @override
+  String problemWaitMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Too many tries. Wait $minutes minutes.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileFindable => 'People can find this profile';
+
+  @override
+  String get profileHidden => 'Hidden from search';
+
+  @override
+  String get profileStartsHidden =>
+      'What you write here stays private until you open it to others.';
+
+  @override
+  String get purposeCommunity => 'Community or neighbourhood';
+
+  @override
+  String get purposeHire => 'Hire for a service';
+
+  @override
+  String get purposeMentorship => 'Advice or mentoring';
+
+  @override
+  String get purposeOffer => 'Sales offer';
+
+  @override
+  String get purposeOfficial => 'Official matter';
+
+  @override
+  String get purposeProfessional => 'Work enquiry';
+
+  @override
+  String get purposeReconnect => 'We know each other';
+
+  @override
+  String get readNotice => 'Read the privacy notice';
+
+  @override
+  String get reasonChild => 'A child\'s safety, or someone under 18';
+
+  @override
+  String get reasonFraud => 'Fraud or asking for money';
+
+  @override
+  String get reasonHarassment => 'Harassment or threats';
+
+  @override
+  String get reasonImpersonation => 'Pretends to be someone else';
+
+  @override
+  String get reasonOther => 'Something else';
+
+  @override
+  String get reasonPrivacy => 'Shows private information';
+
+  @override
+  String get reasonSpam => 'Spam or advertising';
+
+  @override
+  String get reasonWrong => 'Wrong information';
+
+  @override
+  String get reject => 'Reject';
+
+  @override
+  String get rejectBody =>
+      'Nothing is shared. They cannot ask again for 30 days.';
+
+  @override
+  String get rejectTitle => 'Reject this request?';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get removeContact => 'Remove contact';
+
+  @override
+  String get removeContactBody =>
+      'Sharing stops both ways and the conversation closes.';
+
+  @override
+  String get removeContactTitle => 'Remove this contact?';
+
+  @override
+  String get removeDetailBody =>
+      'Everyone you shared it with loses access to it.';
+
+  @override
+  String get removeDetailTitle => 'Remove this contact detail?';
+
+  @override
+  String get report => 'Report';
+
+  @override
+  String get reportBody =>
+      'Our team will look at it. The other person is not told who reported.';
+
+  @override
+  String get reportDetails => 'What happened? (optional)';
+
+  @override
+  String get reportSent => 'Report sent. Thank you.';
+
+  @override
+  String get reportTitle => 'What is wrong?';
+
+  @override
+  String get requestSent => 'Request sent';
+
+  @override
+  String requestsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count requests left today',
+      one: '1 request left today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get requestsTitle => 'Contact requests';
+
+  @override
+  String get saidByPerson =>
+      'Written by this person. Only the marks above were checked.';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get savedFindable => 'Saved. People can find you now.';
+
+  @override
+  String get savedHidden => 'Saved. You are hidden from search.';
+
+  @override
+  String get send => 'Send';
+
+  @override
+  String get sendAgain => 'Send a new code';
+
+  @override
+  String get sendCode => 'Send code';
+
+  @override
+  String get sendReport => 'Send report';
+
+  @override
+  String get sendRequest => 'Send request';
+
+  @override
+  String get serviceAreas => 'Where you work';
+
+  @override
+  String get serviceName => 'Service';
+
+  @override
+  String get shareHowLong => 'For how long?';
+
+  @override
+  String get shareNote =>
+      'You can stop sharing at any time. A number that someone has already written down cannot be taken back.';
+
+  @override
+  String get show => 'Show';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get signInBody =>
+      'We send a code to your mobile. If you are new, this creates your account.';
+
+  @override
+  String get signInNeededBody =>
+      'This part needs an account. Search, offices and emergency contacts work without one.';
+
+  @override
+  String get signInNeededTitle => 'Sign in to continue';
+
+  @override
+  String get signInPrivate =>
+      'Your number stays private. Nobody can search for it.';
+
+  @override
+  String get signInTitle => 'Sign in with your mobile number';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String signedInAs(String phone) {
+    return 'Signed in with $phone';
+  }
+
+  @override
+  String get statusAccepted => 'Accepted';
+
+  @override
+  String get statusExpired => 'Expired';
+
+  @override
+  String get statusPending => 'Waiting for an answer';
+
+  @override
+  String get statusRejected => 'Not accepted';
+
+  @override
+  String get statusWithdrawn => 'Withdrawn';
+
+  @override
+  String get stopSharing => 'Stop';
+
+  @override
+  String get tabContacts => 'Contacts';
+
+  @override
+  String get tabIncoming => 'Received';
+
+  @override
+  String get tabMessages => 'Messages';
+
+  @override
+  String get tabOutgoing => 'Sent';
+
+  @override
+  String get takeRequests => 'Accept contact requests';
+
+  @override
+  String get takeRequestsBody => 'People can ask. You decide each time.';
+
+  @override
+  String get thisDevice => 'This device';
+
+  @override
+  String toTime(String time) {
+    return 'To $time';
+  }
+
+  @override
+  String get trustNoteAccounts =>
+      'Public listings need no account and show when they were last checked.';
+
+  @override
+  String get unblock => 'Unblock';
+
+  @override
+  String get unknownPerson => 'Someone without a profile';
+
+  @override
+  String untilDate(String date) {
+    return 'until $date';
+  }
+
+  @override
+  String get untilIStop => 'Until I stop it';
+
+  @override
+  String get wantsToContactYou => 'wants to contact you';
+
+  @override
+  String get whatToShare => 'What do you want to share?';
+
+  @override
+  String get whereWorks => 'How they work';
+
+  @override
+  String get whoSeesEach => 'Who sees each part?';
+
+  @override
+  String get whoSeesEachBody => 'Everything starts with \"Only me\".';
+
+  @override
+  String get whoSeesWhat => 'Who sees what';
+
+  @override
+  String get whyContact => 'Why do you want to contact them?';
+
+  @override
+  String get withdraw => 'Take back';
+
+  @override
+  String get withdrawRequest => 'Withdraw request';
+
+  @override
+  String get withdrawTitle => 'Take back this agreement?';
+
+  @override
+  String get workProfile => 'Work profile';
+
+  @override
+  String get workProfileBody => 'For people who need your skill or service';
+
+  @override
+  String get workingHours => 'Working hours';
+
+  @override
+  String get writeMessage => 'Write a message';
+
+  @override
+  String years(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get yearsLabel => 'Years of experience';
+
+  @override
+  String get youAsked => 'You asked to contact them';
+
+  @override
+  String get youShare => 'You share with them';
+
+  @override
+  String get yourName => 'Your name';
+
+  @override
+  String get yourNameHelp =>
+      'This creates a personal profile that nobody can find.';
+
+  @override
+  String get badgePhone => 'Phone number';
+
+  @override
+  String get askExplainedNoName =>
+      'They will see your name and your message. Your number is not shown.';
 }

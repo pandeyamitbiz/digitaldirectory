@@ -1,13 +1,17 @@
 /// The parts of openapi.yaml that this release shows.
 library;
 
+import 'account_models.dart';
+
 typedef Json = Map<String, dynamic>;
 
-List<T> _list<T>(Object? value, T Function(Json) parse) => [
+List<T> listOf<T>(Object? value, T Function(Json) parse) => [
   for (final item in value as List? ?? const []) parse(item as Json),
 ];
 
-T? _maybe<T>(Object? value, T Function(Json) parse) =>
+List<String> textsOf(Object? value) => [...?(value as List?)?.cast<String>()];
+
+T? maybe<T>(Object? value, T Function(Json) parse) =>
     value == null ? null : parse(value as Json);
 
 /// A name in English and, when we have one, in Hindi.
@@ -26,7 +30,7 @@ class Category {
       slug = j['slug'] as String,
       name = LocalName(j['name'] as String, j['nameHi'] as String?),
       icon = j['icon'] as String?,
-      children = _list(j['children'], Category.fromJson);
+      children = listOf(j['children'], Category.fromJson);
 
   final String id;
   final String slug;
@@ -74,14 +78,18 @@ class Freshness {
 
 class Badge {
   Badge.fromJson(Json j)
-    : scope = j['scope'] as String,
+    : isPhone = j['type'] == 'PHONE',
+      scope = j['scope'] as String,
       verifiedAt = j['verifiedAt'] as String;
 
+  final bool isPhone;
   final String scope;
   final String verifiedAt;
 }
 
 class Channel {
+  const Channel({required this.kind, this.label, required this.value});
+
   Channel.fromJson(Json j)
     : kind = j['kind'] as String,
       label = j['label'] as String?,
@@ -101,9 +109,9 @@ class EntitySummary {
         j['displayNameHi'] as String?,
       ),
       summary = j['summary'] as String?,
-      category = _maybe(j['category'], Category.fromJson),
-      place = _maybe(j['location'], Place.fromJson),
-      badges = _list(j['badges'], Badge.fromJson),
+      category = maybe(j['category'], Category.fromJson),
+      place = maybe(j['location'], Place.fromJson),
+      badges = listOf(j['badges'], Badge.fromJson),
       openNow = j['openNow'] as bool?,
       freshness = Freshness.fromJson(j['freshness'] as Json);
 
@@ -123,7 +131,7 @@ class SearchPage {
     : searchId = j['searchId'] as String,
       interpretedAs = [...(j['interpretedAs'] as List).cast<String>()],
       restricted = j['restrictedReason'] != null,
-      items = _list(j['items'], EntitySummary.fromJson),
+      items = listOf(j['items'], EntitySummary.fromJson),
       nextCursor = j['nextCursor'] as String?;
 
   final String searchId;
@@ -165,7 +173,7 @@ class Designation {
     : id = j['id'] as String,
       title = LocalName(j['title'] as String, j['titleHi'] as String?),
       officer = j['currentOfficer'] as String?,
-      channels = _list(j['publicChannels'], Channel.fromJson);
+      channels = listOf(j['publicChannels'], Channel.fromJson);
 
   final String id;
   final LocalName title;
@@ -176,10 +184,10 @@ class Designation {
 class EntityDetail {
   EntityDetail.fromJson(Json j)
     : summary = EntitySummary.fromJson(j),
-      categories = _list(j['categories'], Category.fromJson),
-      channels = _list(j['publicChannels'], Channel.fromJson),
-      services = _list(j['services'], ServiceItem.fromJson),
-      hours = _list(j['hours'], Hours.fromJson),
+      categories = listOf(j['categories'], Category.fromJson),
+      channels = listOf(j['publicChannels'], Channel.fromJson),
+      services = listOf(j['services'], ServiceItem.fromJson),
+      hours = listOf(j['hours'], Hours.fromJson),
       addresses = [
         for (final b
             in (j['organization'] as Json?)?['branches'] as List? ?? const [])
@@ -194,10 +202,13 @@ class EntityDetail {
         ),
         _ => null,
       },
-      designations = _list(
+      designations = listOf(
         (j['department'] as Json?)?['designations'],
         Designation.fromJson,
-      );
+      ),
+      facts = maybe(j['profile'], ProfileFacts.fromJson),
+      canAsk = j['canRequestContact'] == true,
+      acceptedPurposes = textsOf(j['acceptedPurposes']);
 
   final EntitySummary summary;
   final List<Category> categories;
@@ -207,6 +218,11 @@ class EntityDetail {
   final List<String> addresses;
   final LocalName? procedure;
   final List<Designation> designations;
+
+  /// Set for a person only.
+  final ProfileFacts? facts;
+  final bool canAsk;
+  final List<String> acceptedPurposes;
 }
 
 class EscalationStep {
@@ -228,8 +244,8 @@ class Responsibility {
           ? null
           : LocalName(j['procedure'] as String, j['procedureHi'] as String?),
       complaintUrl = j['complaintUrl'] as String?,
-      escalation = _list(j['escalation'], EscalationStep.fromJson),
-      channels = _list(j['publicChannels'], Channel.fromJson),
+      escalation = listOf(j['escalation'], EscalationStep.fromJson),
+      channels = listOf(j['publicChannels'], Channel.fromJson),
       freshness = Freshness.fromJson(j['freshness'] as Json);
 
   final String id;
@@ -245,7 +261,7 @@ class Responsibility {
 
 class ResponsibilityPage {
   ResponsibilityPage.fromJson(Json j)
-    : items = _list(j['items'], Responsibility.fromJson),
+    : items = listOf(j['items'], Responsibility.fromJson),
       needsPlace = (j['needsLocation'] as List).isNotEmpty;
 
   final List<Responsibility> items;
@@ -262,11 +278,11 @@ class EmergencyItem {
       category = Category.fromJson(j['category'] as Json),
       isOfficial = j['serviceClass'] == 'OFFICIAL',
       is24x7 = j['is24x7'] as bool,
-      channels = _list(j['channels'], Channel.fromJson),
+      channels = listOf(j['channels'], Channel.fromJson),
       freshness = Freshness.fromJson(j['freshness'] as Json);
 
   static List<EmergencyItem> listFrom(Json j) =>
-      _list(j['items'], EmergencyItem.fromJson);
+      listOf(j['items'], EmergencyItem.fromJson);
 
   final String id;
   final LocalName name;
@@ -280,7 +296,7 @@ class EmergencyItem {
 class ChannelCheck {
   ChannelCheck.fromJson(Json j)
     : isOfficial = j['isOfficial'] as bool,
-      entity = _maybe(j['entity'], EntitySummary.fromJson),
+      entity = maybe(j['entity'], EntitySummary.fromJson),
       advice = j['advice'] as String;
 
   final bool isOfficial;
@@ -291,8 +307,12 @@ class ChannelCheck {
 class RemoteConfig {
   RemoteConfig.fromJson(Json j)
     : minimumVersion = j['minimumVersion'] as String,
-      sampleData = (j['features'] as Json)['sampleData'] == true;
+      sampleData = (j['features'] as Json)['sampleData'] == true,
+      hasAccounts = (j['features'] as Json)['accounts'] == true;
 
   final String minimumVersion;
   final bool sampleData;
+
+  /// False until the service can send codes and has a privacy notice in force.
+  final bool hasAccounts;
 }

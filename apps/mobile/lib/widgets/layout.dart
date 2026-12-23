@@ -17,9 +17,12 @@ EdgeInsets pagePadding(
 
 /// The dark area under the app bar that holds the search field and the place.
 class HeaderBlock extends StatelessWidget {
-  const HeaderBlock({super.key, required this.children});
+  const HeaderBlock({super.key, required this.children, this.top = 4});
 
   final List<Widget> children;
+
+  /// The bar above already leaves some room.
+  final double top;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -28,7 +31,7 @@ class HeaderBlock extends StatelessWidget {
       borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
     ),
     child: Padding(
-      padding: pagePadding(context, top: 4, bottom: 16),
+      padding: pagePadding(context, top: top, bottom: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
@@ -202,6 +205,28 @@ class TileGrid extends StatelessWidget {
   }
 }
 
+/// Keeps the main action of a page within reach of the thumb.
+class BottomBar extends StatelessWidget {
+  const BottomBar({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      color: Colors.white,
+      border: Border(top: BorderSide(color: AppColors.outline)),
+    ),
+    child: SafeArea(
+      top: false,
+      child: Padding(
+        padding: pagePadding(context, top: 12, bottom: 12),
+        child: SizedBox(width: double.infinity, child: child),
+      ),
+    ),
+  );
+}
+
 /// Rows in one card, with a line between them.
 class RowsCard extends StatelessWidget {
   const RowsCard({super.key, required this.children});
@@ -221,6 +246,41 @@ class RowsCard extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// A row with one text button. With large text the button moves below the words.
+class ActionTile extends StatelessWidget {
+  const ActionTile({
+    super.key,
+    required this.title,
+    required this.action,
+    required this.onAction,
+    this.subtitle,
+    this.leading,
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget? leading;
+  final String action;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final isLarge = MediaQuery.textScalerOf(context).scale(10) > 13;
+    final button = TextButton(onPressed: onAction, child: Text(action));
+    return ListTile(
+      leading: leading,
+      title: Text(title),
+      subtitle: subtitle == null && !isLarge
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [if (subtitle != null) Text(subtitle!), if (isLarge) button],
+            ),
+      trailing: isLarge ? null : button,
+    );
+  }
 }
 
 /// Grey shapes where content will appear. They stay still, which is easier on

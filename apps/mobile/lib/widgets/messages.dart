@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app/theme.dart';
 import '../core/api.dart';
 import '../l10n/app_localizations.dart';
+import 'people.dart';
 
 /// A full-area message with an icon and, when it helps, one action.
 class MessageView extends StatelessWidget {
@@ -93,17 +94,23 @@ class ErrorMessage extends StatelessWidget {
       ApiException(:final failure) => failure,
       _ => ApiFailure.server,
     };
+    if (failure == ApiFailure.signedOut) {
+      return MessageView(
+        icon: Icons.lock_outline,
+        title: l.signInNeededTitle,
+        body: l.signInNeededBody,
+        action: l.signIn,
+        onAction: () => context.push('/sign-in'),
+      );
+    }
     return MessageView(
       icon: failure == ApiFailure.offline
           ? Icons.cloud_off
           : Icons.error_outline,
       title: failure == ApiFailure.offline ? l.offlineTitle : l.errorTitle,
-      body: switch (failure) {
-        ApiFailure.offline => l.offlineBody,
-        ApiFailure.notFound => l.notAvailable,
-        ApiFailure.rateLimited => l.rateLimited,
-        ApiFailure.server => l.errorBody,
-      },
+      body: failure == ApiFailure.notFound
+          ? l.notAvailable
+          : problemText(context, error),
       action: failure == ApiFailure.notFound ? null : l.retry,
       onAction: onRetry,
       secondAction: offerEmergency && failure == ApiFailure.offline

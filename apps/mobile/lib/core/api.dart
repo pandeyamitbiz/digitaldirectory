@@ -1,17 +1,29 @@
 import 'package:dio/dio.dart';
 
+import 'account_models.dart';
 import 'models.dart';
+import 'session.dart';
 
-enum ApiFailure { offline, notFound, rateLimited, server }
+enum ApiFailure { offline, notFound, rateLimited, signedOut, server }
 
 class ApiException implements Exception {
-  const ApiException(this.failure);
+  const ApiException(this.failure, {this.code, this.field, this.retryAfter});
 
   final ApiFailure failure;
+
+  /// The server's name for the reason, such as COOLDOWN_ACTIVE.
+  final String? code;
+
+  /// The part of a form that was refused.
+  final String? field;
+  final Duration? retryAfter;
 
   @override
   String toString() => 'ApiException(${failure.name})';
 }
+
+/// What a report is about: a listing, a contact request or one message.
+typedef ReportSubject = ({String kind, String id});
 
 /// A bundle download: the raw answer, or null when our copy is still current.
 typedef BundleAnswer = ({Json? bundle, String? etag});
@@ -38,6 +50,7 @@ class Api {
     return [for (final p in body['items'] as List) Place.fromJson(p as Json)];
   }
 
+  /// People are found only by someone who is signed in.
   Future<SearchPage> search({
     String? text,
     String? categoryId,
@@ -114,6 +127,254 @@ class Api {
     return ChannelCheck.fromJson(response.data!);
   });
 
+  // ---------- Signing in ----------
+
+  /// Sends a code and answers the id of this try.
+  Future<String> requestCode(String phone, {bool toDelete = false}) async {
+    final body = await _send('POST', '/auth/otp/request', {
+      'phone': phone,
+      'purpose': toDelete ? 'ACCOUNT_DELETION' : 'LOGIN',
+    });
+    return body['challengeId'] as String;
+  }
+
+  Future<Tokens> signIn(
+    String challengeId,
+    String code,
+    String platform,
+  ) async => Tokens.fromJson(
+    await _send('POST', '/auth/otp/verify', {
+      'challengeId': challengeId,
+      'code': code,
+      'platform': platform,
+    }),
+  );
+
+  Future<void> signOut() => _send('POST', '/auth/logout');
+
+  Future<List<Device>> devices() => _items('/auth/sessions', Device.fromJson);
+
+  Future<void> signOutDevice(String id) =>
+      _send('DELETE', '/auth/sessions/$id');
+
+  // ---------- Account and privacy ----------
+
+  Future<Account> account() async => Account.fromJson(await _get('/account'));
+
+  Future<void> declareAdult() =>
+      _send('PATCH', '/account', {'adultDeclared': true});
+
+  /// Answers the day on which everything is erased.
+  Future<String> deleteAccount(String challengeId, String code) async {
+    final receipt = await _send('DELETE', '/account', {
+      'challengeId': challengeId,
+      'code': code,
+    });
+    return receipt['scheduledFor'] as String;
+  }
+
+  Future<Policy> privacyNotice() async =>
+      Policy.fromJson(await _get('/policies/privacy-notice'));
+
+  Future<List<Consent>> consents() => _items('/consents', Consent.fromJson);
+
+  Future<void> giveConsent(String purpose, String policyVersion) =>
+      _send('POST', '/consents', {
+        'purpose': purpose,
+        'policyVersion': policyVersion,
+        'locale': languageCode,
+      });
+
+  Future<void> withdrawConsent(String id) => _send('DELETE', '/consents/$id');
+
+  Future<List<PrivacyRequest>> privacyRequests() =>
+      _items('/privacy/requests', PrivacyRequest.fromJson);
+
+  Future<void> askPrivacy(String type, String details) => _send(
+    'POST',
+    '/privacy/requests',
+    {'type': type, if (details.isNotEmpty) 'details': details},
+  );
+
+  // ---------- Own profile ----------
+
+  Future<List<OwnProfile>> profiles() =>
+      _items('/profiles/me', OwnProfile.fromJson);
+
+  Future<OwnProfile> saveProfile(String type, Json changes) async =>
+      OwnProfile.fromJson(
+        await _send('PATCH', '/profiles/me', changes, {'type': type}),
+      );
+
+  Future<OwnProfile> saveAudience(Json settings) async => OwnProfile.fromJson(
+    await _send('PATCH', '/profiles/me/visibility', settings),
+  );
+
+  Future<EntityDetail> previewProfile(
+    String type, {
+    required bool asContact,
+  }) async => EntityDetail.fromJson(
+    await _get('/profiles/me/preview', {
+      'type': type,
+      'as': asContact ? 'CONNECTION' : 'REGISTERED',
+    }),
+  );
+
+  Future<List<Skill>> skills(String text) =>
+      _items('/skills', Skill.fromJson, {if (text.isNotEmpty) 'q': text});
+
+  Future<List<ContactMethod>> contactMethods() =>
+      _items('/profiles/me/contact-methods', ContactMethod.fromJson);
+
+  Future<void> addContactMethod(String kind, String value, String label) =>
+      _send('POST', '/profiles/me/contact-methods', {
+        'kind': kind,
+        'value': value,
+        if (label.isNotEmpty) 'label': label,
+      });
+
+  Future<void> removeContactMethod(String id) =>
+      _send('DELETE', '/profiles/me/contact-methods/$id');
+
+  // ---------- Requests, contacts and messages ----------
+
+  /// [key] stays the same when one request is sent again after a lost answer.
+  Future<void> askToContact(
+    String entityId, {
+    required String purpose,
+    required String message,
+    required String key,
+  }) => _send(
+    'POST',
+    '/contact-requests',
+    {
+      'targetEntityId': entityId,
+      'purpose': purpose,
+      if (message.isNotEmpty) 'message': message,
+    },
+    const {},
+    {'Idempotency-Key': key},
+  );
+
+  Future<Paged<ContactRequest>> requests({
+    required bool incoming,
+    String? cursor,
+  }) => _page(
+    '/contact-requests/${incoming ? 'incoming' : 'outgoing'}',
+    ContactRequest.fromJson,
+    cursor,
+  );
+
+  Future<ContactRequest> request(String id) async =>
+      ContactRequest.fromJson(await _get('/contact-requests/$id'));
+
+  Future<Connection> acceptRequest(
+    String id, {
+    required List<String> channelIds,
+    required bool allowMessages,
+    required String policyVersion,
+    DateTime? until,
+  }) async => Connection.fromJson(
+    await _send('POST', '/contact-requests/$id/accept', {
+      'shareChannelIds': channelIds,
+      'allowMessaging': allowMessages,
+      'policyVersion': policyVersion,
+      'expiresAt': ?until?.toUtc().toIso8601String(),
+    }),
+  );
+
+  Future<void> rejectRequest(String id) =>
+      _send('POST', '/contact-requests/$id/reject', const {});
+
+  Future<void> withdrawRequest(String id) =>
+      _send('POST', '/contact-requests/$id/withdraw');
+
+  Future<Paged<Connection>> contacts({String? cursor}) =>
+      _page('/contacts', Connection.fromJson, cursor);
+
+  /// The full number or address. The server keeps a record of each time.
+  Future<String> reveal(String permissionId) async {
+    final body = await _send('POST', '/contacts/$permissionId/reveal');
+    return body['value'] as String;
+  }
+
+  Future<void> stopSharing(String permissionId) =>
+      _send('DELETE', '/contact-permissions/$permissionId');
+
+  Future<void> removeContact(String connectionId) =>
+      _send('DELETE', '/connections/$connectionId');
+
+  Future<Paged<Conversation>> conversations({String? cursor}) =>
+      _page('/conversations', Conversation.fromJson, cursor);
+
+  /// Newest first.
+  Future<Paged<Message>> messages(String conversationId, {String? cursor}) =>
+      _page(
+        '/conversations/$conversationId/messages',
+        Message.fromJson,
+        cursor,
+      );
+
+  Future<void> sendMessage(String conversationId, String body) =>
+      _send('POST', '/conversations/$conversationId/messages', {'body': body});
+
+  Future<Paged<Notice>> notices({String? cursor}) =>
+      _page('/notifications', Notice.fromJson, cursor);
+
+  Future<void> markNoticesRead() => _send('POST', '/notifications/read');
+
+  // ---------- Safety ----------
+
+  Future<void> report(
+    ReportSubject subject, {
+    required String reason,
+    required String details,
+    required bool alsoBlock,
+  }) => _send('POST', '/reports', {
+    subject.kind: subject.id,
+    'reason': reason,
+    if (details.isNotEmpty) 'details': details,
+    'alsoBlock': alsoBlock,
+  });
+
+  Future<List<BlockedPerson>> blocked() =>
+      _items('/users/blocked', BlockedPerson.fromJson);
+
+  Future<void> block(String profileId) =>
+      _send('POST', '/users/$profileId/block');
+
+  Future<void> unblock(String profileId) =>
+      _send('DELETE', '/users/$profileId/block');
+
+  Future<List<T>> _items<T>(
+    String path,
+    T Function(Json) parse, [
+    Json query = const {},
+  ]) async => listOf((await _get(path, query))['items'], parse);
+
+  Future<Paged<T>> _page<T>(
+    String path,
+    T Function(Json) parse,
+    String? cursor,
+  ) async => Paged.fromJson(await _get(path, {'cursor': ?cursor}), parse);
+
+  Future<Json> _send(
+    String method,
+    String path, [
+    Json? body,
+    Json query = const {},
+    Json headers = const {},
+  ]) => _guard(() async {
+    final response = await _dio.request<Object?>(
+      path,
+      data: body,
+      queryParameters: query,
+      options: Options(method: method, headers: headers),
+    );
+    final data = response.data;
+    return data is Json ? data : const {};
+  });
+
   Future<Json> _get(String path, [Json query = const {}]) => _guard(() async {
     final response = await _dio.get<Json>(path, queryParameters: query);
     return response.data!;
@@ -123,13 +384,27 @@ class Api {
     try {
       return await call();
     } on DioException catch (e) {
-      throw ApiException(switch (e.response?.statusCode) {
-        404 => ApiFailure.notFound,
-        429 => ApiFailure.rateLimited,
-        null when e.type != DioExceptionType.badCertificate =>
-          ApiFailure.offline,
-        _ => ApiFailure.server,
-      });
+      final problem = switch (e.response?.data) {
+        final Json j => j,
+        _ => const <String, dynamic>{},
+      };
+      final wait = int.tryParse(e.response?.headers.value('retry-after') ?? '');
+      throw ApiException(
+        switch (e.response?.statusCode) {
+          401 => ApiFailure.signedOut,
+          404 => ApiFailure.notFound,
+          429 => ApiFailure.rateLimited,
+          null when e.type != DioExceptionType.badCertificate =>
+            ApiFailure.offline,
+          _ => ApiFailure.server,
+        },
+        code: problem['code'] as String?,
+        field: switch (problem['fields']) {
+          [{'path': final String path}, ...] => path,
+          _ => null,
+        },
+        retryAfter: wait == null ? null : Duration(seconds: wait),
+      );
     }
   }
 }
