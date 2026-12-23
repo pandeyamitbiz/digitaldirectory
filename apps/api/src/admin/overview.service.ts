@@ -6,6 +6,12 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { MAX_ATTEMPTS } from '../worker/outbox.js';
 import type { AdminContext } from './admin-context.js';
 import { audit } from './audit.js';
+import {
+  OPEN_CASE,
+  OPEN_CLAIM,
+  OPEN_PRIVACY,
+  OPEN_VERIFICATION,
+} from './case-state.js';
 import { PERMISSIONS, type Permission } from './roles.js';
 
 export interface AuditFilter {
@@ -58,6 +64,8 @@ export class OverviewService {
         ]?.toISOString(),
       });
     };
+    const free = <K extends string>(field: K) =>
+      [{ [field]: null }, { [field]: admin.id }] as Record<K, string | null>[];
     const published = (where: Prisma.DirectoryEntityWhereInput) =>
       this.prisma.directoryEntity.count({
         where: { AND: [scope, { status: 'PUBLISHED' }, where] },
@@ -74,6 +82,11 @@ export class OverviewService {
       organizations,
       waiting,
       failed,
+      cases,
+      verifications,
+      claims,
+      privacyRequests,
+      users,
     ] = await Promise.all([
       queue(
         { status: 'PENDING_REVIEW', emergencyListing: { isNot: null } },
@@ -110,9 +123,49 @@ export class OverviewService {
       this.prisma.outboxEvent.count({
         where: { processedAt: null, attempts: { gte: MAX_ATTEMPTS } },
       }),
+      // A queue shows only to people who work on it, and counts what they may open.
+      admin.can('moderation.review')
+        ? this.prisma.moderationCase.aggregate({
+            where: { status: OPEN_CASE, OR: free('assigneeId') },
+            _count: true,
+            _min: { createdAt: true },
+          })
+        : undefined,
+      admin.can('verification.review')
+        ? this.prisma.verificationRecord.aggregate({
+            where: { status: OPEN_VERIFICATION, OR: free('reviewerId') },
+            _count: true,
+            _min: { createdAt: true },
+          })
+        : undefined,
+      admin.can('verification.review')
+        ? this.prisma.businessClaim.aggregate({
+            where: { status: OPEN_CLAIM },
+            _count: true,
+            _min: { createdAt: true },
+          })
+        : undefined,
+      admin.can('privacy.manage')
+        ? this.prisma.privacyRequest.aggregate({
+            where: { status: OPEN_PRIVACY },
+            _count: true,
+            _min: { createdAt: true },
+          })
+        : undefined,
+      admin.can('user.view')
+        ? this.prisma.user.count({ where: { status: { not: 'DELETED' } } })
+        : undefined,
     ]);
+    const total = (
+      found: { _count: number; _min: { createdAt: Date | null } } | undefined,
+    ) =>
+      found &&
+      compact({
+        count: found._count,
+        oldest: found._min.createdAt?.toISOString(),
+      });
     return {
-      queues: {
+      queues: compact({
         emergency,
         review,
         dueForReview: due,
@@ -122,8 +175,12 @@ export class OverviewService {
           count: imports._count,
           oldest: imports._min.createdAt?.toISOString(),
         }),
-      },
-      metrics: { helplines, offices, organizations },
+        cases: total(cases),
+        verifications: total(verifications),
+        claims: total(claims),
+        privacyRequests: total(privacyRequests),
+      }),
+      metrics: compact({ helplines, offices, organizations, users }),
       health: compact({
         searchUpdatesWaiting: waiting._count,
         oldestUpdate: waiting._min.createdAt?.toISOString(),

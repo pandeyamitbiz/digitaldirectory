@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { reviewRecord } from '@/lib/actions';
-import type { ListingDetail } from '@/lib/types';
+import type { HistoryEntry, ListingDetail } from '@/lib/types';
 import { ACTIONS, BLOCKS, dateTime, word } from '@/lib/words';
 import { ActionForm } from './action-form';
 
@@ -96,10 +96,13 @@ export function ReviewForm({
   );
 }
 
-export function History({ entries }: { entries: ListingDetail['history'] }) {
+export function History({ entries }: { entries: HistoryEntry[] }) {
   return (
     <>
       <h2 style={{ marginTop: 0 }}>History</h2>
+      {entries.length ? null : (
+        <p className="hint">Nobody has done anything yet.</p>
+      )}
       <ul className="history">
         {entries.map((h, i) => (
           <li key={i}>

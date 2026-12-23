@@ -130,6 +130,12 @@ export function ListingForm({
             By appointment only
           </label>
           <h2>Categories</h2>
+          {/* A category that is switched off is not in the list, but the listing keeps it. */}
+          {listing?.categoryIds
+            .filter((id) => !categories.some((c) => c.id === id))
+            .map((id) => (
+              <input key={id} type="hidden" name="categoryIds" value={id} />
+            ))}
           <div className="checks">
             {categories.map((c) => (
               <label key={c.id} className="check">

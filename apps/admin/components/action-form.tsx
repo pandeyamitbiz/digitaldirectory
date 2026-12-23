@@ -1,7 +1,7 @@
 'use client';
 
 import { startTransition, useActionState, type ReactNode } from 'react';
-import type { FormState } from '@/lib/actions';
+import type { FormState } from '@/lib/form';
 
 type Action<S> = (state: Awaited<S>, form: FormData) => Promise<S>;
 

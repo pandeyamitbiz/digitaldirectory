@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Headers,
   HttpCode,
@@ -43,10 +44,12 @@ import {
 import {
   DataSourceService,
   permissionInput,
+  sourceChange,
   sourceInput,
 } from './data-source.service.js';
 import { ImportService } from './import.service.js';
 import {
+  businessInput,
   emergencyInput,
   listingInput,
   officerInput,
@@ -252,6 +255,17 @@ export class AdminController {
     );
   }
 
+  @Put('entities/:id/business')
+  @Permit('listing.edit')
+  setBusiness(
+    @CurrentAdmin() admin: AdminContext,
+    @Param('id', uuidPipe) id: string,
+    @Headers('if-match') match: string | undefined,
+    @Body(new ZodPipe(businessInput)) body: z.infer<typeof businessInput>,
+  ) {
+    return this.listings.setBusiness(admin, id, matchedVersion(match), body);
+  }
+
   @Put('emergency')
   @Permit('emergency.edit')
   setEmergency(
@@ -377,6 +391,26 @@ export class AdminController {
     @Body(new ZodPipe(sourceInput)) body: z.infer<typeof sourceInput>,
   ) {
     return this.sources.create(admin, body);
+  }
+
+  @Patch('data-sources/:id')
+  @Permit('data.import')
+  updateSource(
+    @CurrentAdmin() admin: AdminContext,
+    @Param('id', uuidPipe) id: string,
+    @Body(new ZodPipe(sourceChange)) body: z.infer<typeof sourceChange>,
+  ) {
+    return this.sources.update(admin, id, body);
+  }
+
+  @Delete('data-sources/:id')
+  @HttpCode(204)
+  @Permit('data.import')
+  async deleteSource(
+    @CurrentAdmin() admin: AdminContext,
+    @Param('id', uuidPipe) id: string,
+  ) {
+    await this.sources.remove(admin, id);
   }
 
   @Post('data-sources/:id/permission')

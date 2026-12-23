@@ -1,96 +1,10 @@
-import request from 'supertest';
-import { currentTotp, hashToken, newToken } from '../src/admin/secrets.js';
+import { currentTotp } from '../src/admin/secrets.js';
+import { AdminClient, PASSWORD, type Person } from './admin-client.js';
 import { processOutbox } from '../src/worker/outbox.js';
-import {
-  category,
-  expectContract,
-  listing,
-  place,
-  startApp,
-  type Harness,
-} from './harness.js';
+import { category, listing, place, startApp, type Harness } from './harness.js';
 
-const PASSWORD = 'a long test password';
 let api: Harness;
-
-interface Person {
-  id: string;
-  token: string;
-  call: (
-    method: 'get' | 'post' | 'patch' | 'put',
-    path: string,
-    options?: Call,
-  ) => Promise<any>;
-}
-interface Call {
-  body?: object | string;
-  query?: object;
-  status?: number;
-  version?: number;
-  ids?: Record<string, string>;
-  type?: string;
-}
-
-/** A call that also checks the answer against openapi.yaml. */
-async function call(
-  token: string | undefined,
-  method: 'get' | 'post' | 'patch' | 'put',
-  path: string,
-  o: Call = {},
-) {
-  const url = path.replace(
-    /\{(\w+)\}/g,
-    (_, name: string) => o.ids?.[name] ?? '',
-  );
-  const r = request(api.app.getHttpServer())
-    [method](`/api/v1${url}`)
-    .query(o.query ?? {});
-  if (token) r.set('Authorization', `Bearer ${token}`);
-  if (o.version !== undefined) r.set('If-Match', `"${o.version}"`);
-  if (o.type) r.type(o.type);
-  const response = await (o.body === undefined ? r : r.send(o.body));
-  expect(response.status, JSON.stringify(response.body)).toBe(o.status ?? 200);
-  expectContract(method, path, response);
-  return response.body;
-}
-
-async function invited(
-  name: string,
-  role: string,
-  scope: { scopeLocationId?: string } = {},
-) {
-  const code = newToken();
-  const { id } = await api.prisma.adminUser.create({
-    data: {
-      email: `${name}@example.test`,
-      fullName: name,
-      setupCodeHash: hashToken(code),
-      setupExpiresAt: new Date(Date.now() + 60_000),
-    },
-  });
-  const { id: roleId } = await api.prisma.adminRole.findUniqueOrThrow({
-    where: { key: role },
-  });
-  await api.prisma.adminUserRole.create({
-    data: { adminUserId: id, roleId, ...scope },
-  });
-  return { id, code };
-}
-
-async function person(name: string, role: string, scope = {}): Promise<Person> {
-  const { id, code } = await invited(name, role, scope);
-  const pending = await call(undefined, 'post', '/admin/auth/setup', {
-    body: { setupCode: code, password: PASSWORD },
-  });
-  const { token } = await call(pending.token, 'post', '/admin/auth/mfa', {
-    body: { code: currentTotp(pending.totpSecret) },
-  });
-  return {
-    id,
-    token,
-    call: (method, path, options) => call(token, method, path, options),
-  };
-}
+let client: AdminClient;
 
 let owner: Person;
 let second: Person;
@@ -99,11 +13,12 @@ let editor: Person;
 
 beforeAll(async () => {
   api = await startApp();
+  client = new AdminClient(api);
   [owner, second, officer, editor] = await Promise.all([
-    person('owner', 'super_admin'),
-    person('second', 'super_admin'),
-    person('officer', 'verification_officer'),
-    person('editor', 'government_admin'),
+    client.person('owner', 'super_admin'),
+    client.person('second', 'super_admin'),
+    client.person('officer', 'verification_officer'),
+    client.person('editor', 'government_admin'),
   ]);
 });
 afterAll(() => api.app.close());
@@ -138,59 +53,66 @@ const guestSees = async (id: string) => {
 
 describe('sign-in', () => {
   it('needs the code, and refuses the password-only token elsewhere', async () => {
-    const { code } = await invited('fresh', 'support_agent');
-    const setup = await call(undefined, 'post', '/admin/auth/setup', {
+    const { code } = await client.invited('fresh', 'support_agent');
+    const setup = await client.call(undefined, 'post', '/admin/auth/setup', {
       body: { setupCode: code, password: PASSWORD },
     });
     expect(setup.mfaRequired).toBe(true);
-    await call(setup.token, 'get', '/admin/me', { status: 401 });
-    await call(setup.token, 'post', '/admin/auth/mfa', {
+    await client.call(setup.token, 'get', '/admin/me', { status: 401 });
+    await client.call(setup.token, 'post', '/admin/auth/mfa', {
       body: { code: '000000' },
       status: 401,
     });
 
     const used = currentTotp(setup.totpSecret);
-    const session = await call(setup.token, 'post', '/admin/auth/mfa', {
+    const session = await client.call(setup.token, 'post', '/admin/auth/mfa', {
       body: { code: used },
     });
-    expect((await call(session.token, 'get', '/admin/me')).permissions).toEqual(
-      ['dashboard.view', 'listing.view'],
-    );
+    expect(
+      (await client.call(session.token, 'get', '/admin/me')).permissions,
+    ).toEqual(['dashboard.view', 'listing.view', 'user.view']);
     // The setup code, the first token and the one-time code are all spent.
-    await call(undefined, 'post', '/admin/auth/setup', {
+    await client.call(undefined, 'post', '/admin/auth/setup', {
       body: { setupCode: code, password: PASSWORD },
       status: 400,
     });
-    await call(setup.token, 'post', '/admin/auth/mfa', {
+    await client.call(setup.token, 'post', '/admin/auth/mfa', {
       body: { code: used },
       status: 401,
     });
-    const again = await call(undefined, 'post', '/admin/auth/login', {
+    const again = await client.call(undefined, 'post', '/admin/auth/login', {
       body: { email: 'FRESH@example.test', password: PASSWORD },
     });
-    await call(again.token, 'post', '/admin/auth/mfa', {
+    await client.call(again.token, 'post', '/admin/auth/mfa', {
       body: { code: used },
       status: 401,
     });
 
-    await call(session.token, 'post', '/admin/auth/logout', { status: 204 });
-    await call(session.token, 'get', '/admin/me', { status: 401 });
+    await client.call(session.token, 'post', '/admin/auth/logout', {
+      status: 204,
+    });
+    await client.call(session.token, 'get', '/admin/me', { status: 401 });
   });
 
   it('locks after five wrong passwords without saying so', async () => {
-    await person('locked', 'support_agent');
+    await client.person('locked', 'support_agent');
     const wrong = {
       body: { email: 'locked@example.test', password: 'wrong' },
       status: 401,
     };
-    const first = await call(undefined, 'post', '/admin/auth/login', wrong);
+    const first = await client.call(
+      undefined,
+      'post',
+      '/admin/auth/login',
+      wrong,
+    );
     for (let i = 0; i < 4; i++)
-      await call(undefined, 'post', '/admin/auth/login', wrong);
-    const locked = await call(undefined, 'post', '/admin/auth/login', {
+      await client.call(undefined, 'post', '/admin/auth/login', wrong);
+    const locked = await client.call(undefined, 'post', '/admin/auth/login', {
       body: { email: 'locked@example.test', password: PASSWORD },
       status: 401,
     });
-    const unknown = await call(undefined, 'post', '/admin/auth/login', {
+    const unknown = await client.call(undefined, 'post', '/admin/auth/login', {
       body: { email: 'nobody@example.test', password: 'x' },
       status: 401,
     });
@@ -199,14 +121,14 @@ describe('sign-in', () => {
   });
 
   it('ends after 30 idle minutes and when the account is disabled', async () => {
-    const idle = await person('idle', 'support_agent');
+    const idle = await client.person('idle', 'support_agent');
     await api.prisma.adminSession.updateMany({
       where: { adminUserId: idle.id },
       data: { lastSeenAt: new Date(Date.now() - 31 * 60_000) },
     });
     await idle.call('get', '/admin/me', { status: 401 });
 
-    const gone = await person('gone', 'support_agent');
+    const gone = await client.person('gone', 'support_agent');
     await api.prisma.adminUser.update({
       where: { id: gone.id },
       data: { status: 'DISABLED' },
@@ -226,8 +148,8 @@ describe('sign-in', () => {
 
 describe('roles', () => {
   it('answers 401 without a session and 403 without the permission, on every admin route', async () => {
-    await call(undefined, 'get', '/admin/dashboard', { status: 401 });
-    const agent = await person('agent', 'support_agent');
+    await client.call(undefined, 'get', '/admin/dashboard', { status: 401 });
+    const agent = await client.person('agent', 'support_agent');
     const id = listing('sample-municipal-office');
     const body = { decision: 'SUSPEND', version: 1, reason: 'Not allowed' };
     await agent.call('get', '/admin/audit-logs', { status: 403 });
@@ -254,7 +176,7 @@ describe('roles', () => {
   });
 
   it('keeps a scoped editor inside their own place', async () => {
-    const scoped = await person('scoped', 'government_admin', {
+    const scoped = await client.person('scoped', 'government_admin', {
       scopeLocationId: place('town-shahganj'),
     });
     const own = await scoped.call('get', '/admin/entities');
@@ -715,7 +637,7 @@ describe('responsibilities', () => {
         status: 400,
       });
     }
-    const scoped = await person('dutyscoped', 'government_admin', {
+    const scoped = await client.person('dutyscoped', 'government_admin', {
       scopeLocationId: place('town-shahganj'),
     });
     await scoped.call('post', '/admin/responsibilities', { body, status: 403 });
@@ -1159,7 +1081,7 @@ describe('import', () => {
       400,
     );
     await owner.call('post', '/admin/imports', { body: {}, status: 415 });
-    await call(undefined, 'post', '/admin/imports', {
+    await client.call(undefined, 'post', '/admin/imports', {
       body: 'x',
       type: 'application/vnd.digitaldirectory.import+json',
       status: 401,

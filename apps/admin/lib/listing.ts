@@ -1,7 +1,13 @@
 import 'server-only';
 import { notFound } from 'next/navigation';
 import { api, ApiError } from './api';
-import type { Import, ListingDetail, ResponsibilityDetail } from './types';
+import type {
+  Category,
+  Page,
+  Import,
+  ListingDetail,
+  ResponsibilityDetail,
+} from './types';
 
 async function orNotFound<T>(work: Promise<T>): Promise<T> {
   try {
@@ -16,13 +22,23 @@ async function orNotFound<T>(work: Promise<T>): Promise<T> {
   }
 }
 
+/** One record by its id. A wrong id shows the "not found" page. */
+export const loadRecord = <T>(path: string, id: string) =>
+  orNotFound(api<T>(`/admin/${path}/${encodeURIComponent(id)}`));
 export const loadListing = (id: string) =>
-  orNotFound(api<ListingDetail>(`/admin/entities/${encodeURIComponent(id)}`));
-export const loadImport = (id: string) =>
-  orNotFound(api<Import>(`/admin/imports/${encodeURIComponent(id)}`));
+  loadRecord<ListingDetail>('entities', id);
+export const loadImport = (id: string) => loadRecord<Import>('imports', id);
 export const loadResponsibility = (id: string) =>
-  orNotFound(
-    api<ResponsibilityDetail>(
-      `/admin/responsibilities/${encodeURIComponent(id)}`,
-    ),
+  loadRecord<ResponsibilityDetail>('responsibilities', id);
+
+interface CategoryNode extends Category {
+  children?: CategoryNode[];
+}
+const flatten = (nodes: CategoryNode[]): Category[] =>
+  nodes.flatMap(({ children = [], ...c }) => [c, ...flatten(children)]);
+
+/** Every category in one list. The API puts the smaller ones inside the larger ones. */
+export const loadCategories = async (kind?: string) =>
+  flatten(
+    (await api<Page<CategoryNode>>('/categories', { query: { kind } })).items,
   );

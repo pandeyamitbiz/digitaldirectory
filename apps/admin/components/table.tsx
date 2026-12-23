@@ -7,6 +7,10 @@ export interface SearchParams {
 export const one = (value: string | string[] | undefined) =>
   Array.isArray(value) ? value[0] : value;
 
+/** The filters a list knows, taken from the address. */
+export const pick = (params: SearchParams, ...names: string[]) =>
+  Object.fromEntries(names.map((n) => [n, one(params[n]) || undefined]));
+
 /** The API's lists only go forward, so the way back is to start again. */
 export function Pager({
   path,

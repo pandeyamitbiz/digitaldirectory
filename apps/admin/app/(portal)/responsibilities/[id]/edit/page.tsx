@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ResponsibilityForm } from '@/components/responsibility-form';
 import { api } from '@/lib/api';
-import { loadResponsibility } from '@/lib/listing';
-import type { Category, DataSource, Page } from '@/lib/types';
+import { loadCategories, loadResponsibility } from '@/lib/listing';
+import type { DataSource, Page } from '@/lib/types';
 
 export const metadata: Metadata = { title: 'Edit responsibility' };
 
@@ -14,7 +14,7 @@ export default async function EditResponsibility({
 }) {
   const [record, categories, sources] = await Promise.all([
     params.then((p) => loadResponsibility(p.id)),
-    api<Page<Category>>('/categories', { query: { kind: 'RESPONSIBILITY' } }),
+    loadCategories('RESPONSIBILITY'),
     api<Page<DataSource>>('/admin/data-sources'),
   ]);
   return (
@@ -28,7 +28,7 @@ export default async function EditResponsibility({
       ) : null}
       <ResponsibilityForm
         record={record}
-        categories={categories.items}
+        categories={categories}
         sources={sources.items}
       />
       <p>

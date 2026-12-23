@@ -5,7 +5,7 @@ A public directory of emergency contacts, government responsibilities and busine
 | Folder | What it holds |
 |---|---|
 | `apps/api` | NestJS API and background worker, Prisma, PostgreSQL 16 with PostGIS |
-| `apps/admin` | Next.js admin portal: review, two-person approval, sources, imports, audit log |
+| `apps/admin` | Next.js admin portal: directory, cases, accounts, privacy, content, plans, administrators and audit log |
 | `apps/web` | Next.js public website in English and Hindi, for people and search engines without the app |
 | `apps/mobile` | Flutter app for Android and iOS, `com.ameetpandye.digitaldirectory` |
 | `apps/scraper` | Collects official data and open business listings into import files for review |
@@ -48,15 +48,15 @@ pnpm install && pnpm dev     # http://localhost:3200
 
 ### Administrators
 
-Every administrator is invited from the server's command line. The command prints a setup code that works once, for 48 hours. Give it to the person directly. They set a password and an authenticator app at `/setup`.
+The first administrator is invited from the server's command line. After that, people are invited in the portal, under Administrators. Both give a setup code that works once, for 48 hours. Give it to the person directly. They set a password and an authenticator app at `/setup`.
 
 ```bash
 cd apps/api
-pnpm admin invite person@example.in "Full Name" super_admin
+pnpm admin invite person@example.in "Full Name" super_admin,verification_officer,moderator,privacy_officer,finance_admin
 pnpm admin disable person@example.in
 ```
 
-Roles are in `apps/api/src/admin/roles.ts`. Add `--location <id>` or `--department <id>` to limit someone to one area. Inviting a person again resets their password, authenticator and roles. **You need two people** before the first official record or emergency number can go public.
+The built-in roles are in `apps/api/src/admin/roles.ts` and can be changed in the portal, under Roles. A new release only adds permissions that did not exist before. The super administrator cannot open abuse cases, verifications, privacy requests or payments, so whoever does that work needs those roles as well. Add `--location <id>` or `--department <id>` to limit someone to one area. Inviting a person again resets their password, authenticator and roles. **You need two people** before the first official record or emergency number can go public.
 
 ## Check it
 
@@ -71,6 +71,12 @@ cd ../mobile && flutter analyze && flutter test
 
 `pnpm test:e2e` empties the test database each time and refuses any database without "test" in its name.
 
+## Database
+
+Any PostgreSQL 16 with PostGIS, `pg_trgm` and `unaccent` works. The hosted one is the Neon project `digital-directory` in Singapore. Its `main` branch holds the tables, roles, categories and places, and its `demo` branch adds the sample data. Use the direct address, not the pooled one, for `pnpm db:migrate`. Never put a connection string in this repository.
+
+`main` has no helpline candidates yet. Run `pnpm seed` once with the server's own keys, because the seed stores a keyed hash of every phone number.
+
 ## Rules the code keeps
 
 - **Responsibilities and officers' names follow the same rule.** The portal's Responsibilities page says which office answers for which problem and where. A guest sees one only while its office is public too.
@@ -78,6 +84,12 @@ cd ../mobile && flutter analyze && flutter test
 - **Nothing is public without permission from its source.** The importer never publishes, and a file cannot grant permission. A super administrator records who gave it, under Sources. The database refuses to publish without it. Withdrawing it suspends that source's public listings; places already added stay and must be removed by hand.
 - **The numbers in `data/official/emergency-candidates.json` are candidates.** They load as `PENDING_REVIEW`. Nobody has checked them yet.
 - **Admin sessions** need a password and a code from an authenticator app, end after 30 idle minutes, and lock for 15 minutes after five wrong tries. The audit log cannot be changed or deleted.
+- **Private details need a case.** Phone numbers are masked everywhere. Someone with the right role can show one number or email for five minutes, for an open case they have taken, and has to say why. The audit log records it before the value is shown.
+- **Cases have one owner.** Others cannot open a case that somebody took. An appeal goes to someone who did not decide the case. A moderator cannot hide an official record.
+- **Nobody changes their own access,** and the super administrator role cannot be edited.
+- **Erasing an account cannot be undone.** It is the last step of an erasure request, after the identity check.
+- **Policies are never edited.** People agreed to the exact words, so a change is a new version.
+- **The seed respects the portal.** It adds missing categories and leaves existing ones alone. The names of places listed in `data` are set again each time; whether a place is on is not.
 - **Sample data is always labelled.** Names say "Sample", numbers start with 00000, the app and the website show a banner, the website tells search engines to stay away, and the seed refuses to load samples in production.
 - **Guests never see people.** Profile rows are excluded before any search runs.
 - **Phone numbers stay out of logs.** The request log holds the route pattern, never the address, query or body.
@@ -89,7 +101,7 @@ cd ../mobile && flutter analyze && flutter test
 2. Get the public half: `echo "$OFFLINE_SIGNING_KEY" | openssl base64 -d -A | openssl pkey -inform DER -pubout -outform DER | tail -c 32 | openssl base64 -A`.
 3. Build with `--dart-define=API_BASE_URL=https://...` and `--dart-define=BUNDLE_PUBLIC_KEY=...`.
 4. Add your own Android signing key in `apps/mobile/android/app/build.gradle.kts`. It still signs with the debug key.
-5. Set `FIELD_ENCRYPTION_KEY` (`openssl rand -base64 32`; losing it means inviting every administrator again), `CURSOR_SECRET`, `CHANNEL_HASH_KEY`, `GRIEVANCE_CONTACT` and `TRUST_PROXY_HOPS` on the server.
+5. Set `FIELD_ENCRYPTION_KEY` (`openssl rand -base64 32`; losing it means inviting every administrator again and losing all stored phone numbers), `CURSOR_SECRET`, `CHANNEL_HASH_KEY`, `GRIEVANCE_CONTACT` and `TRUST_PROXY_HOPS` on the server.
 6. For the website, set `SITE_URL`, `API_BASE_URL`, `TRUST_PROXY_HOPS`, and the same new `WEB_CLIENT_KEY` on the website and the API. Without the key, all visitors share one rate limit.
 7. Serve the admin portal over HTTPS only, with `API_BASE_URL` pointing at the API.
 

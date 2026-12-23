@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ListingForm } from '@/components/listing-form';
 import { api } from '@/lib/api';
-import { loadListing } from '@/lib/listing';
-import type { Category, DataSource, Listing, Page } from '@/lib/types';
+import { loadCategories, loadListing } from '@/lib/listing';
+import type { DataSource, Listing, Page } from '@/lib/types';
 
 export const metadata: Metadata = { title: 'Edit listing' };
 
@@ -15,7 +15,7 @@ export default async function EditListing({
   const listing = await loadListing((await params).id);
   const officeId = listing.details.departmentId as string | undefined;
   const [categories, sources, office] = await Promise.all([
-    api<Page<Category>>('/categories', { query: { kind: 'BUSINESS' } }),
+    loadCategories('BUSINESS'),
     api<Page<DataSource>>('/admin/data-sources'),
     officeId ? api<Listing>(`/admin/entities/${officeId}`) : undefined,
   ]);
@@ -33,7 +33,7 @@ export default async function EditListing({
         type={listing.type}
         listing={listing}
         department={office && { id: office.id, label: office.displayName }}
-        categories={categories.items}
+        categories={categories}
         sources={sources.items}
       />
       <p>

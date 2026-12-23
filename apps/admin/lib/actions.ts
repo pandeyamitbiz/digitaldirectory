@@ -5,53 +5,33 @@ import { redirect } from 'next/navigation';
 import QRCode from 'qrcode';
 import {
   api,
-  ApiError,
   dropSession,
   keepPending,
   keepSession,
   pendingToken,
   request,
 } from './api';
+import {
+  attempt,
+  type FormState,
+  id,
+  optional,
+  save,
+  saveAndOpen,
+  text,
+} from './form';
 import type {
+  Account,
   Channel,
   Import,
   ListingDetail,
   Listing,
   Option,
   Page,
+  PickerKind,
+  Place,
+  Skill,
 } from './types';
-
-export interface FormState {
-  error?: string;
-  fields?: string[];
-  done?: string;
-}
-
-const text = (form: FormData, name: string) =>
-  String(form.get(name) ?? '').trim();
-const optional = (form: FormData, name: string) =>
-  text(form, name) || undefined;
-const id = (form: FormData, name = 'id') =>
-  encodeURIComponent(text(form, name));
-
-/** Turns an API refusal into a message on the form. Everything else is a real error. */
-async function attempt<S extends FormState>(
-  work: () => Promise<S | void>,
-): Promise<S | FormState> {
-  try {
-    return (await work()) ?? {};
-  } catch (error) {
-    if (!(error instanceof ApiError)) throw error;
-    if (error.status === 429)
-      return { error: 'Too many tries. Wait a minute.' };
-    return {
-      error: error.message,
-      fields: error.fields.map((f) =>
-        f.path ? `${f.path}: ${f.message}` : f.message,
-      ),
-    };
-  }
-}
 
 interface Session {
   token: string;
@@ -198,6 +178,79 @@ export async function saveListing(
   redirect(`/listings/${saved}`);
 }
 
+const paise = (rupees: string) =>
+  rupees === '' ? undefined : Math.round(Number(rupees) * 100);
+const minutes = (time: string) => {
+  const [hours, rest] = time.split(':').map(Number);
+  return hours! * 60 + rest!;
+};
+
+/** The rows of a repeated group. The first field is the one that must be filled. */
+function rows<K extends string>(form: FormData, ...names: K[]) {
+  const columns = names.map((n) => form.getAll(n).map((v) => String(v).trim()));
+  return columns[0]!
+    .map(
+      (_, i) =>
+        Object.fromEntries(names.map((n, c) => [n, columns[c]![i] ?? ''])) as {
+          [N in K]: string;
+        },
+    )
+    .filter((row) => row[names[0]!]);
+}
+
+export async function saveBusiness(
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
+  return saveAndOpen(async () => {
+    await api(`/admin/entities/${id(form)}/business`, {
+      method: 'PUT',
+      version: Number(form.get('version')),
+      body: {
+        branches: rows(
+          form,
+          'branchName',
+          'branchId',
+          'branchPlace',
+          'branchAddress',
+        ).map((b) => ({
+          id: b.branchId || undefined,
+          name: b.branchName,
+          locationId: b.branchPlace,
+          addressLine: b.branchAddress || undefined,
+        })),
+        services: rows(
+          form,
+          'serviceName',
+          'serviceId',
+          'serviceNameHi',
+          'priceMin',
+          'priceMax',
+          'serviceState',
+        ).map((s) => ({
+          id: s.serviceId || undefined,
+          name: s.serviceName,
+          nameHi: s.serviceNameHi || undefined,
+          priceMinPaise: paise(s.priceMin),
+          priceMaxPaise: paise(s.priceMax),
+          isActive: s.serviceState === 'on',
+        })),
+        hours: rows(form, 'opens', 'day', 'closes').map((h) => {
+          const opensMinute = minutes(h.opens);
+          const closes = minutes(h.closes);
+          return {
+            dayOfWeek: Number(h.day),
+            opensMinute,
+            // Closing at 01:00 after opening at 18:00 means the next day.
+            closesMinute: closes > opensMinute ? closes : closes + 1440,
+          };
+        }),
+      },
+    });
+    return `/listings/${id(form)}`;
+  });
+}
+
 export async function saveEmergency(
   _: FormState,
   form: FormData,
@@ -273,19 +326,17 @@ export async function saveResponsibility(
       complaintUrl: optional(form, 'complaintUrl'),
       sourceId: text(form, 'sourceId'),
       sourceReference: text(form, 'sourceReference'),
-      escalation: form
-        .getAll('stepPost')
-        .flatMap((designationId, i) =>
-          designationId
-            ? [
-                {
-                  designationId,
-                  afterDays: days[i] ? Number(days[i]) : undefined,
-                  note: notes[i] || undefined,
-                },
-              ]
-            : [],
-        ),
+      escalation: form.getAll('stepPost').flatMap((designationId, i) =>
+        designationId
+          ? [
+              {
+                designationId,
+                afterDays: days[i] ? Number(days[i]) : undefined,
+                note: notes[i] || undefined,
+              },
+            ]
+          : [],
+      ),
     };
     const record = existing
       ? await api<{ id: string }>(`/admin/responsibilities/${id(form)}`, {
@@ -349,6 +400,24 @@ export async function addSource(
   });
 }
 
+export async function changeSource(
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
+  return save(() =>
+    api(`/admin/data-sources/${id(form)}`, {
+      method: 'PATCH',
+      body: {
+        name: text(form, 'name'),
+        url: optional(form, 'url'),
+        permittedUse: text(form, 'permittedUse'),
+        reviewIntervalDays: Number(form.get('reviewIntervalDays')),
+        isActive: form.has('isActive'),
+      },
+    }),
+  );
+}
+
 export async function setPermission(
   _: FormState,
   form: FormData,
@@ -410,21 +479,56 @@ export async function decideImport(
   });
 }
 
+const LISTING_PICKERS: Partial<Record<PickerKind, string | undefined>> = {
+  office: 'DEPARTMENT',
+  post: 'DESIGNATION',
+  business: 'ORGANIZATION',
+  listing: undefined,
+};
+
 /** Suggestions for the pickers. */
 export async function findOptions(
-  what: 'place' | 'office' | 'post',
+  what: PickerKind,
   q: string,
 ): Promise<Option[]> {
   if (q.trim().length < 2) return [];
-  if (what !== 'place') {
-    const type = what === 'office' ? 'DEPARTMENT' : 'DESIGNATION';
+  if (what in LISTING_PICKERS) {
     const { items } = await api<Page<Listing>>('/admin/entities', {
-      query: { type, q },
+      query: { type: LISTING_PICKERS[what], q },
     });
     return distinct(
       items.map((l) => ({
         id: l.id,
         label: [l.displayName, l.locationName].filter(Boolean).join(', '),
+      })),
+    );
+  }
+  if (what === 'account') {
+    const { items } = await api<Page<Account>>('/admin/users', {
+      query: { q },
+    });
+    return distinct(
+      items.map((u) => ({
+        id: u.id,
+        label: [u.displayName ?? 'Account without a profile', u.phoneMasked]
+          .filter(Boolean)
+          .join(', '),
+      })),
+    );
+  }
+  if (what === 'skill') {
+    const { items } = await api<Page<Skill>>('/admin/skills', { query: { q } });
+    return distinct(items.map((k) => ({ id: k.id, label: k.name })));
+  }
+  if (what === 'anyplace') {
+    // Places that are switched off too, which the public search leaves out.
+    const { items } = await api<Page<Place>>('/admin/locations', {
+      query: { q },
+    });
+    return distinct(
+      items.map((l) => ({
+        id: l.id,
+        label: [l.name, l.parentName].filter(Boolean).join(', '),
       })),
     );
   }

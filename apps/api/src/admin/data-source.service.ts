@@ -8,7 +8,7 @@ import { enqueueEntityChanged } from '../search/indexer.js';
 import type { AdminContext } from './admin-context.js';
 import { audit } from './audit.js';
 import { webAddress } from './listing-input.js';
-import { ACTION } from './review.js';
+import { suspendEntity } from './suspend.js';
 
 export const sourceInput = z.strictObject({
   name: z.string().trim().min(2).max(200),
@@ -23,6 +23,11 @@ export const sourceInput = z.strictObject({
   permittedUse: z.string().trim().min(3).max(1000),
   reviewIntervalDays: z.number().int().min(1).max(730).default(180),
 });
+
+/** The kind stays: it decides whether records need two people. */
+export const sourceChange = sourceInput
+  .omit({ kind: true })
+  .extend({ isActive: z.boolean() });
 
 export const permissionInput = z.discriminatedUnion('publishAllowed', [
   z.strictObject({
@@ -54,6 +59,62 @@ export class DataSourceService {
         objectId: source.id,
       });
       return view(source);
+    });
+  }
+
+  update(admin: AdminContext, id: string, input: z.infer<typeof sourceChange>) {
+    return this.prisma.$transaction(async (db) => {
+      const before = await db.dataSource.findUnique({ where: { id } });
+      if (!before) throw notFound();
+      const source = await db.dataSource.update({
+        where: { id },
+        data: { ...input, url: input.url ?? null },
+      });
+      await audit(db, admin, 'source.updated', {
+        objectType: 'data_source',
+        objectId: id,
+        metadata: {
+          before: compact({
+            name: before.name,
+            url: before.url,
+            permittedUse: before.permittedUse,
+            reviewIntervalDays: before.reviewIntervalDays,
+            isActive: before.isActive,
+          }),
+        },
+      });
+      return view(source);
+    });
+  }
+
+  remove(admin: AdminContext, id: string) {
+    return this.prisma.$transaction(async (db) => {
+      const source = await db.dataSource.findUnique({
+        where: { id },
+        include: {
+          _count: {
+            select: {
+              directoryEntities: true,
+              roleAssignments: true,
+              responsibilities: true,
+              dataImports: true,
+            },
+          },
+        },
+      });
+      if (!source) throw notFound();
+      if (Object.values(source._count).some(Boolean))
+        throw new Problem(
+          409,
+          'IN_USE',
+          'Records came from this source. Switch it off instead',
+        );
+      await db.dataSource.delete({ where: { id } });
+      await audit(db, admin, 'source.deleted', {
+        objectType: 'data_source',
+        objectId: id,
+        metadata: { name: source.name },
+      });
     });
   }
 
@@ -96,26 +157,13 @@ export class DataSourceService {
               },
               select: { id: true },
             });
-        for (const entity of published) {
-          await db.directoryEntity.update({
-            where: { id: entity.id },
-            data: { status: 'SUSPENDED', version: { increment: 1 } },
-          });
-          await db.emergencyListing.updateMany({
-            where: { entityId: entity.id },
-            data: {
-              approvedAt: null,
-              approvedById: null,
-              offlineEligible: false,
-            },
-          });
-          await audit(db, admin, ACTION.suspended, {
-            objectType: 'directory_entity',
-            objectId: entity.id,
-            reason: 'The source withdrew its permission',
-          });
-          await enqueueEntityChanged(db, entity.id);
-        }
+        for (const entity of published)
+          await suspendEntity(
+            db,
+            admin,
+            entity.id,
+            'The source withdrew its permission',
+          );
         if (!input.publishAllowed) {
           const duties = { sourceId: id, status: 'PUBLISHED' as const };
           const departments = await db.responsibility.findMany({

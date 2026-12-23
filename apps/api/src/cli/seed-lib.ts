@@ -137,6 +137,10 @@ export class Seeder {
     private readonly now = new Date(),
   ) {}
 
+  /**
+   * Adds categories that are missing. One that exists belongs to the portal, so
+   * running the seed again never undoes what an administrator changed there.
+   */
   async taxonomy() {
     const tree = await read<Record<CategoryKind, CategorySeed[]>>(
       'taxonomy/categories.json',
@@ -155,13 +159,13 @@ export class Seeder {
             sortOrder,
             parentId: c.parent ? id.category(kind, c.parent) : null,
           };
-          await db.category.upsert({
-            where: { id: categoryId },
-            create: { id: categoryId, kind, slug: c.slug, ...data },
-            update: data,
+          const existing = await db.category.findFirst({
+            where: { OR: [{ id: categoryId }, { kind, slug: c.slug }] },
           });
-          // Rebuilt each time, so a term removed from the file also leaves search.
-          await db.termAlias.deleteMany({ where: { categoryId } });
+          if (existing) continue;
+          await db.category.create({
+            data: { id: categoryId, kind, slug: c.slug, ...data },
+          });
           const terms = new Map(
             [c.name, c.nameHi, ...c.aliases].map((t) => [normalizeText(t), t]),
           );

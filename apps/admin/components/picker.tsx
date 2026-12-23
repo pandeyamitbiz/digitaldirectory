@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from 'react';
 import { findOptions } from '@/lib/actions';
-import type { Option } from '@/lib/types';
+import type { Option, PickerKind } from '@/lib/types';
 
 /** Type two letters, then choose. The form gets the id of the choice. */
 export function Picker({
@@ -11,12 +11,14 @@ export function Picker({
   what,
   start,
   required,
+  hint,
 }: {
   name: string;
   label: string;
-  what: 'place' | 'office' | 'post';
+  what: PickerKind;
   start?: Option;
   required?: boolean;
+  hint?: string;
 }) {
   const [text, setText] = useState(start?.label ?? '');
   const [options, setOptions] = useState<Option[]>(start ? [start] : []);
@@ -38,7 +40,7 @@ export function Picker({
 
   return (
     <label>
-      {label}
+      {label} {hint ? <small>{hint}</small> : null}
       <input
         value={text}
         list={list}

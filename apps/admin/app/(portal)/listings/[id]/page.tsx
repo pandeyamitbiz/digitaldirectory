@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { ActionForm } from '@/components/action-form';
+import { BusinessFacts } from '@/components/business-facts';
 import { OfficerForm } from '@/components/officer-form';
 import { FactRow, History, Reference, ReviewForm } from '@/components/review';
 import { saveEmergency } from '@/lib/actions';
 import { api, currentAdmin } from '@/lib/api';
-import { loadListing } from '@/lib/listing';
+import { loadCategories, loadListing } from '@/lib/listing';
 import type { Category, DataSource, Page } from '@/lib/types';
 import { CHANNELS, date, dateTime, STATUSES, TYPES, word } from '@/lib/words';
 
@@ -16,13 +17,13 @@ export default async function ListingPage({
   const [listing, me, categories, sources] = await Promise.all([
     params.then((p) => loadListing(p.id)),
     currentAdmin(),
-    api<Page<Category>>('/categories'),
+    loadCategories(),
     api<Page<DataSource>>('/admin/data-sources'),
   ]);
   const can = (permission: string) => me.permissions.includes(permission);
   const isEmergency =
     listing.type === 'HELPLINE' || listing.emergency !== undefined;
-  const names = new Map(categories.items.map((c) => [c.id, c.name]));
+  const names = new Map(categories.map((c) => [c.id, c.name]));
 
   return (
     <>
@@ -109,6 +110,10 @@ export default async function ListingPage({
             ) : null}
           </dl>
 
+          {listing.business ? (
+            <BusinessFacts listing={listing} mayEdit={can('listing.edit')} />
+          ) : null}
+
           <ReviewForm
             kind="entities"
             record={listing}
@@ -143,7 +148,7 @@ export default async function ListingPage({
                     required
                   >
                     <option value="">Choose a category</option>
-                    {categories.items
+                    {categories
                       .filter((c) => c.kind === 'EMERGENCY')
                       .map((c) => (
                         <option key={c.id} value={c.id}>
