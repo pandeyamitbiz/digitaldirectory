@@ -7,7 +7,11 @@ import type {
 } from '../generated/prisma/enums.js';
 import { CursorService } from '../common/cursor.js';
 import type { Locale } from '../common/locale.js';
+import { normalizeText } from '../common/text.js';
 import { notFound } from '../common/problem.js';
+import type { UserContext } from '../account/user-context.js';
+import { PeopleViewService } from '../people/people.service.js';
+import { skillView } from '../people/profile-view.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
   categoryView,
@@ -16,6 +20,7 @@ import {
   designationInclude,
   designationView,
   guestVisible,
+  hoursView,
   locationRef,
   publicChannels,
   summaryInclude,
@@ -23,6 +28,7 @@ import {
 } from './entity-view.js';
 
 const MAX_LOCATIONS = 500;
+const MAX_SKILLS = 100;
 const PUBLIC_PAGES = 1000;
 
 type CategoryNode = ReturnType<typeof categoryView> & {
@@ -34,6 +40,7 @@ export class DirectoryService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cursors: CursorService,
+    private readonly people: PeopleViewService,
   ) {}
 
   /** Every address the website may offer to search engines. People are never among them. */
@@ -77,22 +84,32 @@ export class DirectoryService {
   }
 
   /** Summaries in the order of the given ids. Ids that are not visible are skipped. */
-  async summaries(ids: string[], locale: Locale) {
-    const [rows, open] = await Promise.all([
+  async summaries(ids: string[], locale: Locale, viewer?: UserContext) {
+    const [rows, people, open] = await Promise.all([
       this.prisma.directoryEntity.findMany({
         where: { AND: [guestVisible, { id: { in: ids } }] },
         include: summaryInclude,
       }),
+      viewer ? this.people.summaries(viewer, ids) : [],
       this.openStates(ids),
     ]);
     const byId = new Map(rows.map((r) => [r.id, r]));
+    const peopleById = new Map(people);
     return ids.flatMap((id) => {
+      const person = peopleById.get(id);
+      if (person) return [person(open.get(id))];
       const row = byId.get(id);
       return row ? [summaryView(row, locale, open.get(id))] : [];
     });
   }
 
-  async entity(id: string, locale: Locale) {
+  async entity(id: string, locale: Locale, viewer?: UserContext) {
+    const person =
+      viewer &&
+      (await this.people.detail(viewer, id, async () =>
+        (await this.openStates([id])).get(id),
+      ));
+    if (person) return person;
     const row = await this.prisma.directoryEntity.findFirst({
       where: { AND: [guestVisible, { id }] },
       include: {
@@ -154,17 +171,7 @@ export class DirectoryService {
           priceUnit: s.priceUnit,
         }),
       ),
-      hours: row.availabilities.map((h) =>
-        compact({
-          branchId: h.branchId,
-          dayOfWeek: h.dayOfWeek,
-          specialDate: h.specialDate?.toISOString().slice(0, 10),
-          opensMinute: h.opensMinute,
-          closesMinute: h.closesMinute,
-          isClosed: h.isClosed,
-          note: h.note,
-        }),
-      ),
+      hours: row.availabilities.map(hoursView),
       organization: row.organization
         ? compact({
             kind: row.organization.kind,
@@ -213,6 +220,27 @@ export class DirectoryService {
         (nodes.get(row.parentId)!.children ??= []).push(node);
     }
     return roots;
+  }
+
+  /** Skills whose name or everyday word starts a word with this text. */
+  async skills(q: string | undefined) {
+    const text = normalizeText(q ?? '');
+    const starts = [{ startsWith: text }, { contains: ` ${text}` }];
+    const rows = await this.prisma.skill.findMany({
+      where: {
+        isActive: true,
+        ...(text
+          ? {
+              termAliases: {
+                some: { OR: starts.map((s) => ({ normalizedTerm: s })) },
+              },
+            }
+          : {}),
+      },
+      orderBy: { name: 'asc' },
+      take: MAX_SKILLS,
+    });
+    return rows.map(skillView);
   }
 
   /** Without any filter: the districts where the directory is live. */

@@ -7,6 +7,8 @@ const CACHE_MS = 60_000;
 
 interface Taxonomy {
   aliases: (Alias & { kind: CategoryKind })[];
+  skillAliases: Alias[];
+  skills: Map<string, { name: string; nameHi: string | null }>;
   categories: Map<
     string,
     { name: string; nameHi: string | null; parentId: string | null }
@@ -27,6 +29,19 @@ export class TaxonomyService {
       words,
       kind ? aliases.filter((a) => a.kind === kind) : aliases,
     );
+  }
+
+  /** Skills are matched apart from categories, so they never change what a guest finds. */
+  async matchSkills(words: string[]): Promise<TermMatch[]> {
+    return matchTerms(words, (await this.load()).skillAliases);
+  }
+
+  async skillName(
+    id: string,
+    locale: 'en' | 'hi',
+  ): Promise<string | undefined> {
+    const skill = (await this.load()).skills.get(id);
+    return (locale === 'hi' && skill?.nameHi) || skill?.name;
   }
 
   async name(id: string, locale: 'en' | 'hi'): Promise<string | undefined> {
@@ -62,20 +77,28 @@ export class TaxonomyService {
   }
 
   private async read(): Promise<Taxonomy> {
-    const [categories, aliases] = await Promise.all([
+    const [categories, aliases, skills, skillAliases] = await Promise.all([
       this.prisma.category.findMany({ where: { isActive: true } }),
       this.prisma.termAlias.findMany({
         where: { category: { isActive: true } },
         include: { category: true },
       }),
+      this.prisma.skill.findMany({ where: { isActive: true } }),
+      this.prisma.termAlias.findMany({ where: { skill: { isActive: true } } }),
     ]);
     return {
       categories: new Map(categories.map((c) => [c.id, c])),
       aliases: aliases.map((a) => ({
         term: a.term,
         words: a.normalizedTerm.split(' '),
-        categoryId: a.categoryId!,
+        targetId: a.categoryId!,
         kind: a.category!.kind,
+      })),
+      skills: new Map(skills.map((s) => [s.id, s])),
+      skillAliases: skillAliases.map((a) => ({
+        term: a.term,
+        words: a.normalizedTerm.split(' '),
+        targetId: a.skillId!,
       })),
     };
   }

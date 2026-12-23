@@ -49,6 +49,7 @@ async function account(name: string) {
     data: {
       type: 'PROFILE',
       status: 'PUBLISHED',
+      isDiscoverable: true,
       displayName: name,
       profile: { create: { userId: user.id, type: 'PERSONAL' } },
     },

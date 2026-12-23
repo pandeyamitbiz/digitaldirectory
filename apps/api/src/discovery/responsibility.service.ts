@@ -139,7 +139,7 @@ export class ResponsibilityService {
     );
     if (matches.length) {
       const ids = await this.taxonomy.withDescendants(
-        matches.map((m) => m.categoryId),
+        matches.map((m) => m.targetId),
       );
       return Prisma.sql`r.category_id = ANY(${ids}::uuid[])`;
     }

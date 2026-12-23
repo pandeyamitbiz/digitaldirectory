@@ -38,6 +38,13 @@ interface CategorySeed {
   icon: string;
   aliases: string[];
 }
+interface SkillSeed {
+  slug: string;
+  category: string;
+  name: string;
+  nameHi: string;
+  aliases: string[];
+}
 interface SourceSeed {
   name: string;
   kind: string;
@@ -127,6 +134,18 @@ const id = {
   source: (s: SourceSeed) => seedId('source', s.name),
 };
 
+/** Every way to write a name, once each. */
+function terms(item: { name: string; nameHi: string; aliases: string[] }) {
+  const byText = new Map(
+    [item.name, item.nameHi, ...item.aliases].map((t) => [normalizeText(t), t]),
+  );
+  return [...byText].map(([normalizedTerm, term]) => ({
+    term,
+    normalizedTerm,
+    locale: /\p{Script=Devanagari}/u.test(term) ? 'hi' : 'en',
+  }));
+}
+
 const read = async <T>(file: string): Promise<T> =>
   JSON.parse(await readFile(new URL(file, DATA), 'utf8')) as T;
 
@@ -166,18 +185,42 @@ export class Seeder {
           await db.category.create({
             data: { id: categoryId, kind, slug: c.slug, ...data },
           });
-          const terms = new Map(
-            [c.name, c.nameHi, ...c.aliases].map((t) => [normalizeText(t), t]),
-          );
           await db.termAlias.createMany({
-            data: [...terms].map(([normalizedTerm, term]) => ({
-              term,
-              normalizedTerm,
-              locale: /\p{Script=Devanagari}/u.test(term) ? 'hi' : 'en',
-              categoryId,
-            })),
+            data: terms(c).map((t) => ({ ...t, categoryId })),
           });
         }
+      }
+    });
+    await this.skills();
+  }
+
+  /** What people can offer. Like categories, an existing one is left alone. */
+  private async skills() {
+    const list = await read<SkillSeed[]>('taxonomy/skills.json');
+    await this.prisma.$transaction(async (db) => {
+      for (const s of list) {
+        const skillId = seedId('skill', s.slug);
+        if (
+          await db.skill.findFirst({
+            where: { OR: [{ id: skillId }, { slug: s.slug }] },
+          })
+        )
+          continue;
+        const category = await db.category.findFirst({
+          where: { kind: 'BUSINESS', slug: s.category },
+        });
+        await db.skill.create({
+          data: {
+            id: skillId,
+            slug: s.slug,
+            name: s.name,
+            nameHi: s.nameHi,
+            categoryId: category?.id,
+          },
+        });
+        await db.termAlias.createMany({
+          data: terms(s).map((t) => ({ ...t, skillId })),
+        });
       }
     });
   }

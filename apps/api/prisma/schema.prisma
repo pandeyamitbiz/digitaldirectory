@@ -90,6 +90,7 @@ model User {
   messages                       Message[]                 @relation("Message_sender")
   blockedUsersAsBlocker          BlockedUser[]             @relation("BlockedUser_blocker")
   blockedUsersAsBlocked          BlockedUser[]             @relation("BlockedUser_blocked")
+  profileViews                   ProfileView[]             @relation("ProfileView_viewer")
   contactGroups                  ContactGroup[]            @relation("ContactGroup_owner")
   shareLinks                     ShareLink[]               @relation("ShareLink_createdBy")
   verificationRecords            VerificationRecord[]      @relation("VerificationRecord_user")
@@ -112,17 +113,20 @@ model User {
 
 /// P0. One-time codes. Only a hash of the code is stored.
 model OtpChallenge {
-  id         String     @id @default(uuid(7)) @db.Uuid
-  phoneHash  String     @map("phone_hash")
-  codeHash   String     @map("code_hash")
-  purpose    OtpPurpose
-  attempts   Int        @default(0)
-  ipHash     String?    @map("ip_hash")
-  expiresAt  DateTime   @map("expires_at") @db.Timestamptz(3)
-  consumedAt DateTime?  @map("consumed_at") @db.Timestamptz(3)
-  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  id              String     @id @default(uuid(7)) @db.Uuid
+  phoneHash       String     @map("phone_hash")
+  /// The number itself, encrypted, because the account is created only when the code is right.
+  phoneCiphertext Bytes      @map("phone_ciphertext")
+  codeHash        String     @map("code_hash")
+  purpose         OtpPurpose
+  attempts        Int        @default(0)
+  ipHash          String?    @map("ip_hash")
+  expiresAt       DateTime   @map("expires_at") @db.Timestamptz(3)
+  consumedAt      DateTime?  @map("consumed_at") @db.Timestamptz(3)
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@index([phoneHash, createdAt])
+  @@index([ipHash, createdAt])
   @@map("otp_challenges")
 }
 
@@ -603,6 +607,8 @@ model SearchDocument {
   skillIds       String[]                 @map("skill_ids") @db.Uuid
   languageCodes  String[]                 @map("language_codes")
   locationPath   String?                  @map("location_path")
+  /// For people: every area they chose to be found in. Empty when they hide their area.
+  areaPaths      String[]                 @default([]) @map("area_paths")
   isGuestVisible Boolean                  @default(false) @map("is_guest_visible")
   isVerified     Boolean                  @default(false) @map("is_verified")
   freshnessAt    DateTime?                @map("freshness_at") @db.Timestamptz(3)
@@ -1204,6 +1210,8 @@ model ContactRequest {
   purpose         RequestPurpose
   message         String?        @db.VarChar(300)
   status          RequestStatus  @default(PENDING)
+  /// Sent by the app, so a repeated send does not become a second request.
+  idempotencyKey  String?        @map("idempotency_key") @db.Uuid
   expiresAt       DateTime       @map("expires_at") @db.Timestamptz(3)
   respondedAt     DateTime?      @map("responded_at") @db.Timestamptz(3)
   createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -1215,6 +1223,7 @@ model ContactRequest {
   connection    Connection?     @relation("Connection_contactRequest")
   conversation  Conversation?   @relation("Conversation_contactRequest")
 
+  @@unique([requesterId, idempotencyKey])
   @@index([recipientUserId, status, createdAt])
   @@index([requesterId, createdAt])
   @@index([targetEntityId])
@@ -1316,6 +1325,20 @@ model Message {
   @@index([conversationId, createdAt])
   @@index([senderId])
   @@map("messages")
+}
+
+/// P0. Counts how many different people an account was shown, to stop copying of the
+/// directory. Holds a keyed hash, never who was seen, and is emptied after a day.
+model ProfileView {
+  viewerId    String   @map("viewer_id") @db.Uuid
+  profileHash String   @map("profile_hash")
+  seenAt      DateTime @default(now()) @map("seen_at") @db.Timestamptz(3)
+
+  viewer User @relation("ProfileView_viewer", fields: [viewerId], references: [id], onDelete: Cascade)
+
+  @@id([viewerId, profileHash])
+  @@index([seenAt])
+  @@map("profile_views")
 }
 
 /// P0. Block relationships. Checked in both directions before search, requests and messages.

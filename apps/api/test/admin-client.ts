@@ -12,6 +12,7 @@ export interface Call {
   version?: number;
   ids?: Record<string, string>;
   type?: string;
+  headers?: Record<string, string>;
 }
 export interface Person {
   id: string;
@@ -39,6 +40,7 @@ export class AdminClient {
     if (token) r.set('Authorization', `Bearer ${token}`);
     if (o.version !== undefined) r.set('If-Match', `"${o.version}"`);
     if (o.type) r.type(o.type);
+    if (o.headers) r.set(o.headers);
     const response = await (o.body === undefined ? r : r.send(o.body));
     expect(response.status, JSON.stringify(response.body)).toBe(
       o.status ?? 200,
