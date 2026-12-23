@@ -21,7 +21,8 @@ final recordedBundle = readJson('emergency_bundle.json');
 
 /// Plays back recorded answers. [offline] fails every call like a lost connection.
 class FakeServer implements HttpClientAdapter {
-  FakeServer({this.offline = false, this.overrides = const {}});
+  FakeServer({this.offline = false, Map<String, Object> overrides = const {}})
+    : overrides = {...overrides};
 
   bool offline;
   final Map<String, Object> overrides;
@@ -71,7 +72,10 @@ class FakeServer implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-Future<DeviceStore> openStore([Map<String, Object> saved = const {}]) async {
+/// A phone on which English was already chosen, unless [saved] says otherwise.
+Future<DeviceStore> openStore([
+  Map<String, Object> saved = const {'language': 'en'},
+]) async {
   SharedPreferences.setMockInitialValues(saved);
   return DeviceStore(await SharedPreferences.getInstance());
 }
@@ -111,4 +115,16 @@ Future<void> settle(WidgetTester tester) async {
     );
     await tester.pumpAndSettle();
   }
+}
+
+/// Opens search from Home, types [text] and presses the search key.
+Future<void> searchFromHome(WidgetTester tester, String text) async {
+  final field = find.byIcon(Icons.search).first;
+  await tester.ensureVisible(field);
+  await tester.pumpAndSettle();
+  await tester.tap(field);
+  await settle(tester);
+  await tester.enterText(find.byType(TextField), text);
+  await tester.testTextInput.receiveAction(TextInputAction.search);
+  await settle(tester);
 }

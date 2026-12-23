@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +7,7 @@ import '../../app/theme.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/layout.dart';
 import '../../widgets/listing.dart';
 import '../../widgets/messages.dart';
 
@@ -27,7 +29,19 @@ class _CheckContactScreenState extends ConsumerState<CheckContactScreen> {
     super.dispose();
   }
 
+  /// People usually check a number from a message they have just copied.
+  Future<void> _paste() async {
+    final copied = await Clipboard.getData(Clipboard.kTextPlain);
+    final text = copied?.text?.trim() ?? '';
+    if (!mounted || text.isEmpty) return;
+    setState(() {
+      _text.text = text;
+      _answer = null;
+    });
+  }
+
   void _check() {
+    FocusScope.of(context).unfocus();
     final value = _text.text.trim();
     if (value.length < 3) return;
     setState(() => _answer = ref.read(apiProvider).checkChannel(value));
@@ -39,15 +53,22 @@ class _CheckContactScreenState extends ConsumerState<CheckContactScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l.checkCardTitle)),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: pagePadding(context),
         children: [
-          Text(l.checkCardBody),
+          Text(l.checkCardBody, style: Theme.of(context).textTheme.bodyLarge),
           const SizedBox(height: 16),
           TextField(
             controller: _text,
             textInputAction: TextInputAction.done,
             autocorrect: false,
-            decoration: InputDecoration(labelText: l.checkHint),
+            decoration: InputDecoration(
+              labelText: l.checkHint,
+              suffixIcon: IconButton(
+                tooltip: l.paste,
+                icon: const Icon(Icons.content_paste),
+                onPressed: _paste,
+              ),
+            ),
             // An answer belongs to the value it was asked for.
             onChanged: (_) => setState(() => _answer = null),
             onSubmitted: (_) => _check(),
@@ -73,24 +94,61 @@ class _CheckContactScreenState extends ConsumerState<CheckContactScreen> {
     );
   }
 
-  Widget _result(BuildContext context, L10n l, ChannelCheck check) => Semantics(
-    liveRegion: true,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
-        IconLabel(
-          check.isOfficial ? Icons.verified_outlined : Icons.help_outline,
-          check.isOfficial ? l.isOfficial : l.notOfficial,
-          color: check.isOfficial ? AppColors.trustStrong : AppColors.primary,
-        ),
-        Text(check.advice),
-        if (check.entity case final entity?)
-          ListingCard(
-            entity,
-            onTap: () => context.push('/listing/${entity.id}'),
+  Widget _result(BuildContext context, L10n l, ChannelCheck check) {
+    final (icon, title, color, background) = check.isOfficial
+        ? (
+            Icons.verified_outlined,
+            l.isOfficial,
+            AppColors.trustStrong,
+            AppColors.trustSoft,
+          )
+        : (
+            Icons.help_outline,
+            l.notOfficial,
+            AppColors.primary,
+            AppColors.attentionSoft,
+          );
+    return Semantics(
+      liveRegion: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: background,
+              borderRadius: AppRadius.card,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 12,
+              children: [
+                ExcludeSemantics(child: Icon(icon, color: color, size: 28)),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 4,
+                    children: [
+                      Text(
+                        title,
+                        style: Theme.of(context).textTheme.titleLarge!
+                            .copyWith(color: color),
+                      ),
+                      Text(check.advice),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-      ],
-    ),
-  );
+          if (check.entity case final entity?)
+            ListingCard(
+              entity,
+              onTap: () => context.push('/listing/${entity.id}'),
+            ),
+        ],
+      ),
+    );
+  }
 }
