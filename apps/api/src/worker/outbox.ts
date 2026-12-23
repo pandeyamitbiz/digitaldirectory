@@ -58,19 +58,3 @@ export async function processOutbox(prisma: PrismaClient): Promise<number> {
   }
   return handled;
 }
-
-/** Queues listings whose last badge has expired, so "verified only" stops finding them. */
-export async function enqueueExpiredBadges(
-  prisma: PrismaClient,
-): Promise<number> {
-  return prisma.$executeRaw`
-    INSERT INTO outbox_events (id, topic, aggregate_id, payload)
-    SELECT gen_random_uuid(), ${ENTITY_CHANGED}, d.entity_id, '{}'::jsonb
-    FROM search_documents d
-    WHERE d.is_verified
-      AND NOT EXISTS (
-        SELECT 1 FROM verification_records v
-        WHERE v.entity_id = d.entity_id AND v.status = 'VERIFIED' AND (v.expires_at IS NULL OR v.expires_at > now()))
-      AND NOT EXISTS (
-        SELECT 1 FROM outbox_events o WHERE o.aggregate_id = d.entity_id AND o.processed_at IS NULL)`;
-}

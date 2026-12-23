@@ -515,6 +515,7 @@ model DirectoryEntity {
   abuseReports                AbuseReport[]        @relation("AbuseReport_entity")
   moderationCases             ModerationCase[]     @relation("ModerationCase_subjectEntity")
   communityListings           CommunityListing[]   @relation("CommunityListing_entity")
+  listingViews                ListingView[]        @relation("ListingView_entity")
 
   @@unique([id, type])
   @@index([type, status, isDiscoverable])
@@ -859,6 +860,9 @@ model Organization {
   website                String?
   claimState             ClaimState       @default(UNCLAIMED) @map("claim_state")
   isAppointmentOnly      Boolean          @default(false) @map("is_appointment_only")
+  /// Changes by a representative that wait for a check. The public listing stays as it was.
+  pendingChange          Json?            @map("pending_change")
+  pendingChangeAt        DateTime?        @map("pending_change_at") @db.Timestamptz(3)
   createdAt              DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt              DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -866,6 +870,7 @@ model Organization {
   organizationBranches OrganizationBranch[] @relation("OrganizationBranch_organization")
   organizationMembers  OrganizationMember[] @relation("OrganizationMember_organization")
   businessClaims       BusinessClaim[]      @relation("BusinessClaim_organization")
+  organizationInvites  OrganizationInvite[] @relation("OrganizationInvite_organization")
   resources            Resource[]           @relation("Resource_ownerOrganization")
   subscriptions        Subscription[]       @relation("Subscription_organization")
 
@@ -914,16 +919,48 @@ model OrganizationMember {
 }
 
 /// P0. Request to take ownership of an existing listing.
+/// An invitation to a phone number. It looks the same whether or not the number has an account.
+model OrganizationInvite {
+  id             String        @id @default(uuid(7)) @db.Uuid
+  organizationId String        @map("organization_id") @db.Uuid
+  phoneHash      String        @map("phone_hash")
+  phoneMasked    String        @map("phone_masked")
+  role           OrgMemberRole
+  expiresAt      DateTime      @map("expires_at") @db.Timestamptz(3)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  organization Organization @relation("OrganizationInvite_organization", fields: [organizationId], references: [entityId], onDelete: Cascade)
+
+  @@unique([organizationId, phoneHash])
+  @@index([phoneHash])
+  @@index([expiresAt])
+  @@map("organization_invites")
+}
+
+/// How often a listing was opened, by day in India. Holds nothing about who opened it.
+model ListingView {
+  entityId String   @map("entity_id") @db.Uuid
+  day      DateTime @db.Date
+  views    Int      @default(0)
+
+  entity DirectoryEntity @relation("ListingView_entity", fields: [entityId], references: [id], onDelete: Cascade)
+
+  @@id([entityId, day])
+  @@map("listing_views")
+}
+
 model BusinessClaim {
-  id             String       @id @default(uuid(7)) @db.Uuid
-  organizationId String       @map("organization_id") @db.Uuid
-  claimantId     String       @map("claimant_id") @db.Uuid
-  status         ReviewStatus @default(SUBMITTED)
-  verificationId String?      @map("verification_id") @db.Uuid
-  decisionNote   String?      @map("decision_note")
-  decidedAt      DateTime?    @map("decided_at") @db.Timestamptz(3)
-  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id              String       @id @default(uuid(7)) @db.Uuid
+  organizationId  String       @map("organization_id") @db.Uuid
+  claimantId      String       @map("claimant_id") @db.Uuid
+  status          ReviewStatus @default(SUBMITTED)
+  verificationId  String?      @map("verification_id") @db.Uuid
+  /// What the claimant sent to show that the business is theirs. Removed 90 days after the decision.
+  proofCiphertext Bytes?       @map("proof_ciphertext")
+  decisionNote    String?      @map("decision_note")
+  decidedAt       DateTime?    @map("decided_at") @db.Timestamptz(3)
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   organization Organization        @relation("BusinessClaim_organization", fields: [organizationId], references: [entityId], onDelete: Cascade)
   claimant     User                @relation("BusinessClaim_claimant", fields: [claimantId], references: [id], onDelete: Cascade)
@@ -1181,10 +1218,11 @@ model ConsentRecord {
   grantedAt   DateTime       @default(now()) @map("granted_at") @db.Timestamptz(3)
   withdrawnAt DateTime?      @map("withdrawn_at") @db.Timestamptz(3)
 
-  user               User                @relation("ConsentRecord_user", fields: [userId], references: [id], onDelete: Cascade)
-  policy             PolicyDocument      @relation("ConsentRecord_policy", fields: [policyId], references: [id], onDelete: Restrict)
-  profileFields      ProfileField[]      @relation("ProfileField_consentRecord")
-  contactPermissions ContactPermission[] @relation("ContactPermission_consentRecord")
+  user                          User                @relation("ConsentRecord_user", fields: [userId], references: [id], onDelete: Cascade)
+  policy                        PolicyDocument      @relation("ConsentRecord_policy", fields: [policyId], references: [id], onDelete: Restrict)
+  profileFields                 ProfileField[]      @relation("ProfileField_consentRecord")
+  contactPermissions            ContactPermission[] @relation("ContactPermission_consentRecord")
+  contactRequestsAsPhoneConsent ContactRequest[]    @relation("ContactRequest_phoneConsent")
 
   @@index([userId, purpose, status])
   @@index([policyId])
@@ -1210,6 +1248,8 @@ model ContactRequest {
   purpose         RequestPurpose
   message         String?        @db.VarChar(300)
   status          RequestStatus  @default(PENDING)
+  /// Set when a customer shares their number with the business. Ends with the consent.
+  phoneConsentId  String?        @map("phone_consent_id") @db.Uuid
   /// Sent by the app, so a repeated send does not become a second request.
   idempotencyKey  String?        @map("idempotency_key") @db.Uuid
   expiresAt       DateTime       @map("expires_at") @db.Timestamptz(3)
@@ -1220,11 +1260,13 @@ model ContactRequest {
   requester     User            @relation("ContactRequest_requester", fields: [requesterId], references: [id], onDelete: Cascade)
   recipientUser User?           @relation("ContactRequest_recipientUser", fields: [recipientUserId], references: [id], onDelete: Cascade)
   targetEntity  DirectoryEntity @relation("ContactRequest_targetEntity", fields: [targetEntityId], references: [id], onDelete: Cascade)
+  phoneConsent  ConsentRecord?  @relation("ContactRequest_phoneConsent", fields: [phoneConsentId], references: [id], onDelete: SetNull)
   connection    Connection?     @relation("Connection_contactRequest")
   conversation  Conversation?   @relation("Conversation_contactRequest")
 
   @@unique([requesterId, idempotencyKey])
   @@index([recipientUserId, status, createdAt])
+  @@index([phoneConsentId])
   @@index([requesterId, createdAt])
   @@index([targetEntityId])
   @@map("contact_requests")
@@ -1438,6 +1480,9 @@ model VerificationRecord {
   method          String
   status          VerificationStatus @default(SUBMITTED)
   evidenceAssetId String?            @map("evidence_asset_id") @db.Uuid
+  /// Issuer and number to look up. Removed 90 days after the decision.
+  proofCiphertext Bytes?             @map("proof_ciphertext")
+  remindedAt      DateTime?          @map("reminded_at") @db.Timestamptz(3)
   reviewerId      String?            @map("reviewer_id") @db.Uuid
   decisionReason  String?            @map("decision_reason")
   verifiedAt      DateTime?          @map("verified_at") @db.Timestamptz(3)

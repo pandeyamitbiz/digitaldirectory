@@ -1,4 +1,6 @@
-import { randomInt, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
+import { readdirSync } from 'node:fs';
+import { basename } from 'node:path';
 import { DEV_SIGN_IN_CODE } from '../src/config.js';
 import { AdminClient, type Call, type Person } from './admin-client.js';
 import type { Harness } from './harness.js';
@@ -11,7 +13,10 @@ export interface Member extends Person {
 }
 
 // Test files share one database, so each starts at its own number and address.
-const file = randomInt(1, 90);
+const file =
+  readdirSync(import.meta.dirname)
+    .toSorted()
+    .indexOf(basename(expect.getState().testPath ?? '')) + 1;
 let lastPhone = 7_000_000_000 + file * 10_000;
 let lastAddress = 0;
 export const newPhone = () => `+91${++lastPhone}`;
@@ -37,7 +42,12 @@ export class UserClient extends AdminClient {
       })),
       skipDuplicates: true,
     });
-    await this.setNotice(new Date(Date.now() - 1000));
+    // Other test files publish notices too. This one must be the newest.
+    await this.setNotice(new Date(Date.now() - 2000));
+    await this.server.prisma.policyDocument.updateMany({
+      where: { key: 'privacy-notice', version: NOTICE_VERSION },
+      data: { effectiveAt: new Date(Date.now() - 1000) },
+    });
   }
 
   /** Accounts are open only while a privacy notice is in force. */

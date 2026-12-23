@@ -1,8 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { EDITORS } from '../business/access.js';
 import { channelHash } from '../common/channel.js';
 import { CursorService } from '../common/cursor.js';
 import { badField, notFound, Problem } from '../common/problem.js';
 import { CONFIG, type AppEnv } from '../config.js';
+import { notifyBusiness } from '../contact/notification.service.js';
 import { compact } from '../discovery/entity-view.js';
 import { Prisma } from '../generated/prisma/client.js';
 import type { EntityStatus, EntityType } from '../generated/prisma/enums.js';
@@ -615,10 +617,18 @@ export class AdminListingService {
       const before = await this.load(db, admin, permission, id);
       if (before.version !== version) throw conflict();
       await apply(db, before);
-      await db.directoryEntity.update({
+      const { status } = await db.directoryEntity.update({
         where: { id },
         data: { version: { increment: 1 } },
       });
+      if (status !== before.status)
+        await notifyBusiness(
+          db,
+          id,
+          EDITORS,
+          'business_reviewed',
+          `/account/businesses/${id}`,
+        );
       await enqueueEntityChanged(db, id);
     });
   }

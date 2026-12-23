@@ -1,5 +1,6 @@
 import { endConsents } from '../account/consent.service.js';
 import { notFound } from '../common/problem.js';
+import { recordBadges } from '../discovery/entity-view.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { pair } from '../people/people.service.js';
 import { personBadges } from '../people/profile-view.js';
@@ -30,8 +31,14 @@ export type RequesterRow = Prisma.UserGetPayload<{
 
 const NEW_TIERS = ['UNVERIFIED', 'NEWLY_VERIFIED'];
 
-/** How one person appears to another in requests, contacts and conversations. */
+/** How one person, or a business, appears in requests, contacts and conversations. */
 export function personRef(row: PersonRow | null | undefined) {
+  if (row?.type === 'ORGANIZATION')
+    return {
+      id: row.id,
+      displayName: row.displayName,
+      badges: recordBadges(row.verificationRecords),
+    };
   if (!row?.profile) return { displayName: '' };
   return {
     id: row.id,

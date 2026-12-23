@@ -30,6 +30,13 @@ import {
 import { AccountService } from './account/account.service.js';
 import { ConsentService } from './account/consent.service.js';
 import { SignInCodeService } from './account/sign-in-code.service.js';
+import { BusinessChangeService } from './admin/business-change.service.js';
+import { BadgeService } from './business/badge.service.js';
+import { BusinessController } from './business/business.controller.js';
+import { BusinessService } from './business/business.service.js';
+import { EnquiryService } from './business/enquiry.service.js';
+import { TeamService } from './business/team.service.js';
+import { ConversationReader } from './contact/conversation-access.js';
 import { ConnectionService } from './contact/connection.service.js';
 import { ContactController } from './contact/contact.controller.js';
 import { NotificationService } from './contact/notification.service.js';
@@ -76,6 +83,7 @@ class ConfigModule {}
     AccountController,
     ProfileController,
     ContactController,
+    BusinessController,
     AdminAuthController,
     AdminController,
     AccessController,
@@ -102,6 +110,12 @@ class ConfigModule {}
     ConnectionService,
     SafetyService,
     NotificationService,
+    ConversationReader,
+    BusinessService,
+    TeamService,
+    EnquiryService,
+    BadgeService,
+    BusinessChangeService,
     AdminAuthService,
     AdminListingService,
     AdminResponsibilityService,

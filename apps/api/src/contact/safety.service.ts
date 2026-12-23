@@ -11,6 +11,7 @@ import { type CaseSeverity, ReportReason } from '../generated/prisma/enums.js';
 import { visibleTo } from '../people/visible.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { enqueueEntityChanged } from '../search/indexer.js';
+import { mayRead } from './conversation-access.js';
 import { disconnect, knownPerson, lockPair } from './relations.js';
 
 type Db = Prisma.TransactionClient;
@@ -134,9 +135,7 @@ export class SafetyService {
       const message = await db.message.findFirst({
         where: {
           id: input.messageId,
-          conversation: {
-            conversationParticipants: { some: { userId: user.id } },
-          },
+          conversation: mayRead(user.id),
         },
       });
       if (!message) throw notFound();
@@ -148,12 +147,18 @@ export class SafetyService {
       const request = await db.contactRequest.findFirst({
         where: {
           id: input.userRequestId,
-          OR: [{ requesterId: user.id }, { recipientUserId: user.id }],
+          OR: [
+            { requesterId: user.id },
+            { recipientUserId: user.id },
+            { conversation: mayRead(user.id) },
+          ],
         },
       });
       if (!request) throw notFound();
       return request.requesterId === user.id
-        ? { userId: request.recipientUserId ?? undefined }
+        ? request.recipientUserId
+          ? { userId: request.recipientUserId }
+          : { entityId: request.targetEntityId }
         : { userId: request.requesterId, quote: request.message ?? undefined };
     }
     const entity = await db.directoryEntity.findFirst({

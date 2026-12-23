@@ -7,6 +7,7 @@ import type {
 } from '../generated/prisma/enums.js';
 import { CursorService } from '../common/cursor.js';
 import type { Locale } from '../common/locale.js';
+import { ENQUIRY_PURPOSES } from '../business/access.js';
 import { normalizeText } from '../common/text.js';
 import { notFound } from '../common/problem.js';
 import type { UserContext } from '../account/user-context.js';
@@ -21,8 +22,10 @@ import {
   designationView,
   guestVisible,
   hoursView,
+  indiaDate,
   locationRef,
   publicChannels,
+  someoneAnswers,
   summaryInclude,
   summaryView,
 } from './entity-view.js';
@@ -125,6 +128,7 @@ export class DirectoryService {
         },
         organization: {
           include: {
+            ...someoneAnswers,
             organizationBranches: {
               orderBy: [{ isPrimary: 'desc' }, { name: 'asc' }],
             },
@@ -143,6 +147,7 @@ export class DirectoryService {
       },
     });
     if (!row) throw notFound();
+    if (row.type === 'ORGANIZATION') await this.countView(id);
     const open = await this.openStates([id]);
     const { category: _category, ...summary } = summaryView(
       row,
@@ -156,6 +161,9 @@ export class DirectoryService {
       (row.designation ? [row.designation] : []);
     return compact({
       ...summary,
+      acceptedPurposes: summary.canRequestContact
+        ? ENQUIRY_PURPOSES
+        : undefined,
       categories: row.entityCategories.map((c) => categoryView(c.category)),
       publicChannels: row.contactChannels.map(channelView),
       services: row.services.map((s) =>
@@ -200,6 +208,16 @@ export class DirectoryService {
             designations: designations.map(designationView),
           })
         : undefined,
+    });
+  }
+
+  /** For the owner's statistics. Keeps a number for each day and nothing about the reader. */
+  private async countView(id: string) {
+    const key = { entityId: id, day: new Date(indiaDate(new Date())!) };
+    await this.prisma.listingView.upsert({
+      where: { entityId_day: key },
+      create: { ...key, views: 1 },
+      update: { views: { increment: 1 } },
     });
   }
 
