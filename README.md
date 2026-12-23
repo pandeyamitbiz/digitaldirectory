@@ -112,7 +112,7 @@ Any PostgreSQL 16 with PostGIS, `pg_trgm` and `unaccent` works. The hosted one i
 2. Get the public half: `echo "$OFFLINE_SIGNING_KEY" | openssl base64 -d -A | openssl pkey -inform DER -pubout -outform DER | tail -c 32 | openssl base64 -A`.
 3. Build with `--dart-define=API_BASE_URL=https://...` and `--dart-define=BUNDLE_PUBLIC_KEY=...`.
 4. Add your own Android signing key in `apps/mobile/android/app/build.gradle.kts`. It still signs with the debug key.
-5. Set `FIELD_ENCRYPTION_KEY` (`openssl rand -base64 32`; losing it means inviting every administrator again and losing all stored phone numbers), `CURSOR_SECRET`, `CHANNEL_HASH_KEY`, `ACCOUNT_SECRET` (needed once accounts are open), `GRIEVANCE_CONTACT` and `TRUST_PROXY_HOPS` on the server.
+5. Set `FIELD_ENCRYPTION_KEY` (`openssl rand -base64 32`; losing it means inviting every administrator again and losing all stored phone numbers), `CURSOR_SECRET`, `CHANNEL_HASH_KEY`, `ACCOUNT_SECRET` (needed once accounts are open), `GRIEVANCE_CONTACT`, `PUBLIC_WEB_URL` (the website, for the QR codes of businesses) and `TRUST_PROXY_HOPS` on the server.
 6. For the website, set `SITE_URL`, `API_BASE_URL`, `TRUST_PROXY_HOPS`, and the same new `WEB_CLIENT_KEY` on the website and the API. Without the key, all visitors share one rate limit.
 7. Serve the admin portal over HTTPS only, with `API_BASE_URL` pointing at the API.
 

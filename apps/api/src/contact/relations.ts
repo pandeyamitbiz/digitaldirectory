@@ -38,6 +38,7 @@ export function personRef(row: PersonRow | null | undefined) {
       id: row.id,
       displayName: row.displayName,
       badges: recordBadges(row.verificationRecords),
+      isBusiness: true,
     };
   if (!row?.profile) return { displayName: '' };
   return {

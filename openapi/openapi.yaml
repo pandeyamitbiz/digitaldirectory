@@ -9686,6 +9686,9 @@ components:
             $ref: '#/components/schemas/Badge'
         isNewAccount:
           type: boolean
+        isBusiness:
+          type: boolean
+          description: True for a business. A business can be reported but not blocked.
     AcceptRequest:
       type: object
       required:
@@ -10167,6 +10170,9 @@ components:
           additionalProperties: true
         grievanceContact:
           type: string
+        webUrl:
+          type: string
+          description: The public website, for links and QR codes. Left out when there is none.
     Phonebook:
       type: object
       required:

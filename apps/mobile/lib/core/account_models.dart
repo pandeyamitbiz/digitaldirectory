@@ -117,16 +117,18 @@ class ContactMethod {
   final bool isVerified;
 }
 
-/// Someone else, as named in requests, contacts and messages.
+/// Someone else, or a business, as named in requests, contacts and messages.
 class PersonRef {
   PersonRef.fromJson(Json j)
     : id = j['id'] as String?,
       name = j['displayName'] as String,
-      isNew = j['isNewAccount'] == true;
+      isNew = j['isNewAccount'] == true,
+      isBusiness = j['isBusiness'] == true;
 
   final String? id;
   final String name;
   final bool isNew;
+  final bool isBusiness;
 }
 
 class ContactRequest {
@@ -138,7 +140,10 @@ class ContactRequest {
       requester = PersonRef.fromJson(j['requester'] as Json),
       target = PersonRef.fromJson(j['target'] as Json),
       createdAt = j['createdAt'] as String,
-      expiresAt = j['expiresAt'] as String;
+      expiresAt = j['expiresAt'] as String,
+      conversationId = j['conversationId'] as String?,
+      phoneShared = j['phoneShared'] == true,
+      unread = j['unreadCount'] as int? ?? 0;
 
   final String id;
   final String status;
@@ -149,7 +154,13 @@ class ContactRequest {
   final String createdAt;
   final String expiresAt;
 
+  /// Set for a message to a business, where writing starts at once.
+  final String? conversationId;
+  final bool phoneShared;
+  final int unread;
+
   bool get isOpen => status == 'PENDING';
+  bool get isEnquiry => conversationId != null;
 }
 
 class SharedChannel {

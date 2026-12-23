@@ -16,7 +16,10 @@ import '../../widgets/messages.dart';
 import '../../widgets/people.dart';
 import '../profile/visibility_screen.dart';
 
-/// Asks a person for permission to contact them.
+bool _isBusiness(EntityDetail? entity) =>
+    entity?.summary.type == 'ORGANIZATION';
+
+/// Asks a person for permission to contact them, or writes to a business.
 class AskScreen extends ConsumerWidget {
   const AskScreen(this.entityId, {super.key});
 
@@ -27,7 +30,13 @@ class AskScreen extends ConsumerWidget {
     final l = L10n.of(context);
     final entity = entityProvider(entityId);
     return Scaffold(
-      appBar: AppBar(title: Text(l.askToContact)),
+      appBar: AppBar(
+        title: Text(
+          _isBusiness(ref.watch(entity).value)
+              ? l.messageBusiness
+              : l.askToContact,
+        ),
+      ),
       body: AsyncView(
         ref.watch(entity),
         onRetry: () => ref.invalidate(entity),
@@ -66,12 +75,15 @@ class _AskFormState extends ConsumerState<_AskForm> {
   late String? _purpose = widget.person.acceptedPurposes.length == 1
       ? widget.person.acceptedPurposes.single
       : null;
+  late final _isBusinessForm = _isBusiness(widget.person);
+  var _sharePhone = false;
   String? _error;
 
   @override
   void initState() {
     super.initState();
     _name.addListener(() => setState(() {}));
+    _message.addListener(() => setState(() {}));
   }
 
   @override
@@ -101,19 +113,31 @@ class _AskFormState extends ConsumerState<_AskForm> {
     final l = L10n.of(context);
     setState(() => _error = null);
     final api = ref.read(apiProvider);
+    final ContactRequest sent;
     try {
       if (!widget.account.adultDeclared) await api.declareAdult();
       if (widget.me == null) {
         await api.saveProfile('PERSONAL', {'displayName': _name.text.trim()});
       }
-      await api.askToContact(
+      sent = await api.askToContact(
         widget.person.summary.id,
         purpose: _purpose!,
         message: _message.text.trim(),
         key: _key,
       );
+      if (_sharePhone) {
+        final notice = await api.privacyNotice();
+        await api.sharePhone(sent.id, notice.version);
+      }
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = problemText(context, e));
+      if (!mounted) return;
+      final say = _isBusinessForm
+          ? {
+              'ALREADY_PENDING': l.problemOpenEnquiry,
+              'NOT_ACCEPTING_REQUESTS': l.problemBusinessNotAccepting,
+            }
+          : const <String, String>{};
+      setState(() => _error = problemText(context, e, say: say));
       return;
     }
     if (!mounted) return;
@@ -121,8 +145,12 @@ class _AskFormState extends ConsumerState<_AskForm> {
       ..invalidate(accountProvider)
       ..invalidate(profilesProvider)
       ..invalidate(entityProvider(widget.person.summary.id));
-    showNote(context, l.requestSent);
-    context.pop();
+    showNote(context, _isBusinessForm ? l.messageSent : l.requestSent);
+    if (_isBusinessForm) {
+      context.pushReplacement('/inbox/requests/${sent.id}');
+    } else {
+      context.pop();
+    }
   }
 
   @override
@@ -134,25 +162,28 @@ class _AskFormState extends ConsumerState<_AskForm> {
       return MessageView(
         icon: Icons.do_not_disturb_on_outlined,
         title: name,
-        body: l.problemNotAccepting,
+        body: _isBusinessForm
+            ? l.problemBusinessNotAccepting
+            : l.problemNotAccepting,
       );
     }
-    final left = widget.account.requestsLeftToday;
+    // Messages to businesses have their own limit, which the server keeps.
+    final left = _isBusinessForm ? null : widget.account.requestsLeftToday;
     final hasName = widget.me != null || _name.text.trim().length >= 2;
     return ListView(
       padding: pagePadding(context),
       children: [
         Text(
-          l.askTitle(name),
+          _isBusinessForm ? l.messageBusinessTitle(name) : l.askTitle(name),
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: 12),
-        NoteBox(
-          widget.me == null
-              ? l.askExplainedNoName
-              : l.askExplained(widget.me!.displayName),
-          icon: Icons.lock_outline,
-        ),
+        NoteBox(switch (widget.me?.displayName) {
+          null when _isBusinessForm => l.messageBusinessNoName,
+          null => l.askExplainedNoName,
+          final me when _isBusinessForm => l.messageBusinessExplained(me),
+          final me => l.askExplained(me),
+        }, icon: Icons.lock_outline),
         SectionTitle(l.whyContact),
         RadioGroup<String>(
           groupValue: _purpose,
@@ -171,7 +202,7 @@ class _AskFormState extends ConsumerState<_AskForm> {
           minLines: 3,
           maxLines: 6,
           decoration: InputDecoration(
-            labelText: l.messageOptional,
+            labelText: _isBusinessForm ? l.messageNeeded : l.messageOptional,
             helperText: l.noContactInText,
             helperMaxLines: 3,
           ),
@@ -189,6 +220,15 @@ class _AskFormState extends ConsumerState<_AskForm> {
             ),
           ),
         ],
+        if (_isBusinessForm)
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: _sharePhone,
+            onChanged: (on) => setState(() => _sharePhone = on!),
+            title: Text(l.sharePhone(widget.account.phoneMasked)),
+            subtitle: Text(l.sharePhoneBody),
+          ),
         if (!widget.account.adultDeclared)
           AdultCheck(
             value: _isAdult,
@@ -200,17 +240,24 @@ class _AskFormState extends ConsumerState<_AskForm> {
           const SizedBox(height: 12),
         ],
         BusyButton(
-          l.sendRequest,
-          onPressed: _purpose == null || !_isAdult || !hasName || left == 0
+          _isBusinessForm ? l.send : l.sendRequest,
+          onPressed:
+              _purpose == null ||
+                  !_isAdult ||
+                  !hasName ||
+                  left == 0 ||
+                  (_isBusinessForm && _message.text.trim().isEmpty)
               ? null
               : _send,
         ),
-        const SizedBox(height: 8),
-        Text(
-          left == 0 ? l.problemQuota : l.requestsLeft(left),
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
+        if (left != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            left == 0 ? l.problemQuota : l.requestsLeft(left),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
       ],
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'account_models.dart';
 import 'api.dart';
+import 'business_models.dart';
 import 'providers.dart';
 import 'session.dart';
 
@@ -27,6 +28,23 @@ final consentsProvider = _mine((api) => api.consents());
 final blockedProvider = _mine((api) => api.blocked());
 final privacyRequestsProvider = _mine((api) => api.privacyRequests());
 final devicesProvider = _mine((api) => api.devices());
+
+final businessesProvider = _mine((api) => api.businesses());
+final claimsProvider = _mine((api) => api.claims());
+final businessInvitesProvider = _mine((api) => api.businessInvites());
+final verificationsProvider = _mine((api) => api.verifications());
+
+final businessProvider = FutureProvider.autoDispose.family<OwnBusiness, String>(
+  (ref, id) => ref.watch(apiProvider).business(id),
+);
+final teamProvider = FutureProvider.autoDispose
+    .family<List<TeamMember>, String>(
+      (ref, id) => ref.watch(apiProvider).team(id),
+    );
+final businessStatsProvider = FutureProvider.autoDispose
+    .family<BusinessStats, String>(
+      (ref, id) => ref.watch(apiProvider).businessStats(id),
+    );
 
 final requestProvider = FutureProvider.autoDispose
     .family<ContactRequest, String>(

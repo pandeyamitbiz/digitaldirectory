@@ -15,11 +15,24 @@ import '../../widgets/messages.dart';
 import '../../widgets/people.dart';
 import '../../widgets/report.dart';
 
-/// Messages between two people after an accepted request.
+/// Messages between two people after an accepted request, or with a business.
 class ChatScreen extends ConsumerStatefulWidget {
-  const ChatScreen(this.id, {super.key});
+  const ChatScreen(
+    this.id, {
+    super.key,
+    this.customer,
+    this.header,
+    this.menu,
+    this.isClosed = false,
+  });
 
   final String id;
+
+  /// Set when someone answers for a business. Their own list does not hold the chat.
+  final PersonRef? customer;
+  final Widget? header;
+  final Widget? menu;
+  final bool isClosed;
 
   @override
   ConsumerState<ChatScreen> createState() => _ChatScreenState();
@@ -58,7 +71,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final api = ref.read(apiProvider);
     try {
       final page = await api.messages(widget.id);
-      final chat = await _find(api);
+      final chat = widget.customer == null ? await _find(api) : null;
       if (!mounted) return;
       setState(() {
         final known = {for (final m in page.items) m.id};
@@ -114,15 +127,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     final l = L10n.of(context);
-    final person = _chat?.person;
+    final person = widget.customer ?? _chat?.person;
     return Scaffold(
       appBar: AppBar(
         title: Text(person == null ? l.tabMessages : nameOf(l, person)),
         actions: [
-          if (person?.id case final id?)
+          if (widget.menu case final menu?)
+            menu
+          else if (person?.id case final id?)
             SafetyMenu(
               subject: (kind: 'entityId', id: id),
-              profileId: id,
+              profileId: person!.isBusiness ? null : id,
               onBlocked: () => context.pop(),
             ),
         ],
@@ -139,8 +154,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
-                Expanded(child: _list(l)),
-                if (_chat?.isClosed ?? false)
+                // With large text the header scrolls, so the messages keep room.
+                if (widget.header case final header?)
+                  Flexible(child: SingleChildScrollView(child: header)),
+                Expanded(flex: 2, child: _list(l)),
+                if (widget.isClosed || (_chat?.isClosed ?? false))
                   Padding(
                     padding: pagePadding(context, top: 8, bottom: 16),
                     child: NoteBox(l.conversationClosed),

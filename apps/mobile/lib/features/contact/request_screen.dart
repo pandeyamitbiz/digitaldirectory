@@ -59,6 +59,8 @@ class _Request extends ConsumerWidget {
   final ContactRequest request;
   final bool isIncoming;
 
+  bool get _mayEnd => request.isOpen || request.status == 'ACCEPTED';
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = L10n.of(context);
@@ -78,7 +80,11 @@ class _Request extends ConsumerWidget {
                 children: [
                   Text(nameOf(l, person), style: theme.titleLarge),
                   Text(
-                    isIncoming ? l.wantsToContactYou : l.youAsked,
+                    isIncoming
+                        ? l.wantsToContactYou
+                        : request.isEnquiry
+                        ? l.youWrote
+                        : l.youAsked,
                     style: theme.bodySmall,
                   ),
                   StatusPill(request.status),
@@ -116,10 +122,25 @@ class _Request extends ConsumerWidget {
           NoteBox.warning(l.newAccountWarning),
         ],
         if (request.isOpen && isIncoming) _Answer(request),
-        if (request.isOpen && !isIncoming) ...[
+        if (request.conversationId case final chat?) ...[
+          const SizedBox(height: 20),
+          FilledButton.icon(
+            onPressed: () async {
+              await context.push('/inbox/messages/$chat');
+              ref.invalidate(requestProvider(request.id));
+            },
+            icon: const Icon(Icons.forum_outlined),
+            label: Text(l.openMessages),
+          ),
+        ],
+        if (request.isEnquiry && _mayEnd) ...[
+          const SizedBox(height: 16),
+          _PhoneChoice(request),
+        ],
+        if (!isIncoming && (request.isEnquiry ? _mayEnd : request.isOpen)) ...[
           const SizedBox(height: 20),
           BusyButton(
-            l.withdrawRequest,
+            request.isEnquiry ? l.endMyEnquiry : l.withdrawRequest,
             isMain: false,
             onPressed: () async {
               await tryAction(
@@ -130,13 +151,47 @@ class _Request extends ConsumerWidget {
             },
           ),
         ],
-        if (request.status == 'ACCEPTED') ...[
+        if (request.status == 'ACCEPTED' && !request.isEnquiry) ...[
           const SizedBox(height: 20),
           FilledButton(
             onPressed: () => context.push('/inbox?tab=2'),
             child: Text(l.openContacts),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// Whether one business may see the customer's number.
+class _PhoneChoice extends ConsumerWidget {
+  const _PhoneChoice(this.request);
+
+  final ContactRequest request;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = L10n.of(context);
+    final isShared = request.phoneShared;
+    return RowsCard(
+      children: [
+        ActionTile(
+          leading: const IconTile(Icons.call_outlined, size: 40),
+          title: isShared ? l.phoneIsShared : l.phoneNotShared,
+          action: isShared ? l.stopSharing : l.shareNumber,
+          onAction: () async {
+            await tryAction(context, () async {
+              final api = ref.read(apiProvider);
+              if (isShared) {
+                await api.hidePhone(request.id);
+              } else {
+                final notice = await api.privacyNotice();
+                await api.sharePhone(request.id, notice.version);
+              }
+            });
+            ref.invalidate(requestProvider(request.id));
+          },
+        ),
       ],
     );
   }

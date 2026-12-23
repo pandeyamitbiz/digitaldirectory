@@ -58,6 +58,23 @@ class AccountScreen extends ConsumerWidget {
                 ),
               ],
             ),
+            const SizedBox(height: 20),
+            RowsCard(
+              children: [
+                _Row(
+                  Icons.storefront_outlined,
+                  l.myBusinesses,
+                  '/account/businesses',
+                  body: l.myBusinessesBody,
+                ),
+                _Row(
+                  Icons.verified_outlined,
+                  l.badges,
+                  '/account/verification',
+                  body: l.badgesBody,
+                ),
+              ],
+            ),
             SectionTitle(l.privacyAndSafety),
             RowsCard(
               children: [

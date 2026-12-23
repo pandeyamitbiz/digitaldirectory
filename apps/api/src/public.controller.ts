@@ -270,6 +270,7 @@ export class PublicController {
         sampleData: sampleSources > 0,
       },
       grievanceContact: this.config.GRIEVANCE_CONTACT,
+      webUrl: this.config.PUBLIC_WEB_URL.replace(/\/$/, '') || undefined,
     };
   }
 }

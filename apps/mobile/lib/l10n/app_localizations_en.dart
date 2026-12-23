@@ -1330,4 +1330,483 @@ class L10nEn extends L10n {
   @override
   String get askExplainedNoName =>
       'They will see your name and your message. Your number is not shown.';
+
+  @override
+  String get messageBusiness => 'Send a message';
+
+  @override
+  String messageBusinessTitle(String name) {
+    return 'Write to $name';
+  }
+
+  @override
+  String messageBusinessExplained(String name) {
+    return 'They will see the name \"$name\" and your message. Your number is not shown unless you share it below.';
+  }
+
+  @override
+  String get messageBusinessNoName =>
+      'They will see your name and your message. Your number is not shown unless you share it below.';
+
+  @override
+  String get messageNeeded => 'What do you need?';
+
+  @override
+  String sharePhone(String phone) {
+    return 'Also share my number, $phone';
+  }
+
+  @override
+  String get sharePhoneBody =>
+      'Only this business can see it. You can stop at any time.';
+
+  @override
+  String get phoneIsShared => 'This business can see your number.';
+
+  @override
+  String get phoneNotShared => 'This business cannot see your number.';
+
+  @override
+  String get shareNumber => 'Share my number';
+
+  @override
+  String get messageSent => 'Message sent';
+
+  @override
+  String get youWrote => 'You wrote to this business';
+
+  @override
+  String get closeEnquiryAsk => 'End this conversation?';
+
+  @override
+  String get closeEnquiry => 'End conversation';
+
+  @override
+  String get closeEnquiryBody =>
+      'You can no longer see their number. They can write to you again after 30 days.';
+
+  @override
+  String get endMyEnquiry => 'End this conversation';
+
+  @override
+  String get customerNumber => 'The customer shared a number';
+
+  @override
+  String get problemWaitForReply => 'Wait until the business answers.';
+
+  @override
+  String get problemRole => 'Your role in this business does not allow this.';
+
+  @override
+  String get problemListingSuspended =>
+      'This listing was taken down. Write to support.';
+
+  @override
+  String get problemOfficial =>
+      'Our team keeps this listing, so it cannot be changed here.';
+
+  @override
+  String get problemClaimed => 'This business already has an owner in the app.';
+
+  @override
+  String get problemLastOwner =>
+      'A business needs an owner. Add another owner first.';
+
+  @override
+  String get problemAlreadyChecking => 'We are already checking this.';
+
+  @override
+  String get problemTooManyWaiting =>
+      'You have reached the limit. Wait for our check, or remove something first.';
+
+  @override
+  String get problemOpenEnquiry =>
+      'You already have an open conversation with this business.';
+
+  @override
+  String get problemBusinessNotAccepting =>
+      'This business does not take messages here.';
+
+  @override
+  String get myBusinesses => 'Your businesses';
+
+  @override
+  String get myBusinessesBody => 'Your listing, customers and team';
+
+  @override
+  String get noBusinessTitle => 'No business yet';
+
+  @override
+  String get noBusinessBody =>
+      'If your business is already in the directory, open its page and choose \"Is this your business?\". If not, add it here.';
+
+  @override
+  String get addBusiness => 'Add a business';
+
+  @override
+  String get findBusiness => 'Find it in the directory';
+
+  @override
+  String invitedAs(String role, String date) {
+    return 'Invited as $role. Answer by $date.';
+  }
+
+  @override
+  String get invitations => 'Invitations';
+
+  @override
+  String get join => 'Join';
+
+  @override
+  String get decline => 'Decline';
+
+  @override
+  String get claimsTitle => 'Businesses you claimed';
+
+  @override
+  String get claimChecking => 'We are checking your claim.';
+
+  @override
+  String get claimApproved => 'Approved';
+
+  @override
+  String get claimRejected => 'Not approved';
+
+  @override
+  String get isThisYours => 'Is this your business?';
+
+  @override
+  String get isThisYoursBody =>
+      'Claim it to correct the details and answer customers.';
+
+  @override
+  String claimTitle(String name) {
+    return 'Claim $name';
+  }
+
+  @override
+  String get claimBody =>
+      'Our team checks every claim before you can change anything.';
+
+  @override
+  String get claimHow => 'How can we check it?';
+
+  @override
+  String get claimByPhone => 'Call the number on the listing';
+
+  @override
+  String get claimByPhoneBody => 'You or someone there must answer.';
+
+  @override
+  String get claimByNumber => 'Look up a registration number';
+
+  @override
+  String get claimByNumberBody => 'GST, Udyam or shop licence';
+
+  @override
+  String get claimOther => 'Another way';
+
+  @override
+  String get registrationNumber => 'Registration number';
+
+  @override
+  String get claimNote => 'Tell us more';
+
+  @override
+  String get claimNoteHelp =>
+      'Only our team sees this. We remove it 90 days after the decision.';
+
+  @override
+  String get claimSend => 'Send claim';
+
+  @override
+  String get claimSent => 'Claim sent. We will tell you here.';
+
+  @override
+  String get adultAsk => 'Are you 18 or older?';
+
+  @override
+  String get adultAskBody => 'Only adults can speak for a business.';
+
+  @override
+  String get roleOwner => 'Owner';
+
+  @override
+  String get roleManager => 'Manager';
+
+  @override
+  String get roleStaff => 'Staff';
+
+  @override
+  String get roleOwnerBody => 'Everything, also the team';
+
+  @override
+  String get roleManagerBody => 'Changes the listing and answers customers';
+
+  @override
+  String get roleStaffBody => 'Answers customers only';
+
+  @override
+  String get listingPublic => 'Public';
+
+  @override
+  String get listingChecking => 'Being checked';
+
+  @override
+  String get listingCheckingBody =>
+      'Our team checks a new business before others can see it.';
+
+  @override
+  String get listingReturned => 'Needs a change';
+
+  @override
+  String listingReturnedBody(String reason) {
+    return 'Our team sent it back: $reason';
+  }
+
+  @override
+  String get listingFixAndSave =>
+      'Correct it and save. We will check it again.';
+
+  @override
+  String get listingDown => 'Taken down';
+
+  @override
+  String get changeWaiting =>
+      'Your last change is being checked. Until then people see the old version.';
+
+  @override
+  String get enquiries => 'Customer messages';
+
+  @override
+  String newCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new',
+      one: '1 new',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noEnquiriesTitle => 'No messages yet';
+
+  @override
+  String get noEnquiriesBody => 'Customers can write from your public page.';
+
+  @override
+  String get enquiryNew => 'New';
+
+  @override
+  String get enquiryAnswered => 'Answered';
+
+  @override
+  String get enquiryClosed => 'Closed';
+
+  @override
+  String get enquiriesAnswerNote =>
+      'You answer as the business. Customers do not see your name.';
+
+  @override
+  String get businessDetails => 'Details, services and hours';
+
+  @override
+  String get branches => 'Branches';
+
+  @override
+  String get team => 'Team';
+
+  @override
+  String get statistics => 'Visits and messages';
+
+  @override
+  String get qrCode => 'QR code';
+
+  @override
+  String get publicPage => 'Public page';
+
+  @override
+  String get badges => 'Verified badges';
+
+  @override
+  String get badgesBody => 'Show that we checked a registration or licence';
+
+  @override
+  String get fieldNameHi => 'Name in Hindi (optional)';
+
+  @override
+  String get businessKind => 'What the business does';
+
+  @override
+  String get addCategory => 'Choose a category';
+
+  @override
+  String get publicContact => 'Shown to everyone';
+
+  @override
+  String get businessPhone => 'Business phone (optional)';
+
+  @override
+  String get businessPhoneInvalid =>
+      'Enter the full number, with the area code for a landline.';
+
+  @override
+  String get businessEmail => 'Business email (optional)';
+
+  @override
+  String get website => 'Website (optional)';
+
+  @override
+  String get businessAbout => 'About the business';
+
+  @override
+  String get appointmentOnly => 'By appointment only';
+
+  @override
+  String get reviewedNote =>
+      'A change of name, category, phone, email or website is checked before people see it. The rest changes at once.';
+
+  @override
+  String get savedWaiting => 'Saved. We check the change before people see it.';
+
+  @override
+  String get businessPlace => 'Town, ward or village';
+
+  @override
+  String get addressLine => 'Shop number and street (optional)';
+
+  @override
+  String get mainBranch => 'Main branch';
+
+  @override
+  String get makeMain => 'Make this the main branch';
+
+  @override
+  String get addBranch => 'Add a branch';
+
+  @override
+  String get noBranches => 'No branch yet. Add one so people can find you.';
+
+  @override
+  String get removeBranchTitle => 'Remove this branch?';
+
+  @override
+  String get removeBranchBody =>
+      'Its address disappears from your public page.';
+
+  @override
+  String get inviteMember => 'Invite someone';
+
+  @override
+  String get inviteExplained =>
+      'They see the invitation when they sign in with this number. It ends after 14 days.';
+
+  @override
+  String get inviteSend => 'Send invitation';
+
+  @override
+  String get inviteSaved => 'Invitation saved. Tell them to open the app.';
+
+  @override
+  String get invited => 'Invited';
+
+  @override
+  String get itsYou => 'You';
+
+  @override
+  String get leaveTeam => 'Leave';
+
+  @override
+  String get leaveTeamTitle => 'Leave this business?';
+
+  @override
+  String removeMemberTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get removeMemberBody => 'Access ends at once.';
+
+  @override
+  String statsPeriod(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String get statsViews => 'Visits to your page';
+
+  @override
+  String get statsEnquiries => 'Messages from customers';
+
+  @override
+  String get fewerThanFive => 'Fewer than 5';
+
+  @override
+  String get statsNote =>
+      'We do not show who visited. Counts below 5 are not given exactly.';
+
+  @override
+  String get qrBody =>
+      'People who scan this open your public page. Take a screenshot to print it.';
+
+  @override
+  String qrLabel(String name) {
+    return 'QR code for $name';
+  }
+
+  @override
+  String get badgeAsk => 'Ask for a badge';
+
+  @override
+  String get badgeFor => 'For whom?';
+
+  @override
+  String get badgeNeedsSubject => 'Create a profile or a business first.';
+
+  @override
+  String get badgeKind => 'What should we check?';
+
+  @override
+  String get badgeRegistration => 'Business registration';
+
+  @override
+  String get badgeLicence => 'Licence or qualification';
+
+  @override
+  String get badgeScope =>
+      'What the badge says, such as \"Nursing registration\"';
+
+  @override
+  String get badgeIssuer => 'Who issued it';
+
+  @override
+  String get badgeReference => 'Its number';
+
+  @override
+  String get badgeNote => 'Anything else we need to know (optional)';
+
+  @override
+  String get badgePrivate =>
+      'Only the officer who checks it sees the number. We remove it 90 days after the decision.';
+
+  @override
+  String get badgeSend => 'Send for checking';
+
+  @override
+  String get badgeSent => 'Sent. We will tell you here.';
+
+  @override
+  String get badgeEmpty => 'You have not asked for a badge yet.';
+
+  @override
+  String badgeEnds(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String get badgeExpired => 'Expired';
+
+  @override
+  String get badgeRevoked => 'Taken back by our team';
 }
