@@ -276,7 +276,10 @@ class ActionTile extends StatelessWidget {
           ? null
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [if (subtitle != null) Text(subtitle!), if (isLarge) button],
+              children: [
+                if (subtitle != null) Text(subtitle!),
+                if (isLarge) button,
+              ],
             ),
       trailing: isLarge ? null : button,
     );

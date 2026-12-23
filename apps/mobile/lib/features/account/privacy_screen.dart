@@ -114,7 +114,11 @@ class _Consents extends ConsumerWidget {
           RowsCard(
             children: [
               for (final c in active)
-                ActionTile(title: _label(l, c), subtitle: l.givenOn(context.date(c.grantedAt)), action: l.withdraw, onAction: () => _withdraw(context, ref, c),
+                ActionTile(
+                  title: _label(l, c),
+                  subtitle: l.givenOn(context.date(c.grantedAt)),
+                  action: l.withdraw,
+                  onAction: () => _withdraw(context, ref, c),
                 ),
             ],
           ),
@@ -186,13 +190,17 @@ class _Blocked extends ConsumerWidget {
     return RowsCard(
       children: [
         for (final p in people)
-          ActionTile(leading: Initial(p.name, size: 36), title: p.name, action: l.unblock, onAction: () async {
-                await tryAction(
-                  context,
-                  () => ref.read(apiProvider).unblock(p.id),
-                );
-                ref.invalidate(blockedProvider);
-              },
+          ActionTile(
+            leading: Initial(p.name, size: 36),
+            title: p.name,
+            action: l.unblock,
+            onAction: () async {
+              await tryAction(
+                context,
+                () => ref.read(apiProvider).unblock(p.id),
+              );
+              ref.invalidate(blockedProvider);
+            },
           ),
       ],
     );
