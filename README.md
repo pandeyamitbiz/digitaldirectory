@@ -48,7 +48,7 @@ pnpm install && pnpm dev     # http://localhost:3200
 
 ### Accounts
 
-The app shows nothing about accounts until the server has an `SMS_PROVIDER` and a policy named `privacy-notice` is in force (portal, under Policies). `SMS_PROVIDER=dev` is for development: it sends nothing, and every sign-in code is `123456`. Production refuses it. **No real SMS provider is connected yet**, so leave `SMS_PROVIDER` empty in production. To connect one, add it in `apps/api/src/config.ts` and `src/account/sign-in-code.service.ts`.
+The app shows nothing about accounts until the server has an `SMS_PROVIDER` and a policy named `privacy-notice` is in force (portal, under Policies). `SMS_PROVIDER=dev` is for development: it sends nothing, and every sign-in code is `123456`. Production refuses it. **No real SMS provider is connected yet**, so leave `SMS_PROVIDER` unset in production. To connect one, add it in `apps/api/src/config.ts` and `src/account/sign-in-code.service.ts`.
 
 With the sample data loaded, sign in with any mobile number and search for "maths tutor" under People. The worker (`pnpm worker`) keeps people in search up to date, ends old requests and erases accounts seven days after someone asks for it.
 
