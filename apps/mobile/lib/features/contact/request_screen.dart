@@ -28,7 +28,9 @@ class RequestScreen extends ConsumerWidget {
     final profiles = ref.watch(profilesProvider);
     return Scaffold(
       appBar: AppBar(
-        title: Text(l.contactRequest),
+        title: Text(
+          request.value?.isEnquiry ?? false ? l.tabMessages : l.contactRequest,
+        ),
         actions: [
           if ((request.value, profiles.value) case (final r?, final mine?)
               when mine.any((p) => p.id == r.target.id))

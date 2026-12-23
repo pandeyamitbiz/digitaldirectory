@@ -1,8 +1,5 @@
 export type EntityType =
-  | 'ORGANIZATION'
-  | 'DEPARTMENT'
-  | 'DESIGNATION'
-  | 'HELPLINE';
+  'ORGANIZATION' | 'DEPARTMENT' | 'DESIGNATION' | 'HELPLINE';
 export type ImportDecision = 'APPLY' | 'REJECT';
 
 export interface Page<T> {

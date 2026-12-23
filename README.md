@@ -52,6 +52,8 @@ The app shows nothing about accounts until the server has an `SMS_PROVIDER` and 
 
 With the sample data loaded, sign in with any mobile number and search for "maths tutor" under People. The worker (`pnpm worker`) keeps people in search up to date, ends old requests and erases accounts seven days after someone asks for it.
 
+To try a business: open a sample business, choose "Is this your business?" and send a claim. Approve it in the portal under Business claims (role `verification_officer`). Then another number can write to it, and the owner finds the message under Your businesses. Changes to its name, category or contact details wait in the portal under Changes by owners. The worker also ends badges on their last day and removes old proofs.
+
 ### Administrators
 
 The first administrator is invited from the server's command line. After that, people are invited in the portal, under Administrators. Both give a setup code that works once, for 48 hours. Give it to the person directly. They set a password and an authenticator app at `/setup`.

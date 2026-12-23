@@ -119,11 +119,11 @@ class _FormState extends ConsumerState<_Form> {
       _categoryIds.isNotEmpty &&
       (_old != null || _place != null);
 
-  Json _values(String phone) => {
+  Json _values(String? phone) => {
     'name': _name.text.trim(),
     'nameHi': _nameHi.text.trim(),
     'categoryIds': _categoryIds,
-    'publicPhone': phone,
+    'publicPhone': ?phone,
     'publicEmail': _email.text.trim(),
     'website': _webAddress(),
     'summary': _about.text.trim(),
@@ -145,7 +145,9 @@ class _FormState extends ConsumerState<_Form> {
   Future<void> _save() async {
     final l = L10n.of(context);
     final typed = _phone.text.trim();
-    final phone = typed.isEmpty ? '' : businessPhone(typed);
+    // An imported number may have another form. It stays as long as nobody edits it.
+    final isSame = typed == (_old?.phone ?? '');
+    final phone = isSame || typed.isEmpty ? '' : businessPhone(typed);
     setState(() {
       _refused = null;
       _phoneError = phone == null ? l.businessPhoneInvalid : null;
@@ -158,9 +160,10 @@ class _FormState extends ConsumerState<_Form> {
     final OwnBusiness saved;
     try {
       final api = ref.read(apiProvider);
+      final values = _values(isSame ? null : phone);
       saved = _old == null
-          ? await api.addBusiness(_values(phone))
-          : await api.saveBusiness(_old.id, _values(phone));
+          ? await api.addBusiness(values)
+          : await api.saveBusiness(_old.id, values);
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() => _refused = e);

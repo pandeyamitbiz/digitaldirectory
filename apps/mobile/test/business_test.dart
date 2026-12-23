@@ -308,6 +308,7 @@ void main() {
       final saved =
           calls(server, 'PATCH', '/businesses/$_id').single.data as Json;
       expect(saved['name'], 'Asha Suits');
+      expect(saved, isNot(contains('publicPhone')));
       expect(saved['services'], [
         {'name': 'Hemming', 'priceMinPaise': 5000, 'isActive': false},
       ]);
