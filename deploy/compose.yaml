@@ -1,0 +1,87 @@
+# Everything except the database, on one server. See "Put it online" in README.md.
+name: digitaldirectory
+
+x-api: &api
+  image: digitaldirectory-api
+  build:
+    context: ..
+    dockerfile: deploy/api.Dockerfile
+  restart: unless-stopped
+  environment: &api-environment
+    NODE_ENV: production
+    DATABASE_URL: ${DATABASE_URL:?}
+    CURSOR_SECRET: ${CURSOR_SECRET:?}
+    CHANNEL_HASH_KEY: ${CHANNEL_HASH_KEY:?}
+    OFFLINE_SIGNING_KEY: ${OFFLINE_SIGNING_KEY:?}
+    FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY:?}
+    WEB_CLIENT_KEY: ${WEB_CLIENT_KEY:?}
+    GRIEVANCE_CONTACT: ${GRIEVANCE_CONTACT:?}
+    TRUST_PROXY_HOPS: 1
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+  logging: &logging
+    driver: json-file
+    options: { max-size: 10m, max-file: '5' }
+
+services:
+  migrate:
+    <<: *api
+    command: node_modules/.bin/prisma migrate deploy
+    restart: 'no'
+    depends_on: {}
+
+  api:
+    <<: *api
+    healthcheck:
+      test: wget -qO- http://127.0.0.1:3000/health
+      interval: 30s
+      start_period: 30s
+      start_interval: 2s
+
+  worker:
+    <<: *api
+    command: node dist/worker/main.js
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/next.Dockerfile
+      args: { APP: web }
+    restart: unless-stopped
+    environment:
+      API_BASE_URL: http://api:3000/api/v1
+      SITE_URL: https://${SITE_DOMAIN:?}
+      WEB_CLIENT_KEY: ${WEB_CLIENT_KEY:?}
+      TRUST_PROXY_HOPS: 1
+    depends_on:
+      api: { condition: service_healthy }
+    logging: *logging
+
+  admin:
+    build:
+      context: ..
+      dockerfile: deploy/next.Dockerfile
+      args: { APP: admin }
+    restart: unless-stopped
+    environment:
+      API_BASE_URL: http://api:3000/api/v1
+    depends_on:
+      api: { condition: service_healthy }
+    logging: *logging
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ['80:80', '443:443', '443:443/udp']
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?}
+      API_DOMAIN: ${API_DOMAIN:?}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN:?}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    logging: *logging
+
+volumes:
+  certificates:

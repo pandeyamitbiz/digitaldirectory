@@ -93,6 +93,37 @@ cd ../mobile && flutter analyze && flutter test
 6. For the website, set `SITE_URL`, `API_BASE_URL`, `TRUST_PROXY_HOPS`, and the same new `WEB_CLIENT_KEY` on the website and the API. Without the key, all visitors share one rate limit.
 7. Serve the admin portal over HTTPS only, with `API_BASE_URL` pointing at the API.
 
+## Put it online
+
+`deploy/` builds two images, which run on any host that takes a Dockerfile: `api.Dockerfile` for the API and the worker, and `next.Dockerfile` for the website (`APP=web`) and the admin portal (`APP=admin`). Build both from the repository's top folder. Choose a server region near the database.
+
+**On one server** with Docker, `deploy/compose.yaml` runs all four behind Caddy, which gets the HTTPS certificates:
+
+```bash
+./deploy/new-secrets.sh          # writes deploy/.env and prints the app's public key
+nano deploy/.env                 # names, DATABASE_URL, GRIEVANCE_CONTACT
+docker compose -f deploy/compose.yaml up -d --build
+docker compose -f deploy/compose.yaml exec api node dist/cli/seed.js
+docker compose -f deploy/compose.yaml exec api node dist/cli/admin.js invite person@example.in "Full Name" super_admin
+```
+
+Run the third line again for every update. It applies database changes first, and stops if they fail.
+
+**On a managed host**, make four services from the same repository, with the settings of `deploy/compose.yaml`:
+
+| Service | Dockerfile | Command | Public |
+|---|---|---|---|
+| API | `deploy/api.Dockerfile` | default; before each release `node_modules/.bin/prisma migrate deploy`; health check `/health` | yes |
+| Worker | `deploy/api.Dockerfile` | `node dist/worker/main.js` | no |
+| Website | `deploy/next.Dockerfile`, `APP=web` | default, port 8080 | yes |
+| Admin portal | `deploy/next.Dockerfile`, `APP=admin` | default, port 8080 | yes |
+
+Before opening it to the public:
+
+- **Check `TRUST_PROXY_HOPS`.** Send 70 calls in a minute to `/api/v1/businesses`, each with a different made-up `X-Forwarded-For`. The last ones must answer 429. If they do not, lower the number. Then check from two networks that they are counted apart. If they are not, raise it.
+- **Keep the database awake.** The worker asks it for work every two seconds, so it never pauses. A database plan with limited hours per month will stop.
+- **Keep a copy of the keys** from `deploy/.env` in a password manager.
+
 ## Change the pilot district or application ID
 
 - **District:** edit `data/official/locations.json` and run the seed. The app reads the live districts from the server.

@@ -1,0 +1,15 @@
+# Gets and renews HTTPS certificates by itself once the names point at this server.
+{$SITE_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:8080
+}
+
+{$API_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy api:3000
+}
+
+{$ADMIN_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy admin:8080
+}

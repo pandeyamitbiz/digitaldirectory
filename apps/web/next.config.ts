@@ -16,6 +16,8 @@ const policy = [
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // Only the container image needs the self-contained server.
+  output: process.env.STANDALONE ? 'standalone' : undefined,
   // The language is the first part of the address, so there is no root layout for a plain 404.
   experimental: { globalNotFound: true },
   headers: async () => [

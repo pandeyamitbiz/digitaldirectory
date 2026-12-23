@@ -16,6 +16,8 @@ const policy = [
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // Only the container image needs the self-contained server.
+  output: process.env.STANDALONE ? 'standalone' : undefined,
   // Import files are up to 15 MB.
   experimental: { serverActions: { bodySizeLimit: '16mb' } },
   headers: async () => [
