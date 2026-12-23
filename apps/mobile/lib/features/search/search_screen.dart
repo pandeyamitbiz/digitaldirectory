@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/account_providers.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
+import '../../core/session.dart';
 import '../../core/suggestions.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/category_icons.dart';
@@ -17,7 +19,8 @@ import '../../widgets/place_bar.dart';
 enum _Scope {
   all('/directory/search'),
   businesses('/businesses'),
-  offices('/authorities');
+  offices('/authorities'),
+  people('/professionals');
 
   const _Scope(this.path);
 
@@ -165,6 +168,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     void again() => _searched == null || _isTyping ? null : _search();
     ref.listen(placeProvider, (_, _) => again());
     ref.listen(languageProvider, (_, _) => again());
+    ref.listen(signedInProvider, (_, _) => again());
     return Scaffold(
       appBar: AppBar(title: Text(l.navSearch)),
       body: CustomScrollView(
@@ -232,15 +236,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   },
                 ),
               for (final scope in _Scope.values)
-                ChoiceChip(
-                  label: Text(switch (scope) {
-                    _Scope.all => l.filterAll,
-                    _Scope.businesses => l.filterBusinesses,
-                    _Scope.offices => l.filterOffices,
-                  }),
-                  selected: _scope == scope,
-                  onSelected: (_) => _filter(() => _scope = scope),
-                ),
+                if (scope != _Scope.people || ref.watch(hasAccountsProvider))
+                  ChoiceChip(
+                    label: Text(switch (scope) {
+                      _Scope.all => l.filterAll,
+                      _Scope.businesses => l.filterBusinesses,
+                      _Scope.offices => l.filterOffices,
+                      _Scope.people => l.filterPeople,
+                    }),
+                    selected: _scope == scope,
+                    onSelected: (_) => _filter(() => _scope = scope),
+                  ),
               const SizedBox(height: 28, child: VerticalDivider(width: 1)),
               FilterChip(
                 label: Text(l.filterVerified),

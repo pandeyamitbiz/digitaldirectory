@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
+import { eraseAccount } from '../account/erase.js';
 import { CursorService } from '../common/cursor.js';
-import { notFound, Problem } from '../common/problem.js';
+import { notFound } from '../common/problem.js';
 import { uuid } from '../common/validation.js';
 import { compact } from '../discovery/entity-view.js';
 import type { Prisma } from '../generated/prisma/client.js';
@@ -13,7 +14,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type { AdminContext } from './admin-context.js';
 import { badField } from './admin-listing.service.js';
 import { audit } from './audit.js';
-import { OPEN_CASE, OPEN_PRIVACY } from './case-state.js';
+import { OPEN_PRIVACY } from './case-state.js';
 import { wrongState } from './moderation.service.js';
 import { type Paging, pageOf } from './paging.js';
 import { historyOf } from './review.js';
@@ -21,7 +22,7 @@ import { historyOf } from './review.js';
 type Db = Prisma.TransactionClient;
 
 /** docs: 02-admin-crm.md. The law allows 90 days for a grievance. */
-const DUE_MS = 30 * 24 * 60 * 60 * 1000;
+export const PRIVACY_DUE_MS = 30 * 24 * 60 * 60 * 1000;
 
 export const privacyInput = z.strictObject({
   type: z.enum(PrivacyRequestType),
@@ -79,7 +80,7 @@ export class PrivacyService {
       )
         throw badField('userId', 'Unknown account');
       const { id } = await db.privacyRequest.create({
-        data: { ...input, dueAt: new Date(Date.now() + DUE_MS) },
+        data: { ...input, dueAt: new Date(Date.now() + PRIVACY_DUE_MS) },
       });
       await audit(db, admin, 'privacy.opened', {
         objectType: 'privacy_request',
@@ -126,7 +127,11 @@ export class PrivacyService {
             if (row.status !== 'IN_PROGRESS')
               throw wrongState('Confirm the identity first');
             if (row.type === 'ERASURE' && row.userId)
-              await eraseAccount(db, admin, row.userId, id);
+              await eraseAccount(db, row.userId, {
+                actorType: 'ADMIN',
+                actorId: admin.id,
+                requestId: admin.requestId,
+              });
             await set({
               status: 'COMPLETED',
               resolution: reason,
@@ -156,75 +161,6 @@ export class PrivacyService {
     if (!row) throw notFound();
     return row;
   }
-}
-
-/**
- * Removes what identifies a person and cannot be undone. The empty account row
- * stays, because payments and cases point to it. Messages named in a report stay
- * with that report.
- */
-async function eraseAccount(
-  db: Db,
-  admin: AdminContext,
-  userId: string,
-  requestId: string,
-) {
-  await db.$queryRaw`SELECT 1 FROM users WHERE id = ${userId}::uuid FOR UPDATE`;
-  const openCases = await db.moderationCase.count({
-    where: {
-      status: OPEN_CASE,
-      OR: [
-        { subjectUserId: userId },
-        { subjectEntity: { profile: { userId } } },
-      ],
-    },
-  });
-  if (openCases)
-    throw new Problem(
-      409,
-      'OPEN_CASE',
-      'An abuse case about this account is open. Close it first',
-    );
-  await db.userSession.deleteMany({ where: { userId } });
-  await db.userCredential.deleteMany({ where: { userId } });
-  await db.notification.deleteMany({ where: { userId } });
-  await db.riskSignal.deleteMany({ where: { userId } });
-  await db.contactGroup.deleteMany({ where: { ownerId: userId } });
-  await db.contactPermission.deleteMany({
-    where: { OR: [{ grantorId: userId }, { granteeId: userId }] },
-  });
-  await db.message.deleteMany({
-    where: { senderId: userId, abuseReports: { none: {} } },
-  });
-  await db.contactRequest.updateMany({
-    where: { requesterId: userId },
-    data: { message: null },
-  });
-  await db.verificationRecord.deleteMany({ where: { userId } });
-  // Takes the profile, its fields and its contact channels along.
-  await db.directoryEntity.deleteMany({ where: { profile: { userId } } });
-  const now = new Date();
-  await db.consentRecord.updateMany({
-    where: { userId, status: 'GRANTED' },
-    data: { status: 'WITHDRAWN', withdrawnAt: now },
-  });
-  await db.user.update({
-    where: { id: userId },
-    data: {
-      phoneCiphertext: null,
-      phoneHash: null,
-      emailCiphertext: null,
-      emailHash: null,
-      homeLocationId: null,
-      status: 'DELETED',
-      deletedAt: now,
-    },
-  });
-  await audit(db, admin, 'user.erased', {
-    objectType: 'user',
-    objectId: userId,
-    metadata: { requestId },
-  });
 }
 
 const view = (r: Row) =>

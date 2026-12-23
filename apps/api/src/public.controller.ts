@@ -9,10 +9,19 @@ import {
   Post,
   Query,
   Res,
+  UseGuards,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { z } from 'zod';
+import { ConsentService, NOTICE } from './account/consent.service.js';
+import type { UserContext } from './account/user-context.js';
+import {
+  CurrentUser,
+  OptionalUserGuard,
+  UserGuard,
+  Viewer,
+} from './account/user.guard.js';
 import { type Locale, ReqLocale } from './common/locale.js';
 import {
   paging,
@@ -39,6 +48,7 @@ import { SearchService } from './search/search.service.js';
 const listQuery = z.object({
   q: queryText.optional(),
   categoryId: uuid.optional(),
+  skillId: uuid.optional(),
   locationId: uuid.optional(),
   verifiedOnly: queryBoolean.optional(),
   openNow: queryBoolean.optional(),
@@ -71,7 +81,7 @@ type ListQuery = z.infer<typeof listQuery>;
 const SEARCH_LIMIT = { default: { limit: 60, ttl: 60_000 } };
 const CHECK_LIMIT = { default: { limit: 15, ttl: 60_000 } };
 
-/** Every route here is open to guests. */
+/** Reading the directory. Guests may use every route except the search for professionals. */
 @Controller()
 export class PublicController {
   constructor(
@@ -80,20 +90,24 @@ export class PublicController {
     private readonly responsibilities: ResponsibilityService,
     private readonly emergencies: EmergencyService,
     private readonly officialChannels: OfficialChannelService,
+    private readonly consents: ConsentService,
     private readonly prisma: PrismaService,
     @Inject(CONFIG) private readonly config: AppEnv,
   ) {}
 
   @Get('directory/search')
+  @UseGuards(OptionalUserGuard)
   @Throttle(SEARCH_LIMIT)
   search(
     @Query(new ZodPipe(searchQuery))
     { type, ...query }: z.infer<typeof searchQuery>,
     @ReqLocale() locale: Locale,
+    @Viewer() viewer: UserContext | undefined,
   ) {
     return this.searches.search(
       { ...query, types: type ? [type] : undefined },
       locale,
+      viewer,
     );
   }
 
@@ -107,8 +121,36 @@ export class PublicController {
   }
 
   @Get('directory/entities/:id')
-  entity(@Param('id', uuidPipe) id: string, @ReqLocale() locale: Locale) {
-    return this.directory.entity(id, locale);
+  @UseGuards(OptionalUserGuard)
+  entity(
+    @Param('id', uuidPipe) id: string,
+    @ReqLocale() locale: Locale,
+    @Viewer() viewer: UserContext | undefined,
+  ) {
+    return this.directory.entity(id, locale, viewer);
+  }
+
+  @Get('professionals')
+  @UseGuards(UserGuard)
+  @Throttle(SEARCH_LIMIT)
+  professionals(
+    @Query(new ZodPipe(listQuery)) query: ListQuery,
+    @ReqLocale() locale: Locale,
+    @CurrentUser() viewer: UserContext,
+  ) {
+    return this.searches.search(
+      { ...query, types: ['PROFILE'], professional: true },
+      locale,
+      viewer,
+    );
+  }
+
+  @Get('skills')
+  async skills(
+    @Query(new ZodPipe(z.object({ q: queryText.optional() })))
+    { q }: { q?: string },
+  ) {
+    return { items: await this.directory.skills(q) };
   }
 
   @Get('directory/public-pages')
@@ -208,7 +250,7 @@ export class PublicController {
 
   @Get('app-config')
   async appConfig() {
-    const [districts, sampleSources] = await Promise.all([
+    const [districts, sampleSources, notice] = await Promise.all([
       this.prisma.location.findMany({
         where: { type: 'DISTRICT', isEnabled: true },
         orderBy: { name: 'asc' },
@@ -216,12 +258,17 @@ export class PublicController {
       this.prisma.dataSource.count({
         where: { kind: 'SAMPLE', isActive: true },
       }),
+      this.consents.policy(NOTICE, 'en'),
     ]);
     return {
       minimumVersion: this.config.MINIMUM_APP_VERSION,
       enabledDistricts: districts.map(locationRef),
       // The app shows a warning on every screen while sample listings are loaded.
-      features: { accounts: false, sampleData: sampleSources > 0 },
+      features: {
+        // Nobody can join before there is a notice to read and a way to send codes.
+        accounts: this.config.SMS_PROVIDER !== 'none' && notice !== null,
+        sampleData: sampleSources > 0,
+      },
       grievanceContact: this.config.GRIEVANCE_CONTACT,
     };
   }

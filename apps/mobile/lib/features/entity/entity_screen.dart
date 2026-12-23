@@ -1,15 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
+import '../../core/account_models.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/layout.dart';
 import '../../widgets/listing.dart';
 import '../../widgets/messages.dart';
+import '../../widgets/people.dart';
+import '../../widgets/report.dart';
 
 /// Details of a business, a department, an official post or a helpline.
 class EntityScreen extends ConsumerWidget {
@@ -19,19 +21,31 @@ class EntityScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(),
+    appBar: AppBar(
+      actions: [
+        if (ref.watch(entityProvider(id)).value?.summary case final summary?)
+          SafetyMenu(
+            subject: (kind: 'entityId', id: id),
+            profileId: summary.type == 'PROFILE' ? id : null,
+            onBlocked: () => context.pop(),
+          ),
+      ],
+    ),
     body: AsyncView(
       ref.watch(entityProvider(id)),
       onRetry: () => ref.invalidate(entityProvider(id)),
-      builder: (entity) => _Details(entity),
+      builder: (entity) => EntityDetails(entity),
     ),
   );
 }
 
-class _Details extends StatelessWidget {
-  const _Details(this.entity);
+class EntityDetails extends StatelessWidget {
+  const EntityDetails(this.entity, {super.key, this.isPreview = false});
 
   final EntityDetail entity;
+
+  /// Shown to the owner, so without a button to ask themselves.
+  final bool isPreview;
 
   @override
   Widget build(BuildContext context) {
@@ -45,13 +59,17 @@ class _Details extends StatelessWidget {
         .firstOrNull;
     final theme = Theme.of(context).textTheme;
     final details = [
-      for (final c in entity.categories) context.local(c.name),
+      if (entity.facts case final facts?)
+        ?facts.profession
+      else
+        for (final c in entity.categories) context.local(c.name),
       if (summary.place case final place?) context.local(place.name),
     ].join(' · ');
     final page = ListView(
       padding: EdgeInsets.zero,
       children: [
         HeaderBlock(
+          top: isPreview ? 16 : 4,
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,6 +111,10 @@ class _Details extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               StatusChips(summary),
+              if (entity.facts?.headline case final headline?) ...[
+                const SizedBox(height: 12),
+                Text(headline, style: theme.titleMedium),
+              ],
               if (summary.summary case final text?) ...[
                 const SizedBox(height: 12),
                 Text(text, style: theme.bodyLarge),
@@ -105,7 +127,10 @@ class _Details extends StatelessWidget {
                 SectionTitle(l.contact),
                 ChannelRows(entity.channels, name: name),
               ],
-              FreshnessCard(summary.freshness),
+              if (entity.facts case final facts?)
+                _Facts(facts)
+              else
+                FreshnessCard(summary.freshness),
               if (entity.procedure case final procedure?) ...[
                 SectionTitle(l.howToComplain),
                 Text(context.local(procedure), style: theme.bodyLarge),
@@ -133,13 +158,13 @@ class _Details extends StatelessWidget {
                     for (final service in entity.services)
                       _TwoSides(
                         context.local(service.name),
-                        _price(l, service) ?? '',
+                        priceText(l, service.minPaise, service.maxPaise) ?? '',
                       ),
                   ],
                 ),
               ],
               if (entity.hours.isNotEmpty) ...[
-                SectionTitle(l.hours),
+                SectionTitle(entity.facts == null ? l.hours : l.workingHours),
                 _HoursCard(entity.hours),
               ],
               if (entity.addresses.isNotEmpty) ...[
@@ -177,21 +202,74 @@ class _Details extends StatelessWidget {
       children: [
         Expanded(child: page),
         CallBar(entity.channels, name: name),
+        if (entity.canAsk && !isPreview)
+          BottomBar(
+            child: FilledButton.icon(
+              onPressed: () => context.push('/listing/${summary.id}/ask'),
+              icon: const Icon(Icons.waving_hand_outlined),
+              label: Text(l.askToContact),
+            ),
+          ),
       ],
     );
   }
+}
 
-  String? _price(L10n l, ServiceItem service) {
-    String rupees(int paise) => NumberFormat.currency(
-      locale: 'en_IN',
-      symbol: '₹',
-      decimalDigits: paise % 100 == 0 ? 0 : 2,
-    ).format(paise / 100);
-    return switch ((service.minPaise, service.maxPaise)) {
-      (final min?, final max?) => l.priceRange(rupees(min), rupees(max)),
-      (final min?, null) => l.priceFrom(rupees(min)),
-      _ => null,
-    };
+/// What a person says about their work. Only the parts this reader may see arrive.
+class _Facts extends StatelessWidget {
+  const _Facts(this.facts);
+
+  final ProfileFacts facts;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L10n.of(context);
+    final price = priceText(l, facts.priceMinPaise, facts.priceMaxPaise);
+    final rows = [
+      if (facts.experienceYears case final years?)
+        (l.fieldExperience, l.years(years)),
+      if (facts.qualifications.isNotEmpty)
+        (l.fieldQualifications, facts.qualifications.join(', ')),
+      if (facts.languages.isNotEmpty)
+        (
+          l.fieldLanguages,
+          facts.languages.map((c) => languageLabel(l, c)).join(', '),
+        ),
+      if (facts.serviceMode case final mode?)
+        (l.whereWorks, modeLabel(l, mode)),
+      if (facts.areas.isNotEmpty)
+        (
+          l.serviceAreas,
+          facts.areas.map((a) => context.local(a.name)).join(', '),
+        ),
+      if (price != null) (l.fieldPrices, [price, ?facts.priceUnit].join(' / ')),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (facts.skills.isNotEmpty) ...[
+          SectionTitle(l.fieldSkills),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final s in facts.skills)
+                Chip(label: Text(context.local(s.name))),
+            ],
+          ),
+        ],
+        if (rows.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          RowsCard(
+            children: [
+              for (final (name, value) in rows) _TwoSides(name, value),
+            ],
+          ),
+        ],
+        const SizedBox(height: 12),
+        Text(l.saidByPerson, style: Theme.of(context).textTheme.bodySmall),
+      ],
+    );
   }
 }
 
@@ -242,9 +320,7 @@ class _HoursCard extends StatelessWidget {
         for (final h in week)
           _TwoSides(
             [
-              DateFormat.EEEE(context.language)
-                  .dateSymbols
-                  .STANDALONEWEEKDAYS[h.dayOfWeek!],
+              dayName(context, h.dayOfWeek!),
               if (h.dayOfWeek == today) l.today,
             ].join(' · '),
             _time(context, l, h),
@@ -260,12 +336,9 @@ class _HoursCard extends StatelessWidget {
     if (hours.isClosed) return l.closed;
     final opens = hours.opens!, closes = hours.closes!;
     if (opens == 0 && closes == 1440) return l.allDay;
-    // The app's font has no narrow space, which intl puts before AM and PM.
-    String time(int minute) =>
-        DateFormat.jm(context.language)
-            .format(DateTime(2000, 1, 1, 0, minute % 1440))
-            .replaceAll('\u202f', ' ');
-    final end = closes > 1440 ? l.closesNextDay(time(closes)) : time(closes);
-    return '${time(opens)} – $end';
+    final end = closes > 1440
+        ? l.closesNextDay(clockText(context, closes))
+        : clockText(context, closes);
+    return '${clockText(context, opens)} – $end';
   }
 }

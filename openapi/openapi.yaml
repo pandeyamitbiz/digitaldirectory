@@ -48,6 +48,8 @@ paths:
                 $ref: '#/components/schemas/OtpChallenge'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '429':
           $ref: '#/components/responses/TooManyRequests'
   /auth/otp/verify:
@@ -74,6 +76,8 @@ paths:
                 $ref: '#/components/schemas/TokenPair'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '429':
           $ref: '#/components/responses/TooManyRequests'
   /auth/oauth:
@@ -126,6 +130,8 @@ paths:
                 $ref: '#/components/schemas/TokenPair'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '429':
           $ref: '#/components/responses/TooManyRequests'
   /auth/logout:
@@ -444,6 +450,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
         '429':
@@ -454,11 +462,15 @@ paths:
       - Profiles and privacy settings
       summary: See profile as others see it
       operationId: getProfilesMePreview
-      description: 'Any signed-in account. Query: as = REGISTERED or CONNECTION.'
+      description: 'Any signed-in account. Query: type (default PERSONAL) and as = REGISTERED or CONNECTION.'
       x-phase: P0
       security:
       - userAuth: []
       parameters:
+      - name: type
+        in: query
+        schema:
+          $ref: '#/components/schemas/ProfileType'
       - name: as
         in: query
         schema:
@@ -477,6 +489,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/TooManyRequests'
   /profiles/me/contact-methods:
@@ -629,6 +643,8 @@ paths:
                 $ref: '#/components/schemas/SearchResult'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '429':
           $ref: '#/components/responses/TooManyRequests'
   /directory/search/{searchId}/feedback:
@@ -692,6 +708,8 @@ paths:
                 $ref: '#/components/schemas/EntityDetail'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
         '429':
@@ -2545,6 +2563,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
         '429':
@@ -7962,6 +7982,10 @@ components:
           type: array
           items:
             type: string
+            enum:
+            - CONSENT_HISTORY
+            - SECURITY_LOG
+            - REPORTED_MESSAGES
     LocationRef:
       type: object
       required:
@@ -8244,6 +8268,11 @@ components:
           items:
             type: string
             format: uri
+        serviceAreas:
+          type: array
+          description: Ward or larger. Shown with LOCATION.
+          items:
+            $ref: '#/components/schemas/LocationRef'
         photoUrl:
           type: string
           format: uri
@@ -8596,6 +8625,18 @@ components:
           type: string
         isDiscoverable:
           type: boolean
+        about:
+          type: string
+        location:
+          $ref: '#/components/schemas/LocationRef'
+        services:
+          type: array
+          items:
+            $ref: '#/components/schemas/Service'
+        hours:
+          type: array
+          items:
+            $ref: '#/components/schemas/Hours'
         details:
           $ref: '#/components/schemas/PublicProfile'
         fieldVisibility:
@@ -8620,6 +8661,8 @@ components:
           type: integer
     ProfileUpdate:
       type: object
+      description: A field left out stays as it is. An empty text or null clears it. Links and photos wait for the link
+        check and file storage.
       properties:
         displayName:
           type: string
@@ -8639,13 +8682,13 @@ components:
           items:
             type: string
         experienceYears:
-          type: integer
+          type: [integer, 'null']
         languages:
           type: array
           items:
             type: string
         locationId:
-          type: string
+          type: [string, 'null']
           format: uuid
         serviceAreaIds:
           type: array
@@ -8653,21 +8696,15 @@ components:
             type: string
             format: uuid
         serviceMode:
-          $ref: '#/components/schemas/ServiceMode'
+          oneOf:
+          - $ref: '#/components/schemas/ServiceMode'
+          - type: 'null'
         priceMinPaise:
-          type: integer
+          type: [integer, 'null']
         priceMaxPaise:
-          type: integer
+          type: [integer, 'null']
         priceUnit:
           type: string
-        portfolioUrls:
-          type: array
-          items:
-            type: string
-            format: uri
-        photoAssetId:
-          type: string
-          format: uuid
         services:
           type: array
           items:
@@ -9130,12 +9167,15 @@ components:
       type: object
       required:
       - purpose
-      - scope
       - policyVersion
       - locale
       properties:
         purpose:
-          $ref: '#/components/schemas/ConsentPurpose'
+          type: string
+          description: The other purposes are recorded by the action they allow, such as showing a field.
+          enum:
+          - COMMERCIAL_CONTACT
+          - MARKETING
         scope:
           type: object
           additionalProperties: true

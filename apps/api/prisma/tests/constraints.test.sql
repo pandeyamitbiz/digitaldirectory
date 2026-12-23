@@ -23,6 +23,7 @@ select must_pass('typo match',$$do $x$ begin if not (similarity('refrigerator','
 insert into policy_documents(id,key,version,locale,body,effective_at) values(u(30),'privacy','1','en','x',now());
 insert into consent_records(id,user_id,purpose,scope,policy_id,source) values(u(31),u(1),'FIELD_VISIBILITY','{}',u(30),'app');
 select must_fail('visible field without consent',$$insert into profile_fields(profile_id,field_key,visibility,updated_at) values(u(10),'SKILLS','DISCOVERABLE',now())$$);
+select must_fail('person listed without choosing it',$$update directory_entities set status='PUBLISHED',is_discoverable=false where id=u(10)$$);
 select must_pass('visible field with consent',$$insert into profile_fields(profile_id,field_key,visibility,consent_record_id,updated_at) values(u(10),'SKILLS','DISCOVERABLE',u(31),now())$$);
 select must_fail('withdrawal without time',$$update consent_records set status='WITHDRAWN' where id=u(31)$$);
 select must_pass('first request',$$insert into contact_requests(id,requester_id,recipient_user_id,target_entity_id,purpose,expires_at,updated_at) values(u(40),u(2),u(1),u(10),'MENTORSHIP',now(),now())$$);

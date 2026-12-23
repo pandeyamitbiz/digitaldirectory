@@ -380,4 +380,944 @@ class L10nHi extends L10n {
 
   @override
   String get responsibleOffice => 'ज़िम्मेदार कार्यालय';
+
+  @override
+  String get aboutYou => 'आपके बारे में';
+
+  @override
+  String get accept => 'स्वीकार करें';
+
+  @override
+  String get account => 'आपका खाता';
+
+  @override
+  String get addArea => 'इलाका जोड़ें';
+
+  @override
+  String get addContactDetail => 'नंबर या ईमेल जोड़ें';
+
+  @override
+  String get addService => 'सेवा जोड़ें';
+
+  @override
+  String get addSkill => 'हुनर जोड़ें';
+
+  @override
+  String get agreeAndSave => 'सहमत हूँ, सहेजें';
+
+  @override
+  String get allowMessages => 'ऐप में संदेश की अनुमति दें';
+
+  @override
+  String get allowMessagesBody => 'नंबर दिए बिना आप एक-दूसरे को लिख सकते हैं।';
+
+  @override
+  String get alsoBlock => 'इस व्यक्ति को ब्लॉक भी करें';
+
+  @override
+  String answerBy(String date) {
+    return 'जवाब की आख़िरी तारीख $date';
+  }
+
+  @override
+  String askExplained(String name) {
+    return 'उन्हें \"$name\" नाम और आपका संदेश दिखेगा। आपका नंबर नहीं दिखेगा।';
+  }
+
+  @override
+  String askTitle(String name) {
+    return '$name से संपर्क की अनुमति माँगें';
+  }
+
+  @override
+  String get askToContact => 'संपर्क की अनुमति माँगें';
+
+  @override
+  String get audienceContacts => 'मेरे संपर्क';
+
+  @override
+  String get audienceEveryone => 'साइन इन किया कोई भी';
+
+  @override
+  String get audienceOnlyMe => 'सिर्फ़ मैं';
+
+  @override
+  String get block => 'ब्लॉक करें';
+
+  @override
+  String get blockBody =>
+      'आप एक-दूसरे को नहीं देखेंगे और साझा की गई जानकारी बंद हो जाएगी। उन्हें बताया नहीं जाएगा।';
+
+  @override
+  String get blockTitle => 'इस व्यक्ति को ब्लॉक करें?';
+
+  @override
+  String get blockedDone => 'ब्लॉक किया गया';
+
+  @override
+  String get blockedTitle => 'ब्लॉक किए गए लोग';
+
+  @override
+  String get browser => 'ब्राउज़र';
+
+  @override
+  String get cancel => 'रद्द करें';
+
+  @override
+  String get changeNumber => 'नंबर बदलें';
+
+  @override
+  String get codeLabel => '6 अंकों का कोड';
+
+  @override
+  String get codeSecret =>
+      'यह कोड किसी को न बताएँ। हमारी टीम इसे कभी नहीं माँगेगी।';
+
+  @override
+  String codeSent(String phone) {
+    return '$phone पर कोड भेजा गया है। यह 5 मिनट तक चलेगा।';
+  }
+
+  @override
+  String consentField(String field) {
+    return '$field दूसरों को दिखता है';
+  }
+
+  @override
+  String get consentFindable => 'लोग आपकी प्रोफ़ाइल खोज सकते हैं';
+
+  @override
+  String get consentLine =>
+      'सहेजने पर आप सहमत होते हैं कि खोले गए हिस्से आपके चुने हुए लोगों को दिखें। आप यह सहमति कभी भी वापस ले सकते हैं।';
+
+  @override
+  String get consentOther => 'दूसरी सहमति';
+
+  @override
+  String get consentSharing => 'किसी के साथ संपर्क जानकारी साझा है';
+
+  @override
+  String get consentsBody => 'वापस लेने पर तुरंत असर होता है।';
+
+  @override
+  String get consentsTitle => 'आपकी सहमतियाँ';
+
+  @override
+  String get contactAndRequests => 'संपर्क';
+
+  @override
+  String get contactDetailsPrivate =>
+      'ये आपकी प्रोफ़ाइल में किसी को नहीं दिखते। हर अनुरोध स्वीकार करते समय आप चुनते हैं कि क्या साझा करना है।';
+
+  @override
+  String get contactNeverShown =>
+      'आपका फ़ोन नंबर और ईमेल कभी प्रोफ़ाइल में नहीं दिखते।';
+
+  @override
+  String get contactRequest => 'संपर्क अनुरोध';
+
+  @override
+  String contactSince(String date) {
+    return '$date से संपर्क में';
+  }
+
+  @override
+  String get conversationClosed => 'यह बातचीत बंद हो चुकी है।';
+
+  @override
+  String get createProfile => 'प्रोफ़ाइल बनाएँ';
+
+  @override
+  String get dataAccess => 'मेरे डेटा की कॉपी';
+
+  @override
+  String get dataAnswered => 'जवाब दिया गया';
+
+  @override
+  String get dataAsk => 'डेटा अनुरोध करें';
+
+  @override
+  String get dataBody =>
+      'अपने डेटा की कॉपी या सुधार माँगें, या शिकायत करें। हमारी टीम का कोई व्यक्ति जवाब देगा।';
+
+  @override
+  String get dataCorrection => 'कुछ सुधारें';
+
+  @override
+  String get dataDetails => 'विवरण (ज़रूरी नहीं)';
+
+  @override
+  String get dataErasure => 'मेरा डेटा मिटाएँ';
+
+  @override
+  String get dataGrievance => 'शिकायत';
+
+  @override
+  String get dataNomination => 'मेरी ओर से किसी को नामित करें';
+
+  @override
+  String get dataTitle => 'आपका डेटा';
+
+  @override
+  String get deleteAccount => 'खाता हटाएँ';
+
+  @override
+  String get deleteConfirm => 'कोड से पुष्टि करें';
+
+  @override
+  String get deleteDone => 'आपका खाता छिपा दिया गया है';
+
+  @override
+  String deleteDoneBody(String date) {
+    return 'यह $date को मिटा दिया जाएगा। इसे रखने के लिए उससे पहले साइन इन करें।';
+  }
+
+  @override
+  String get deleteKept =>
+      'कानून के अनुसार हम आपकी सहमतियों, सुरक्षा लॉग और रिपोर्ट किए गए संदेशों का रिकॉर्ड रखते हैं।';
+
+  @override
+  String get deleteLater =>
+      '7 दिन बाद आपकी प्रोफ़ाइल, संपर्क और संदेश मिटा दिए जाते हैं। खाता रखने के लिए उससे पहले साइन इन करें।';
+
+  @override
+  String get deleteNow =>
+      'आपकी प्रोफ़ाइल तुरंत हट जाएगी और साझा की गई हर जानकारी बंद हो जाएगी।';
+
+  @override
+  String get devices => 'साइन इन किए हुए डिवाइस';
+
+  @override
+  String get devicesBody =>
+      'जो डिवाइस आपका नहीं है या जिसे आप इस्तेमाल नहीं करते, उससे साइन आउट करें।';
+
+  @override
+  String get edit => 'बदलें';
+
+  @override
+  String get emailInvalid => 'ईमेल पता जाँचें।';
+
+  @override
+  String endedConsents(int count) {
+    return 'वापस ली गईं ($count)';
+  }
+
+  @override
+  String endedOn(String date) {
+    return '$date को समाप्त';
+  }
+
+  @override
+  String get fieldAbout => 'अपने काम के बारे में और';
+
+  @override
+  String get fieldAvailability => 'काम का समय और तरीका';
+
+  @override
+  String get fieldExperience => 'अनुभव';
+
+  @override
+  String get fieldHeadline => 'आपके बारे में एक पंक्ति';
+
+  @override
+  String get fieldInvalid => 'यह जानकारी जाँचें।';
+
+  @override
+  String get fieldLanguages => 'भाषाएँ';
+
+  @override
+  String get fieldName => 'नाम';
+
+  @override
+  String get fieldPlace => 'जगह';
+
+  @override
+  String get fieldPrices => 'कीमत';
+
+  @override
+  String get fieldProfession => 'आपका काम, जैसे इलेक्ट्रीशियन';
+
+  @override
+  String get fieldQualifications => 'योग्यता';
+
+  @override
+  String get fieldSkills => 'हुनर';
+
+  @override
+  String get fieldWork => 'काम और परिचय';
+
+  @override
+  String get filterPeople => 'लोग';
+
+  @override
+  String get findSkill => 'हुनर खोजें';
+
+  @override
+  String forDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days दिन के लिए',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fromTime(String time) {
+    return '$time से';
+  }
+
+  @override
+  String get fromYou => 'आपकी ओर से';
+
+  @override
+  String givenOn(String date) {
+    return '$date को दी गई';
+  }
+
+  @override
+  String get iAmAdult => 'मेरी उम्र 18 साल या उससे ज़्यादा है';
+
+  @override
+  String get inbox => 'अनुरोध और संपर्क';
+
+  @override
+  String get inboxBody => 'अनुरोध, साझा जानकारी और संदेश';
+
+  @override
+  String get kindEmail => 'ईमेल';
+
+  @override
+  String get kindPhone => 'फ़ोन';
+
+  @override
+  String get labelOptional => 'लेबल, जैसे दुकान (ज़रूरी नहीं)';
+
+  @override
+  String get languageAwadhi => 'अवधी';
+
+  @override
+  String get languageBengali => 'बांग्ला';
+
+  @override
+  String get languageBhojpuri => 'भोजपुरी';
+
+  @override
+  String get languageEnglish => 'अंग्रेज़ी';
+
+  @override
+  String get languageHindi => 'हिन्दी';
+
+  @override
+  String get languageMarathi => 'मराठी';
+
+  @override
+  String get languagePunjabi => 'पंजाबी';
+
+  @override
+  String get languageUrdu => 'उर्दू';
+
+  @override
+  String lastUsed(String date) {
+    return 'पिछली बार $date';
+  }
+
+  @override
+  String get letPeopleFindMe => 'लोग मुझे खोज सकें';
+
+  @override
+  String get letPeopleFindMeBody =>
+      'आपका नाम और खोले गए हिस्से साइन इन किए लोगों को खोज में दिखेंगे।';
+
+  @override
+  String get messageOptional => 'संदेश (ज़रूरी नहीं)';
+
+  @override
+  String get messageRemoved => 'यह संदेश हटा दिया गया।';
+
+  @override
+  String get messageSafety =>
+      'कोड, पिन या पहले से पैसे कभी न भेजें। रिपोर्ट करने के लिए संदेश को दबाकर रखें।';
+
+  @override
+  String get modeBoth => 'जाकर और दूर से';
+
+  @override
+  String get modeOnSite => 'मिलकर';
+
+  @override
+  String get modeRemote => 'दूर से';
+
+  @override
+  String get moreActions => 'और';
+
+  @override
+  String get myContactDetails => 'मेरे नंबर और ईमेल';
+
+  @override
+  String get myContactDetailsBody => 'आपके साझा करने तक निजी';
+
+  @override
+  String get myProfiles => 'आपकी प्रोफ़ाइल';
+
+  @override
+  String get newAccountWarning =>
+      'यह खाता नया है। पैसे और निजी जानकारी के मामले में सावधान रहें।';
+
+  @override
+  String get noConsents => 'आपने अभी कोई सहमति नहीं दी है। सब कुछ निजी है।';
+
+  @override
+  String get noContactInText => 'यहाँ फ़ोन नंबर, ईमेल या लिंक न लिखें।';
+
+  @override
+  String get noContactsBody => 'अनुरोध स्वीकार होने पर लोग यहाँ दिखेंगे।';
+
+  @override
+  String get noContactsTitle => 'अभी कोई संपर्क नहीं';
+
+  @override
+  String get noIncomingBody =>
+      'जब कोई आपसे संपर्क करना चाहेगा, तो फ़ैसला आप यहाँ करेंगे।';
+
+  @override
+  String get noIncomingTitle => 'कोई अनुरोध नहीं';
+
+  @override
+  String get noMessagesBody =>
+      'अनुरोध स्वीकार होने के बाद आप संदेश भेज सकते हैं।';
+
+  @override
+  String get noMessagesTitle => 'अभी कोई संदेश नहीं';
+
+  @override
+  String get noNotificationsBody => 'नए अनुरोध और संदेश की सूचना यहाँ मिलेगी।';
+
+  @override
+  String get noNotificationsTitle => 'कुछ नया नहीं';
+
+  @override
+  String get noOutgoingBody =>
+      'खोज में किसी व्यक्ति को ढूँढें और संपर्क की अनुमति माँगें।';
+
+  @override
+  String get noOutgoingTitle => 'आपने किसी से अनुमति नहीं माँगी है';
+
+  @override
+  String get noProfileBody => 'पहले प्रोफ़ाइल बनाएँ। शुरू में वह निजी रहती है।';
+
+  @override
+  String get noProfileTitle => 'अभी कोई प्रोफ़ाइल नहीं';
+
+  @override
+  String get noSkill => 'इस नाम का कोई हुनर नहीं मिला। दूसरा शब्द लिखें।';
+
+  @override
+  String get nobodyBlocked => 'आपने किसी को ब्लॉक नहीं किया है।';
+
+  @override
+  String get nothingShared => 'आपके साथ कोई नंबर या ईमेल साझा नहीं है।';
+
+  @override
+  String noticeVersion(String version, String date) {
+    return 'संस्करण $version, $date से लागू';
+  }
+
+  @override
+  String get notifications => 'सूचनाएँ';
+
+  @override
+  String get offersBody =>
+      'बंद रहने पर कोई आपको कुछ बेचने के लिए नहीं लिख सकता।';
+
+  @override
+  String get offersSwitch => 'बिक्री के प्रस्ताव स्वीकार करें';
+
+  @override
+  String get offersTitle => 'बिक्री के प्रस्ताव';
+
+  @override
+  String get ok => 'ठीक है';
+
+  @override
+  String get oneForEachLine => 'हर पंक्ति में एक लिखें।';
+
+  @override
+  String get openContacts => 'संपर्क खोलें';
+
+  @override
+  String get openMessages => 'संदेश';
+
+  @override
+  String get openProfile => 'प्रोफ़ाइल खोलें';
+
+  @override
+  String get personalProfile => 'निजी प्रोफ़ाइल';
+
+  @override
+  String get personalProfileBody => 'दोस्तों, पड़ोसियों और समुदाय के लिए';
+
+  @override
+  String get phoneInvalid => '10 अंकों का मोबाइल नंबर लिखें।';
+
+  @override
+  String get phoneLabel => 'मोबाइल नंबर';
+
+  @override
+  String get placeHelp => 'वार्ड, कस्बा या तहसील चुनें। अपना पूरा पता न दें।';
+
+  @override
+  String get preview => 'कैसा दिखता है';
+
+  @override
+  String get priceHighest => 'अधिकतम';
+
+  @override
+  String get priceLowest => 'शुरुआती कीमत';
+
+  @override
+  String get priceUnitLabel => 'किसके लिए, जैसे प्रति विज़िट या महीना';
+
+  @override
+  String priceUpTo(String max) {
+    return '$max तक';
+  }
+
+  @override
+  String get privacyAndSafety => 'निजता और सुरक्षा';
+
+  @override
+  String get privacyCentre => 'निजता केंद्र';
+
+  @override
+  String get privacyCentreBody => 'सहमतियाँ, ब्लॉक किए लोग और आपका डेटा';
+
+  @override
+  String get privacyNotice => 'निजता सूचना';
+
+  @override
+  String get problemAccountsClosed => 'खाते अभी शुरू नहीं हुए हैं।';
+
+  @override
+  String get problemAdult =>
+      'पहले पुष्टि करें कि आपकी उम्र 18 साल या ज़्यादा है।';
+
+  @override
+  String get problemAlreadyConnected =>
+      'आप इस व्यक्ति के संपर्क में पहले से हैं।';
+
+  @override
+  String get problemAlreadyOpen => 'इस तरह का आपका एक अनुरोध पहले से खुला है।';
+
+  @override
+  String get problemAlreadyPending =>
+      'आप दोनों के बीच एक अनुरोध पहले से खुला है।';
+
+  @override
+  String get problemCheckForm =>
+      'फ़ॉर्म में कुछ ठीक नहीं है। जाँचकर फिर कोशिश करें।';
+
+  @override
+  String get problemCodeExpired => 'यह कोड अब काम नहीं करता। नया कोड माँगें।';
+
+  @override
+  String get problemCodeWrong => 'कोड गलत है।';
+
+  @override
+  String get problemContactInText => 'लिखे हुए से फ़ोन नंबर और ईमेल हटाएँ।';
+
+  @override
+  String problemCooldown(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'आप इनसे $days दिन बाद फिर अनुमति माँग सकते हैं।',
+      one: 'आप इनसे कल फिर अनुमति माँग सकते हैं।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get problemDuplicate => 'यह पहले से जोड़ा हुआ है।';
+
+  @override
+  String get problemGone => 'यह अब उपलब्ध नहीं है।';
+
+  @override
+  String get problemLinkInText => 'लिखे हुए से वेब पते हटाएँ।';
+
+  @override
+  String get problemNotAccepting => 'यह व्यक्ति अनुरोध नहीं ले रहा है।';
+
+  @override
+  String get problemNoticeChanged =>
+      'निजता सूचना बदल गई है। उसे पढ़कर फिर सहेजें।';
+
+  @override
+  String get problemPeopleLimit =>
+      'आज आपने बहुत से लोगों को देखा है। कल फिर कोशिश करें।';
+
+  @override
+  String get problemProfileReview =>
+      'हमारी टीम की जाँच तक यह प्रोफ़ाइल छिपी हुई है।';
+
+  @override
+  String get problemQuota =>
+      'आपके सभी अनुरोध अभी पूरे हो गए हैं। कल फिर कोशिश करें।';
+
+  @override
+  String get problemRequestClosed => 'यह अनुरोध पहले ही बंद हो चुका है।';
+
+  @override
+  String get problemRestricted =>
+      'आपके खाते पर रोक है, इसलिए अभी यह नहीं हो सकता।';
+
+  @override
+  String get problemSuspended => 'यह खाता निलंबित है।';
+
+  @override
+  String get problemTooManyMethods =>
+      'आप 5 संपर्क जानकारी रख सकते हैं। पहले एक हटाएँ।';
+
+  @override
+  String problemWaitMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'बहुत कोशिशें हुईं। $minutes मिनट रुकें।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileFindable => 'लोग यह प्रोफ़ाइल खोज सकते हैं';
+
+  @override
+  String get profileHidden => 'खोज में नहीं दिखती';
+
+  @override
+  String get profileStartsHidden =>
+      'यहाँ लिखी बातें तब तक निजी रहती हैं जब तक आप उन्हें दूसरों के लिए न खोलें।';
+
+  @override
+  String get purposeCommunity => 'समुदाय या पड़ोस';
+
+  @override
+  String get purposeHire => 'सेवा के लिए बुलाना';
+
+  @override
+  String get purposeMentorship => 'सलाह या मार्गदर्शन';
+
+  @override
+  String get purposeOffer => 'बिक्री का प्रस्ताव';
+
+  @override
+  String get purposeOfficial => 'सरकारी काम';
+
+  @override
+  String get purposeProfessional => 'काम के बारे में पूछताछ';
+
+  @override
+  String get purposeReconnect => 'हम एक-दूसरे को जानते हैं';
+
+  @override
+  String get readNotice => 'निजता सूचना पढ़ें';
+
+  @override
+  String get reasonChild => 'बच्चे की सुरक्षा या 18 से कम उम्र';
+
+  @override
+  String get reasonFraud => 'धोखाधड़ी या पैसे माँगना';
+
+  @override
+  String get reasonHarassment => 'परेशान करना या धमकी';
+
+  @override
+  String get reasonImpersonation => 'किसी और का रूप लेना';
+
+  @override
+  String get reasonOther => 'कुछ और';
+
+  @override
+  String get reasonPrivacy => 'निजी जानकारी दिखाना';
+
+  @override
+  String get reasonSpam => 'स्पैम या विज्ञापन';
+
+  @override
+  String get reasonWrong => 'गलत जानकारी';
+
+  @override
+  String get reject => 'अस्वीकार करें';
+
+  @override
+  String get rejectBody =>
+      'कुछ भी साझा नहीं होगा। वे 30 दिन तक फिर नहीं पूछ सकेंगे।';
+
+  @override
+  String get rejectTitle => 'यह अनुरोध अस्वीकार करें?';
+
+  @override
+  String get remove => 'हटाएँ';
+
+  @override
+  String get removeContact => 'संपर्क हटाएँ';
+
+  @override
+  String get removeContactBody =>
+      'दोनों ओर से साझा करना बंद होगा और बातचीत बंद हो जाएगी।';
+
+  @override
+  String get removeContactTitle => 'यह संपर्क हटाएँ?';
+
+  @override
+  String get removeDetailBody =>
+      'जिनके साथ आपने इसे साझा किया है, वे इसे नहीं देख पाएँगे।';
+
+  @override
+  String get removeDetailTitle => 'यह संपर्क जानकारी हटाएँ?';
+
+  @override
+  String get report => 'रिपोर्ट करें';
+
+  @override
+  String get reportBody =>
+      'हमारी टीम इसे देखेगी। दूसरे व्यक्ति को नहीं बताया जाएगा कि रिपोर्ट किसने की।';
+
+  @override
+  String get reportDetails => 'क्या हुआ? (ज़रूरी नहीं)';
+
+  @override
+  String get reportSent => 'रिपोर्ट भेज दी गई। धन्यवाद।';
+
+  @override
+  String get reportTitle => 'क्या गलत है?';
+
+  @override
+  String get requestSent => 'अनुरोध भेजा गया';
+
+  @override
+  String requestsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'आज $count अनुरोध बाकी हैं',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get requestsTitle => 'संपर्क अनुरोध';
+
+  @override
+  String get saidByPerson =>
+      'यह इस व्यक्ति ने खुद लिखा है। सिर्फ़ ऊपर दिए निशान जाँचे गए हैं।';
+
+  @override
+  String get save => 'सहेजें';
+
+  @override
+  String get saved => 'सहेजा गया';
+
+  @override
+  String get savedFindable => 'सहेजा गया। अब लोग आपको खोज सकते हैं।';
+
+  @override
+  String get savedHidden => 'सहेजा गया। आप खोज में नहीं दिखेंगे।';
+
+  @override
+  String get send => 'भेजें';
+
+  @override
+  String get sendAgain => 'नया कोड भेजें';
+
+  @override
+  String get sendCode => 'कोड भेजें';
+
+  @override
+  String get sendReport => 'रिपोर्ट भेजें';
+
+  @override
+  String get sendRequest => 'अनुरोध भेजें';
+
+  @override
+  String get serviceAreas => 'काम के इलाके';
+
+  @override
+  String get serviceName => 'सेवा';
+
+  @override
+  String get shareHowLong => 'कितने समय के लिए?';
+
+  @override
+  String get shareNote =>
+      'आप साझा करना कभी भी बंद कर सकते हैं। पर जो नंबर किसी ने लिख लिया, उसे वापस नहीं लिया जा सकता।';
+
+  @override
+  String get show => 'दिखाएँ';
+
+  @override
+  String get signIn => 'साइन इन';
+
+  @override
+  String get signInBody =>
+      'हम आपके मोबाइल पर कोड भेजेंगे। अगर आप नए हैं, तो इससे आपका खाता बन जाएगा।';
+
+  @override
+  String get signInNeededBody =>
+      'इस हिस्से के लिए खाता चाहिए। खोज, कार्यालय और आपातकालीन संपर्क बिना खाते के चलते हैं।';
+
+  @override
+  String get signInNeededTitle => 'आगे बढ़ने के लिए साइन इन करें';
+
+  @override
+  String get signInPrivate => 'आपका नंबर निजी रहता है। कोई उसे खोज नहीं सकता।';
+
+  @override
+  String get signInTitle => 'मोबाइल नंबर से साइन इन करें';
+
+  @override
+  String get signOut => 'साइन आउट';
+
+  @override
+  String signedInAs(String phone) {
+    return '$phone से साइन इन';
+  }
+
+  @override
+  String get statusAccepted => 'स्वीकार हुआ';
+
+  @override
+  String get statusExpired => 'समय समाप्त';
+
+  @override
+  String get statusPending => 'जवाब का इंतज़ार';
+
+  @override
+  String get statusRejected => 'स्वीकार नहीं हुआ';
+
+  @override
+  String get statusWithdrawn => 'वापस लिया गया';
+
+  @override
+  String get stopSharing => 'रोकें';
+
+  @override
+  String get tabContacts => 'संपर्क';
+
+  @override
+  String get tabIncoming => 'मिले';
+
+  @override
+  String get tabMessages => 'संदेश';
+
+  @override
+  String get tabOutgoing => 'भेजे';
+
+  @override
+  String get takeRequests => 'संपर्क अनुरोध लें';
+
+  @override
+  String get takeRequestsBody => 'लोग पूछ सकते हैं। हर बार फ़ैसला आपका है।';
+
+  @override
+  String get thisDevice => 'यह डिवाइस';
+
+  @override
+  String toTime(String time) {
+    return '$time तक';
+  }
+
+  @override
+  String get trustNoteAccounts =>
+      'सार्वजनिक जानकारी के लिए खाता ज़रूरी नहीं। हर जानकारी की पिछली जाँच की तारीख दिखती है।';
+
+  @override
+  String get unblock => 'ब्लॉक हटाएँ';
+
+  @override
+  String get unknownPerson => 'बिना प्रोफ़ाइल का व्यक्ति';
+
+  @override
+  String untilDate(String date) {
+    return '$date तक';
+  }
+
+  @override
+  String get untilIStop => 'जब तक मैं न रोकूँ';
+
+  @override
+  String get wantsToContactYou => 'आपसे संपर्क करना चाहते हैं';
+
+  @override
+  String get whatToShare => 'आप क्या साझा करना चाहते हैं?';
+
+  @override
+  String get whereWorks => 'काम का तरीका';
+
+  @override
+  String get whoSeesEach => 'कौन सा हिस्सा किसे दिखे?';
+
+  @override
+  String get whoSeesEachBody => 'शुरू में सब कुछ \"सिर्फ़ मैं\" पर रहता है।';
+
+  @override
+  String get whoSeesWhat => 'किसे क्या दिखे';
+
+  @override
+  String get whyContact => 'आप क्यों संपर्क करना चाहते हैं?';
+
+  @override
+  String get withdraw => 'वापस लें';
+
+  @override
+  String get withdrawRequest => 'अनुरोध वापस लें';
+
+  @override
+  String get withdrawTitle => 'यह सहमति वापस लें?';
+
+  @override
+  String get workProfile => 'काम की प्रोफ़ाइल';
+
+  @override
+  String get workProfileBody => 'जिन्हें आपके हुनर या सेवा की ज़रूरत है';
+
+  @override
+  String get workingHours => 'काम का समय';
+
+  @override
+  String get writeMessage => 'संदेश लिखें';
+
+  @override
+  String years(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years साल',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get yearsLabel => 'कितने साल का अनुभव';
+
+  @override
+  String get youAsked => 'आपने संपर्क की अनुमति माँगी है';
+
+  @override
+  String get youShare => 'आप उनके साथ साझा करते हैं';
+
+  @override
+  String get yourName => 'आपका नाम';
+
+  @override
+  String get yourNameHelp =>
+      'इससे एक निजी प्रोफ़ाइल बनेगी जिसे कोई खोज नहीं सकेगा।';
+
+  @override
+  String get badgePhone => 'फ़ोन नंबर';
+
+  @override
+  String get askExplainedNoName =>
+      'उन्हें आपका नाम और संदेश दिखेगा। आपका नंबर नहीं दिखेगा।';
 }

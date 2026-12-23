@@ -15,12 +15,12 @@ const aliases: Alias[] = Object.values(
     [c.name, c.nameHi, ...c.aliases].map((term) => ({
       term,
       words: normalizeText(term).split(' '),
-      categoryId: c.slug,
+      targetId: c.slug,
     })),
   ),
 );
 const match = (q: string) =>
-  matchTerms(normalizeText(q).split(' '), aliases).map((m) => m.categoryId);
+  matchTerms(normalizeText(q).split(' '), aliases).map((m) => m.targetId);
 
 it('counts swaps of neighbouring letters as one edit', () => {
   expect(editDistance('plumber', 'plubmer')).toBe(1);

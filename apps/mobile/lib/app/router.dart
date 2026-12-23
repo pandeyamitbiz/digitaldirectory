@@ -3,6 +3,18 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/providers.dart';
+import '../core/session.dart';
+import '../features/account/account_screen.dart';
+import '../features/account/delete_screen.dart';
+import '../features/account/devices_screen.dart';
+import '../features/account/notice_screen.dart';
+import '../features/account/notifications_screen.dart';
+import '../features/account/privacy_screen.dart';
+import '../features/account/sign_in_screen.dart';
+import '../features/contact/ask_screen.dart';
+import '../features/contact/chat_screen.dart';
+import '../features/contact/inbox_screen.dart';
+import '../features/contact/request_screen.dart';
 import '../features/emergency/emergency_screen.dart';
 import '../features/entity/entity_screen.dart';
 import '../features/government/check_contact_screen.dart';
@@ -11,16 +23,38 @@ import '../features/government/responsible_screen.dart';
 import '../features/home/categories_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/locality/place_screen.dart';
+import '../features/profile/contact_details_screen.dart';
+import '../features/profile/preview_screen.dart';
+import '../features/profile/profile_screen.dart';
+import '../features/profile/visibility_screen.dart';
 import '../features/search/search_screen.dart';
 import '../features/welcome/welcome_screen.dart';
 import '../l10n/app_localizations.dart';
 import 'theme.dart';
 
 final routerProvider = Provider((ref) {
+  final signedIn = ValueNotifier(ref.read(signedInProvider));
+  ref
+    ..listen(signedInProvider, (_, now) => signedIn.value = now)
+    ..onDispose(signedIn.dispose);
   final router = GoRouter(
     initialLocation: ref.read(deviceStoreProvider).languageCode == null
         ? '/welcome'
         : '/home',
+    refreshListenable: signedIn,
+    redirect: (context, state) {
+      final path = state.matchedLocation;
+      final isPrivate =
+          path.startsWith('/account') ||
+          path.startsWith('/inbox') ||
+          path.endsWith('/ask');
+      return isPrivate && !ref.read(signedInProvider)
+          ? Uri(
+              path: '/sign-in',
+              queryParameters: {'then': state.uri.toString()},
+            ).toString()
+          : null;
+    },
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => _Tabs(shell),
@@ -56,9 +90,18 @@ final routerProvider = Provider((ref) {
         builder: (_, _) => const CheckContactScreen(),
       ),
       GoRoute(
+        path: '/locality/pick',
+        builder: (_, _) => const PlaceScreen(isForProfile: true),
+      ),
+      GoRoute(
         path: '/listing/:id',
         builder: (_, state) => EntityScreen(state.pathParameters['id']!),
       ),
+      GoRoute(
+        path: '/listing/:id/ask',
+        builder: (_, state) => AskScreen(state.pathParameters['id']!),
+      ),
+      ..._accountRoutes,
       GoRoute(
         path: '/government/responsibility/:id',
         builder: (_, state) =>
@@ -69,6 +112,53 @@ final routerProvider = Provider((ref) {
   ref.onDispose(router.dispose);
   return router;
 });
+
+final _accountRoutes = [
+  GoRoute(
+    path: '/sign-in',
+    builder: (_, state) =>
+        SignInScreen(then: state.uri.queryParameters['then']),
+  ),
+  GoRoute(path: '/privacy-notice', builder: (_, _) => const NoticeScreen()),
+  GoRoute(path: '/account', builder: (_, _) => const AccountScreen()),
+  GoRoute(
+    path: '/account/notifications',
+    builder: (_, _) => const NotificationsScreen(),
+  ),
+  GoRoute(
+    path: '/account/contact-details',
+    builder: (_, _) => const ContactDetailsScreen(),
+  ),
+  GoRoute(path: '/account/privacy', builder: (_, _) => const PrivacyScreen()),
+  GoRoute(path: '/account/devices', builder: (_, _) => const DevicesScreen()),
+  GoRoute(path: '/account/delete', builder: (_, _) => const DeleteScreen()),
+  GoRoute(
+    path: '/account/profile/:type',
+    builder: (_, state) => ProfileScreen(state.pathParameters['type']!),
+  ),
+  GoRoute(
+    path: '/account/profile/:type/visibility',
+    builder: (_, state) => VisibilityScreen(state.pathParameters['type']!),
+  ),
+  GoRoute(
+    path: '/account/profile/:type/preview',
+    builder: (_, state) => PreviewScreen(state.pathParameters['type']!),
+  ),
+  GoRoute(
+    path: '/inbox',
+    builder: (_, state) => InboxScreen(
+      tab: int.tryParse(state.uri.queryParameters['tab'] ?? '') ?? 0,
+    ),
+  ),
+  GoRoute(
+    path: '/inbox/requests/:id',
+    builder: (_, state) => RequestScreen(state.pathParameters['id']!),
+  ),
+  GoRoute(
+    path: '/inbox/messages/:id',
+    builder: (_, state) => ChatScreen(state.pathParameters['id']!),
+  ),
+];
 
 StatefulShellBranch _tab(String path, Widget Function(GoRouterState) screen) =>
     StatefulShellBranch(

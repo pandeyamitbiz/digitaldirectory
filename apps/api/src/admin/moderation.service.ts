@@ -11,6 +11,7 @@ import {
   ReportReason,
 } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { enqueueEntityChanged } from '../search/indexer.js';
 import type { AdminContext } from './admin-context.js';
 import { badField } from './admin-listing.service.js';
 import { audit } from './audit.js';
@@ -30,6 +31,9 @@ const DUE_HOURS: Record<CaseSeverity, number> = {
   HIGH: 24,
   CRITICAL: 24,
 };
+
+export const caseDueAt = (severity: CaseSeverity) =>
+  new Date(Date.now() + DUE_HOURS[severity] * HOUR);
 
 export const caseInput = z
   .strictObject({
@@ -120,7 +124,7 @@ export class ModerationService {
           subjectUserId: userId,
           subjectEntityId: entityId,
           severity: input.severity,
-          dueAt: new Date(Date.now() + DUE_HOURS[input.severity] * HOUR),
+          dueAt: caseDueAt(input.severity),
           abuseReports: {
             create: {
               reportedUserId: userId,
@@ -184,7 +188,7 @@ export class ModerationService {
         status: 'APPEALED',
         assigneeId: null,
         closedAt: null,
-        dueAt: new Date(Date.now() + DUE_HOURS[row.severity] * HOUR),
+        dueAt: caseDueAt(row.severity),
       });
       return;
     }
@@ -234,6 +238,8 @@ export class ModerationService {
           resolution: reason,
           closedAt: new Date(),
         });
+        if (action === 'DISMISS')
+          await this.unhidePerson(db, admin, row, reason);
     }
   }
 
@@ -260,6 +266,30 @@ export class ModerationService {
     if (entity.status !== 'PUBLISHED')
       throw wrongState('The listing is not public');
     await suspendEntity(db, admin, entity.id, reason);
+  }
+
+  /** A profile hidden by a report comes back when the report was wrong, if the person still wants to be found. */
+  private async unhidePerson(
+    db: Db,
+    admin: AdminContext,
+    row: CaseRow,
+    reason: string,
+  ) {
+    const entity = row.subjectEntity;
+    if (entity?.type !== 'PROFILE' || entity.status !== 'SUSPENDED') return;
+    await db.directoryEntity.update({
+      where: { id: entity.id },
+      data: {
+        status: entity.isDiscoverable ? 'PUBLISHED' : 'DRAFT',
+        version: { increment: 1 },
+      },
+    });
+    await audit(db, admin, 'entity.restored', {
+      objectType: 'directory_entity',
+      objectId: entity.id,
+      reason,
+    });
+    await enqueueEntityChanged(db, entity.id);
   }
 
   private async decidedBefore(db: Db, admin: AdminContext, id: string) {

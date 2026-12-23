@@ -49,6 +49,8 @@ export class ProblemFilter implements ExceptionFilter {
       );
     }
 
+    if (error instanceof Problem && error.retryAfterSeconds)
+      response.setHeader('Retry-After', error.retryAfterSeconds);
     response
       .status(status)
       .type('application/problem+json')

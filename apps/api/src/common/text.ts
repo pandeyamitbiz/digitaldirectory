@@ -1,5 +1,3 @@
-const DEVANAGARI_ZERO = 0x0966;
-
 /** Lower case, Latin digits, no punctuation, single spaces. Used for queries and for stored aliases. */
 export function normalizeText(text: string): string {
   return latinDigits(text.normalize('NFKC'))
@@ -9,9 +7,16 @@ export function normalizeText(text: string): string {
 }
 
 export function latinDigits(text: string): string {
-  return text.replace(/[०-९]/g, (d) =>
-    String(d.charCodeAt(0) - DEVANAGARI_ZERO),
-  );
+  return text.replace(/\p{Nd}/gu, (d) => {
+    // Every script keeps its ten digits in a row, so the value is the distance from its zero.
+    let value = 0;
+    while (
+      value < 9 &&
+      /\p{Nd}/u.test(String.fromCodePoint(d.codePointAt(0)! - value - 1))
+    )
+      value++;
+    return String(value);
+  });
 }
 
 const EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/;
@@ -23,6 +28,13 @@ export function hasContactPattern(text: string): boolean {
   const t = latinDigits(text.normalize('NFKC'));
   return EMAIL.test(t) || DIGIT_RUN.test(t);
 }
+
+const LINK =
+  /\bhttps?:|\bwww\.|(?<![@\w.-])(?:[a-z0-9-]{2,}\.)+(?:com|in|org|net|co|io|me|info|biz|xyz|ly|gl|app|link|site|online|top|club|shop|live|store|click)(?![\w-])/i;
+
+/** True for text with a web address. An email address is not one, and neither is B.Com. */
+export const hasLink = (text: string): boolean =>
+  LINK.test(text.normalize('NFKC'));
 
 /** Query text that is safe to keep for quality measurement. */
 export function sanitizeQuery(text: string): string {

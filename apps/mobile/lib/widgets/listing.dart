@@ -8,6 +8,7 @@ import '../core/models.dart';
 import '../l10n/app_localizations.dart';
 import 'category_icons.dart';
 import 'layout.dart';
+import 'people.dart' show Initial;
 
 extension LocalText on BuildContext {
   String get language => Localizations.localeOf(this).languageCode;
@@ -83,7 +84,7 @@ class StatusChips extends StatelessWidget {
         for (final badge in entity.badges)
           IconLabel(
             Icons.verified_outlined,
-            '${badge.scope}. ${l.verifiedOn(context.date(badge.verifiedAt))}',
+            '${badge.isPhone ? l.badgePhone : badge.scope}. ${l.verifiedOn(context.date(badge.verifiedAt))}',
             color: AppColors.trustStrong,
           ),
       ],
@@ -144,7 +145,7 @@ class IconLabel extends StatelessWidget {
   );
 }
 
-/// Green for a public office, blue for a business.
+/// Green for a public office, blue for a business, a letter for a person.
 class EntityIcon extends StatelessWidget {
   const EntityIcon(this.entity, {super.key, this.category, this.size = 44});
 
@@ -155,8 +156,9 @@ class EntityIcon extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) =>
-      entity.type == 'DEPARTMENT' || entity.type == 'DESIGNATION'
+  Widget build(BuildContext context) => entity.type == 'PROFILE'
+      ? Initial(context.local(entity.name), size: size)
+      : entity.type == 'DEPARTMENT' || entity.type == 'DESIGNATION'
       ? IconTile.public(Icons.account_balance, size: size)
       : IconTile(categoryIcon((entity.category ?? category)?.icon), size: size);
 }
@@ -170,7 +172,10 @@ class ListingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final details = [
-      if (entity.category case final c?) context.local(c.name),
+      if (entity.type == 'PROFILE')
+        ?entity.summary
+      else if (entity.category case final c?)
+        context.local(c.name),
       if (entity.place case final p?) context.local(p.name),
     ].join(' · ');
     return Card(
@@ -200,7 +205,9 @@ class ListingCard extends StatelessWidget {
                             .copyWith(color: AppColors.muted),
                       ),
                     StatusChips(entity),
-                    FreshnessLine(entity.freshness, showSource: false),
+                    // Nobody checks what a person writes about themselves.
+                    if (entity.type != 'PROFILE')
+                      FreshnessLine(entity.freshness, showSource: false),
                   ],
                 ),
               ),
@@ -371,19 +378,7 @@ class CallBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final phone = channels.where((c) => c.kind == 'PHONE').firstOrNull;
     if (phone == null) return const SizedBox.shrink();
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: AppColors.outline)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: pagePadding(context, top: 12, bottom: 12),
-          child: ChannelButton(phone, name: name),
-        ),
-      ),
-    );
+    return BottomBar(child: ChannelButton(phone, name: name));
   }
 }
 

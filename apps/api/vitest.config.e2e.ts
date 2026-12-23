@@ -20,6 +20,8 @@ function testEnv() {
     CURSOR_SECRET: 'test-cursor-secret-0123456789abcdefghij',
     CHANNEL_HASH_KEY: 'test-channel-hash-key-0123456789abcdefg',
     FIELD_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'),
+    ACCOUNT_SECRET: 'test-account-secret-0123456789abcdefghi',
+    SMS_PROVIDER: 'dev',
     RATE_LIMIT_PER_MINUTE: '100000',
   };
 }

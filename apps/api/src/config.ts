@@ -26,6 +26,13 @@ const schema = z.object({
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(120),
   /** Shared with the website's server, so limits count its visitors one by one. */
   WEB_CLIENT_KEY: z.union([z.literal(''), z.string().min(32)]).default(''),
+  /** Signs access tokens and keys the hashes of sign-in codes. Needed once accounts are open. */
+  ACCOUNT_SECRET: z.union([z.literal(''), z.string().min(32)]).default(''),
+  /**
+   * How sign-in codes are sent. "none" keeps accounts closed. "dev" sends nothing
+   * and accepts DEV_SIGN_IN_CODE. A real provider is still to be chosen.
+   */
+  SMS_PROVIDER: z.enum(['none', 'dev']).default('none'),
   MINIMUM_APP_VERSION: z.string().default('1.0.0'),
   GRIEVANCE_CONTACT: z.string().default(''),
 });
@@ -34,12 +41,18 @@ export type AppEnv = z.infer<typeof schema>;
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppEnv {
   const config = schema.parse(env);
+  if (config.SMS_PROVIDER !== 'none' && !config.ACCOUNT_SECRET)
+    throw new Error('ACCOUNT_SECRET is required when accounts are open');
   if (config.NODE_ENV === 'production') {
+    // It lets anyone sign in as anyone.
+    if (config.SMS_PROVIDER === 'dev')
+      throw new Error('SMS_PROVIDER=dev is for local work only');
     // The values in .env.example are public. They must never reach production.
     for (const key of [
       'CURSOR_SECRET',
       'CHANNEL_HASH_KEY',
       'WEB_CLIENT_KEY',
+      'ACCOUNT_SECRET',
     ] as const) {
       if (config[key].startsWith('dev-only'))
         throw new Error(`${key} still has its development value`);
@@ -62,5 +75,8 @@ export const DEV_SIGNING_KEY =
 
 export const DEV_ENCRYPTION_KEY =
   'hI4PEdLYk8o83FodFhb2x1ff9zrSf3rXi9oMicgkvZo=';
+
+/** The code that always works with SMS_PROVIDER=dev. */
+export const DEV_SIGN_IN_CODE = '123456';
 
 export const CONFIG = Symbol('CONFIG');

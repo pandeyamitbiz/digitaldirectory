@@ -1,6 +1,6 @@
 # Digital Directory
 
-A public directory of emergency contacts, government responsibilities and businesses. Release 1 has no user accounts.
+A public directory of emergency contacts, government responsibilities and businesses. People can also have an account, with a profile that is private until they open it, and contact each other only after a request is accepted.
 
 | Folder | What it holds |
 |---|---|
@@ -45,6 +45,12 @@ cd apps/web
 cp .env.example .env
 pnpm install && pnpm dev     # http://localhost:3200
 ```
+
+### Accounts
+
+The app shows nothing about accounts until the server has an `SMS_PROVIDER` and a policy named `privacy-notice` is in force (portal, under Policies). `SMS_PROVIDER=dev` is for development: it sends nothing, and every sign-in code is `123456`. Production refuses it. **No real SMS provider is connected yet**, so leave `SMS_PROVIDER` unset in production. To connect one, add it in `apps/api/src/config.ts` and `src/account/sign-in-code.service.ts`.
+
+With the sample data loaded, sign in with any mobile number and search for "maths tutor" under People. The worker (`pnpm worker`) keeps people in search up to date, ends old requests and erases accounts seven days after someone asks for it.
 
 ### Administrators
 
@@ -91,7 +97,12 @@ Any PostgreSQL 16 with PostGIS, `pg_trgm` and `unaccent` works. The hosted one i
 - **Policies are never edited.** People agreed to the exact words, so a change is a new version.
 - **The seed respects the portal.** It adds missing categories and leaves existing ones alone. The names of places listed in `data` are set again each time; whether a place is on is not.
 - **Sample data is always labelled.** Names say "Sample", numbers start with 00000, the app and the website show a banner, the website tells search engines to stay away, and the seed refuses to load samples in production.
-- **Guests never see people.** Profile rows are excluded before any search runs.
+- **Guests never see people.** Profile rows are excluded before any search runs. People who are signed in see only those who chose to be found, and only the fields they opened. Search checks the live records each time, so hiding a profile or blocking someone works at once.
+- **Every opened field has its own consent,** tied to the version of the privacy notice the person saw. Hiding the field or withdrawing the consent ends it. Nothing is public without an adult declaration.
+- **A phone number is never part of a profile.** Text with a number, an email or a link is refused. A person picks which contact detail to share each time they accept a request, can stop at any time, and each look at it is recorded.
+- **Contact requests are limited:** 3 a day for a new account, 10 after 30 clean days, none for a suspicious one, and 30 days of waiting after a refusal. Administrators change the numbers under Risk and limits. Looking at very many people in one day stops people search for that day.
+- **A hidden, blocked or missing person gives the same answer,** and so does a phone number that has no account.
+- **A report about a child hides the profile** until a moderator decides.
 - **Phone numbers stay out of logs.** The request log holds the route pattern, never the address, query or body.
 - **The offline emergency copy is signed.** The app shows a saved copy only when its signature is valid.
 
@@ -101,7 +112,7 @@ Any PostgreSQL 16 with PostGIS, `pg_trgm` and `unaccent` works. The hosted one i
 2. Get the public half: `echo "$OFFLINE_SIGNING_KEY" | openssl base64 -d -A | openssl pkey -inform DER -pubout -outform DER | tail -c 32 | openssl base64 -A`.
 3. Build with `--dart-define=API_BASE_URL=https://...` and `--dart-define=BUNDLE_PUBLIC_KEY=...`.
 4. Add your own Android signing key in `apps/mobile/android/app/build.gradle.kts`. It still signs with the debug key.
-5. Set `FIELD_ENCRYPTION_KEY` (`openssl rand -base64 32`; losing it means inviting every administrator again and losing all stored phone numbers), `CURSOR_SECRET`, `CHANNEL_HASH_KEY`, `GRIEVANCE_CONTACT` and `TRUST_PROXY_HOPS` on the server.
+5. Set `FIELD_ENCRYPTION_KEY` (`openssl rand -base64 32`; losing it means inviting every administrator again and losing all stored phone numbers), `CURSOR_SECRET`, `CHANNEL_HASH_KEY`, `ACCOUNT_SECRET` (needed once accounts are open), `GRIEVANCE_CONTACT` and `TRUST_PROXY_HOPS` on the server.
 6. For the website, set `SITE_URL`, `API_BASE_URL`, `TRUST_PROXY_HOPS`, and the same new `WEB_CLIENT_KEY` on the website and the API. Without the key, all visitors share one rate limit.
 7. Serve the admin portal over HTTPS only, with `API_BASE_URL` pointing at the API.
 

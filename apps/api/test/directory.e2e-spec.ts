@@ -135,7 +135,7 @@ describe('directory', () => {
 
   it('tells the app that sample data is loaded', async () => {
     const body = await api.get('/app-config');
-    expect(body.features).toEqual({ accounts: false, sampleData: true });
+    expect(body.features).toMatchObject({ sampleData: true });
     expect(body.enabledDistricts[0].id).toBe(place('jaunpur'));
   });
 
@@ -152,7 +152,12 @@ describe('directory', () => {
     expect(duties(before)).toBeGreaterThan(0);
 
     const person = await api.prisma.directoryEntity.create({
-      data: { type: 'PROFILE', status: 'PUBLISHED', displayName: 'A person' },
+      data: {
+        type: 'PROFILE',
+        status: 'PUBLISHED',
+        isDiscoverable: true,
+        displayName: 'A person',
+      },
     });
     await api.prisma.directoryEntity.update({
       where: { id: office },

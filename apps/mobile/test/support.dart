@@ -6,6 +6,7 @@ import 'package:digitaldirectory/app/app.dart';
 import 'package:digitaldirectory/core/device_store.dart';
 import 'package:digitaldirectory/core/models.dart';
 import 'package:digitaldirectory/core/providers.dart';
+import 'package:digitaldirectory/core/session.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +19,24 @@ Json readJson(String name) =>
 /// Answers recorded from the real API with the sample data loaded.
 final recorded = readJson('api.json');
 final recordedBundle = readJson('emergency_bundle.json');
+
+/// A problem answer, such as 429 COOLDOWN_ACTIVE.
+class Refusal {
+  const Refusal(this.status, this.code, {this.field});
+
+  final int status;
+  final String code;
+  final String? field;
+
+  Json get body => {
+    'code': code,
+    'status': status,
+    if (field != null)
+      'fields': [
+        {'path': field, 'message': 'refused'},
+      ],
+  };
+}
 
 /// Plays back recorded answers. [offline] fails every call like a lost connection.
 class FakeServer implements HttpClientAdapter {
@@ -41,10 +60,16 @@ class FakeServer implements HttpClientAdapter {
         reason: 'offline',
       );
     }
-    final body = overrides[options.path] ?? _recorded(options);
+    // An answer of its own for one method wins, such as 'POST /reports'.
+    var body =
+        overrides['${options.method} ${options.path}'] ??
+        overrides[options.path] ??
+        _recorded(options);
+    if (body is Object? Function(RequestOptions)) body = body(options);
+    final refusal = body is Refusal ? body : null;
     return ResponseBody.fromString(
-      jsonEncode(body),
-      200,
+      jsonEncode(refusal?.body ?? body),
+      refusal?.status ?? 200,
       headers: {
         'content-type': ['application/json'],
         'etag': ['"test"'],
@@ -72,6 +97,16 @@ class FakeServer implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+/// Keeps the sign-in in memory, because tests have no encrypted storage.
+class MemoryTokens extends TokenStore {
+  MemoryTokens([super.saved]);
+
+  late Tokens? current = saved;
+
+  @override
+  Future<void> write(Tokens? tokens) async => current = tokens;
+}
+
 /// A phone on which English was already chosen, unless [saved] says otherwise.
 Future<DeviceStore> openStore([
   Map<String, Object> saved = const {'language': 'en'},
@@ -85,6 +120,7 @@ Future<void> startApp(
   WidgetTester tester,
   FakeServer server, {
   DeviceStore? store,
+  TokenStore? tokens,
   double textScale = 1,
   Size size = const Size(360, 640),
 }) async {
@@ -99,6 +135,7 @@ Future<void> startApp(
       retry: (_, _) => null,
       overrides: [
         deviceStoreProvider.overrideWithValue(deviceStore),
+        tokenStoreProvider.overrideWithValue(tokens ?? MemoryTokens()),
         dioProvider.overrideWithValue(Dio()..httpClientAdapter = server),
       ],
       child: const DigitalDirectoryApp(),

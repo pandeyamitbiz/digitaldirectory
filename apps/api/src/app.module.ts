@@ -22,6 +22,22 @@ import { PeopleController } from './admin/people.controller.js';
 import { PeopleService } from './admin/people.service.js';
 import { PrivacyService } from './admin/privacy.service.js';
 import { VerificationService } from './admin/verification.service.js';
+import { AccountAuthService } from './account/account-auth.service.js';
+import {
+  AccountController,
+  SignInController,
+} from './account/account.controller.js';
+import { AccountService } from './account/account.service.js';
+import { ConsentService } from './account/consent.service.js';
+import { SignInCodeService } from './account/sign-in-code.service.js';
+import { ConnectionService } from './contact/connection.service.js';
+import { ContactController } from './contact/contact.controller.js';
+import { NotificationService } from './contact/notification.service.js';
+import { RequestService } from './contact/request.service.js';
+import { SafetyService } from './contact/safety.service.js';
+import { PeopleViewService } from './people/people.service.js';
+import { ProfileController } from './people/profile.controller.js';
+import { ProfileService } from './people/profile.service.js';
 import { CursorService } from './common/cursor.js';
 import { ProblemFilter } from './common/problem.filter.js';
 import { ClientThrottlerGuard } from './common/client-throttler.guard.js';
@@ -56,6 +72,10 @@ class ConfigModule {}
   ],
   controllers: [
     PublicController,
+    SignInController,
+    AccountController,
+    ProfileController,
+    ContactController,
     AdminAuthController,
     AdminController,
     AccessController,
@@ -72,6 +92,16 @@ class ConfigModule {}
     ResponsibilityService,
     EmergencyService,
     OfficialChannelService,
+    SignInCodeService,
+    AccountAuthService,
+    AccountService,
+    ConsentService,
+    PeopleViewService,
+    ProfileService,
+    RequestService,
+    ConnectionService,
+    SafetyService,
+    NotificationService,
     AdminAuthService,
     AdminListingService,
     AdminResponsibilityService,

@@ -3,6 +3,7 @@ import { CursorService } from './cursor.js';
 import { parseLocale } from './locale.js';
 import {
   hasContactPattern,
+  hasLink,
   keywords,
   normalizeText,
   sanitizeQuery,
@@ -35,6 +36,18 @@ describe('text', () => {
     ['222001', false],
   ])('contact pattern in "%s": %s', (text, expected) =>
     expect(hasContactPattern(text)).toBe(expected),
+  );
+
+  it.each([
+    ['see https://a.b/c', true],
+    ['WWW.example', true],
+    ['wa.me/raj', true],
+    ['my-shop.co.in', true],
+    ['B.Com and M.Com', false],
+    ['raj@example.com', false],
+    ['Tea.Come early', false],
+  ])('sees a link in "%s": %s', (text, expected) =>
+    expect(hasLink(text)).toBe(expected),
   );
 
   it('removes numbers and emails before a query is stored', () => {

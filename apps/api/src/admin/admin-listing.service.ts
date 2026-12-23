@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { channelHash } from '../common/channel.js';
 import { CursorService } from '../common/cursor.js';
-import { notFound, Problem } from '../common/problem.js';
+import { badField, notFound, Problem } from '../common/problem.js';
 import { CONFIG, type AppEnv } from '../config.js';
 import { compact } from '../discovery/entity-view.js';
 import { Prisma } from '../generated/prisma/client.js';
@@ -30,6 +30,8 @@ import {
 import type { Permission } from './roles.js';
 
 type Db = Prisma.TransactionClient;
+
+export { badField };
 
 const include = {
   source: true,
@@ -743,11 +745,6 @@ export class AdminListingService {
     }
   }
 }
-
-export const badField = (path: string, message: string) =>
-  new Problem(400, 'VALIDATION_FAILED', 'The request is not valid', [
-    { path, message },
-  ]);
 
 export const escapeLike = (text: string) => text.replace(/[\\%_]/g, '\\$&');
 

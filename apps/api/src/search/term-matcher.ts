@@ -1,11 +1,12 @@
 export interface Alias {
   term: string;
   words: string[];
-  categoryId: string;
+  /** The category or skill this term names. */
+  targetId: string;
 }
 
 export interface TermMatch {
-  categoryId: string;
+  targetId: string;
   term: string;
   /** Letters corrected to make this match. 0 means it was spelled as we know it. */
   edits: number;
@@ -48,7 +49,7 @@ export function matchTerms(
     });
     if (complete && used.size)
       found.push({
-        categoryId: alias.categoryId,
+        targetId: alias.targetId,
         term: alias.term,
         edits,
         used,
@@ -62,13 +63,13 @@ export function matchTerms(
           o.used.size > m.used.size && [...m.used].every((i) => o.used.has(i)),
       ),
   );
-  const byCategory = new Map<string, TermMatch>();
-  for (const { categoryId, term, edits } of best) {
-    const existing = byCategory.get(categoryId);
+  const byTarget = new Map<string, TermMatch>();
+  for (const { targetId, term, edits } of best) {
+    const existing = byTarget.get(targetId);
     if (!existing || edits < existing.edits)
-      byCategory.set(categoryId, { categoryId, term, edits });
+      byTarget.set(targetId, { targetId, term, edits });
   }
-  return [...byCategory.values()];
+  return [...byTarget.values()];
 }
 
 /** Insertions, deletions, substitutions and swaps of neighbouring letters. */

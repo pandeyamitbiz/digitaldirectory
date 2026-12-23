@@ -8,6 +8,7 @@ import 'config.dart';
 import 'device_store.dart';
 import 'emergency_bundle.dart';
 import 'models.dart';
+import 'session.dart';
 
 /// Set in main() once the phone's storage is open.
 final deviceStoreProvider = Provider<DeviceStore>(
@@ -25,6 +26,12 @@ final dioProvider = Provider(
     ),
   ),
 );
+
+/// The same connection, with the sign-in of this phone on each call.
+final _signedDioProvider = Provider((ref) {
+  final dio = ref.watch(dioProvider);
+  return dio..interceptors.add(SessionInterceptor(ref, dio));
+});
 
 final languageProvider = NotifierProvider<LanguageNotifier, String>(
   LanguageNotifier.new,
@@ -44,7 +51,7 @@ class LanguageNotifier extends Notifier<String> {
 
 final apiProvider = Provider((ref) {
   final language = ref.watch(languageProvider);
-  final dio = ref.watch(dioProvider);
+  final dio = ref.watch(_signedDioProvider);
   dio.options.headers['Accept-Language'] = language;
   return Api(dio, languageCode: language);
 });
@@ -79,9 +86,13 @@ final categoriesProvider = FutureProvider.family<List<Category>, String>(
   (ref, kind) => ref.watch(apiProvider).categories(kind),
 );
 
-final entityProvider = FutureProvider.autoDispose.family<EntityDetail, String>(
-  (ref, id) => ref.watch(apiProvider).entity(id),
-);
+final entityProvider = FutureProvider.autoDispose.family<EntityDetail, String>((
+  ref,
+  id,
+) {
+  ref.watch(signedInProvider);
+  return ref.watch(apiProvider).entity(id);
+});
 
 final responsibilityProvider = FutureProvider.autoDispose
     .family<Responsibility, String>(

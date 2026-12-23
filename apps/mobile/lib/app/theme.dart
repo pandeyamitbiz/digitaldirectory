@@ -13,6 +13,9 @@ abstract final class AppColors {
 
   /// A background for [primary] text only.
   static const attention = Color(0xFFF59E0B);
+
+  /// Refused input and other problems, as text. 6.2 to 1 on white.
+  static const attentionStrong = Color(0xFF8A5300);
   static const outline = Color(0xFFD5DCE1);
 
   /// Second-level text. 6.6 to 1 on white.
@@ -43,6 +46,8 @@ ThemeData buildTheme() {
     onSecondaryContainer: AppColors.primary,
     surface: AppColors.surface,
     onSurface: AppColors.primary,
+    error: AppColors.attentionStrong,
+    onError: Colors.white,
     onSurfaceVariant: AppColors.muted,
     outline: AppColors.muted,
     outlineVariant: AppColors.outline,
@@ -98,6 +103,15 @@ ThemeData buildTheme() {
         borderRadius: AppRadius.card,
       ),
     ),
+    badgeTheme: const BadgeThemeData(
+      backgroundColor: AppColors.attention,
+      textColor: AppColors.primary,
+    ),
+    dialogTheme: const DialogThemeData(backgroundColor: Colors.white),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: AppColors.surface,
+    ),
+    popupMenuTheme: const PopupMenuThemeData(color: Colors.white),
     dividerTheme: const DividerThemeData(
       color: AppColors.outline,
       thickness: 1,

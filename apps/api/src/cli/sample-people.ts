@@ -1,10 +1,25 @@
 import { encryptField } from '../admin/secrets.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import type { ConsentPurpose } from '../generated/prisma/enums.js';
+import { OPEN_PURPOSES } from '../people/profile-input.js';
+import { enqueueEntityChanged } from '../search/indexer.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import { seedId } from './seed-lib.js';
 
+const SHOWN_FIELDS = [
+  'DISPLAY_NAME',
+  'PROFESSION',
+  'SKILLS',
+  'QUALIFICATIONS',
+  'EXPERIENCE',
+  'LOCATION',
+  'LANGUAGES',
+  'AVAILABILITY',
+  'PRICING',
+] as const;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const id = (slug: string) => seedId('sample-crm', slug);
+const place = (slug: string) => seedId('location', slug);
 const business = (slug: string) => seedId('entity', slug);
 const days = (n: number) => new Date(Date.now() + n * DAY_MS);
 
@@ -22,6 +37,46 @@ const PEOPLE = [
   },
 ] as const;
 
+/** Invented people who chose to be found, so that people search has something to show. */
+const PROFESSIONALS = [
+  {
+    key: 'asha',
+    headline: 'Maths for classes 6 to 10',
+    profession: 'Teacher',
+    about: 'Sample text. Small groups, in Hindi and English.',
+    skills: ['maths-tuition', 'science-tuition'],
+    qualifications: ['B.Sc', 'B.Ed'],
+    experienceYears: 9,
+    serviceMode: 'ON_SITE',
+    price: [40000, 60000, 'month'],
+    area: 'sample-ward-5',
+  },
+  {
+    key: 'imran',
+    headline: 'House wiring and pump repair',
+    profession: 'Electrician',
+    about: 'Sample text. Home visits on all days except Friday.',
+    skills: ['electrical-wiring', 'motor-pump-repair'],
+    qualifications: ['ITI Electrician'],
+    experienceYears: 14,
+    serviceMode: 'ON_SITE',
+    price: [20000, 50000, 'visit'],
+    area: 'town-jaunpur',
+  },
+  {
+    key: 'meena',
+    headline: 'Stitching for women and children',
+    profession: 'Tailor',
+    about: 'Sample text. Ready in one week.',
+    skills: ['tailoring', 'mehndi'],
+    qualifications: [],
+    experienceYears: 6,
+    serviceMode: 'BOTH',
+    price: [30000, 90000, 'piece'],
+    area: 'town-shahganj',
+  },
+] as const;
+
 /**
  * Invented accounts, cases and plans, so that every screen of the portal has
  * something to show. Running it again adds nothing and changes nothing.
@@ -35,6 +90,7 @@ export async function samplePeople(
       await accounts(db, encryptionKey);
       await cases(db);
       await catalogue(db);
+      await professionals(db);
       await usage(db);
     },
     { timeout: 60_000 },
@@ -248,13 +304,20 @@ async function catalogue(db: Prisma.TransactionClient) {
     data: [
       {
         id: id('policy'),
-        key: 'privacy-notice',
-        version: '0.1',
         locale: 'en',
         body: 'Sample text. A lawyer has to write the real notice.',
-        effectiveAt: days(-100),
       },
-    ],
+      {
+        id: id('policy-hi'),
+        locale: 'hi',
+        body: 'नमूना पाठ। असली सूचना एक वकील को लिखनी है।',
+      },
+    ].map((p) => ({
+      ...p,
+      key: 'privacy-notice',
+      version: '0.1',
+      effectiveAt: days(-100),
+    })),
     skipDuplicates: true,
   });
   // The sample notice may stand on another id when someone added version 0.1 by hand.
@@ -314,11 +377,76 @@ async function catalogue(db: Prisma.TransactionClient) {
       ] as const
     ).map(([tier, value]) => ({
       tier,
-      key: 'sample_contact_requests',
+      key: 'sample_limit',
       value,
     })),
     skipDuplicates: true,
   });
+}
+
+async function professionals(db: Prisma.TransactionClient) {
+  const { id: policyId } = await db.policyDocument.findFirstOrThrow({
+    where: { key: 'privacy-notice' },
+    orderBy: { effectiveAt: 'desc' },
+  });
+  for (const p of PROFESSIONALS) {
+    const profileId = id(`work-${p.key}`);
+    if (await db.directoryEntity.findUnique({ where: { id: profileId } }))
+      continue;
+    const consent = (purpose: ConsentPurpose, scope: object) =>
+      db.consentRecord.create({
+        data: { userId: id(p.key), purpose, scope, policyId, source: 'sample' },
+      });
+    await db.directoryEntity.create({
+      data: {
+        id: profileId,
+        type: 'PROFILE',
+        status: 'PUBLISHED',
+        isDiscoverable: true,
+        publishedAt: days(-20),
+        lastVerifiedAt: days(-20),
+        displayName: PEOPLE.find((x) => x.key === p.key)!.name,
+        locationId: place(p.area),
+        directoryIdentifier: {
+          create: { code: `DIR-SAMP-${p.key.slice(0, 4).toUpperCase()}` },
+        },
+        profile: {
+          create: {
+            userId: id(p.key),
+            type: 'PROFESSIONAL',
+            headline: p.headline,
+            profession: p.profession,
+            about: p.about,
+            qualifications: [...p.qualifications],
+            experienceYears: p.experienceYears,
+            languageCodes: ['hi', 'en'],
+            serviceMode: p.serviceMode,
+            priceMinPaise: p.price[0],
+            priceMaxPaise: p.price[1],
+            priceUnit: p.price[2],
+            acceptedPurposes: [...OPEN_PURPOSES],
+            profileSkills: {
+              create: p.skills.map((s) => ({ skillId: seedId('skill', s) })),
+            },
+            profileServiceAreas: { create: { locationId: place(p.area) } },
+          },
+        },
+      },
+    });
+    await consent('DISCOVERABILITY', { profileId });
+    for (const field of SHOWN_FIELDS) {
+      const visibility = 'DISCOVERABLE';
+      const { id: consentRecordId } = await consent('FIELD_VISIBILITY', {
+        profileId,
+        field,
+        visibility,
+      });
+      await db.profileField.create({
+        data: { profileId, fieldKey: field, visibility, consentRecordId },
+      });
+    }
+    await enqueueEntityChanged(db, profileId);
+  }
 }
 
 async function usage(db: Prisma.TransactionClient) {

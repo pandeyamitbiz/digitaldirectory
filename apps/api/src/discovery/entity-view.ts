@@ -116,8 +116,11 @@ export const channelView = (c: ChannelRow) =>
     lastConfirmedAt: indiaDate(c.lastConfirmedAt),
   });
 
-function badges(row: SummaryRow, now: Date) {
-  return row.verificationRecords
+export function recordBadges(
+  records: SummaryRow['verificationRecords'],
+  now = new Date(),
+) {
+  return records
     .filter((v) => v.verifiedAt && (!v.expiresAt || v.expiresAt > now))
     .map((v) =>
       compact({
@@ -145,13 +148,24 @@ export function summaryView(
     summary: (locale === 'hi' && row.summaryHi) || row.summary,
     category: primary ? categoryView(primary) : undefined,
     location: row.location ? locationRef(row.location) : undefined,
-    badges: badges(row, now),
+    badges: recordBadges(row.verificationRecords, now),
     freshness: freshness(row, now),
     openNow,
-    // Contact requests need an account, which this release does not have.
+    // Requests to a business need someone who answers for it. That comes with claims.
     canRequestContact: false,
   });
 }
+
+export const hoursView = (h: Prisma.AvailabilityGetPayload<object>) =>
+  compact({
+    branchId: h.branchId,
+    dayOfWeek: h.dayOfWeek,
+    specialDate: h.specialDate?.toISOString().slice(0, 10),
+    opensMinute: h.opensMinute,
+    closesMinute: h.closesMinute,
+    isClosed: h.isClosed,
+    note: h.note,
+  });
 
 export function designationView(d: DesignationRow) {
   const holder = d.roleAssignments[0];
